@@ -1,0 +1,2282 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { parseArgs } from "node:util";
+
+import {
+  computeDagCborCidV1,
+  runOracleHarness,
+  type DagCborValue,
+  type HarnessOutput,
+  type VectorFamilyResult,
+} from "./aosp-oracle-harness.mts";
+import {
+  build7735hsP5Manifest,
+  CANONICAL_LINEAGE24_VERIFICATION_SURFACES,
+  EXPECTED_CUTTLEFISH_LAYER_COUNT,
+  EXPECTED_DISK_BYTES,
+  EXPECTED_GPT_PARTITION_COUNT,
+  EXPECTED_LINEAGE24_SURFACE_COUNT,
+  EXPECTED_LOGICAL_SECTOR_BYTES,
+  EXPECTED_NIC_DRIVERS,
+  EXPECTED_PHYSICAL_SECTOR_BYTES,
+  EXPECTED_SCORECARD_ROW_COUNT,
+  EXPECTED_SCORECARD_WEIGHT_SUM,
+  EXPECTED_SECURE_BOOT_KEYS,
+  EXPECTED_YELLOW_CARP_BLOBS,
+  verify7735hsP5Manifest,
+  type Lineage24DifferentialSurface,
+  type P5RamLiveManifestOutput,
+} from "./build-7735hs-p5-manifest.mts";
+import {
+  assertLogicalSector512e,
+  assertNoLinuxVmPremise,
+  assertNoOtehonFallback,
+  detectHostQemuTooling,
+  loadAndValidateDistributionProfile,
+  runP5AcceptHarness,
+  type HostQemuTooling,
+  type LoadedProfileBundle,
+  type P5AcceptanceOutput,
+} from "./p5-7735hs-accept.mts";
+import {
+  run7735hsLiveQemu,
+  type LiveQemuReceiptOutput,
+} from "./run-7735hs-live-qemu.mts";
+import {
+  assertNoSecretMaterialInReceipt,
+  run7735hsSecureBootAvbVerification,
+  verifySecureBootAvbReceipt,
+  type EphemeralVerificationKeyring,
+  type SecureBootAvbReceiptOutput,
+} from "./verify-7735hs-secure-boot-avb.mts";
+
+// ---------------------------------------------------------------------------
+// Constants & Fail-Closed Error Class
+// ---------------------------------------------------------------------------
+
+export const READINESS_RECEIPT_SCHEMA = "aiueos.7735hs-p5-readiness-receipt.v1" as const;
+export const READINESS_RECEIPT_CID_TYPE = ":cid/p5-7735hs-readiness-suite-receipt" as const;
+export const PHYSICAL_HANDOFF_SCHEMA = "aiueos.7735hs-p5-physical-handoff.v1" as const;
+export const DEFAULT_LIVE_QEMU_EVIDENCE_REL = "docs/evidence/7735hs-live-qemu-20261215.json";
+export const DEFAULT_SECURE_BOOT_EVIDENCE_REL = "docs/evidence/7735hs-secureboot-avb2-20261215.json";
+export const EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT = 6;
+
+const RETIRED_LINUX_VM_TOKENS = ["awai-vm-linux", "lima-linux", "linux-vm", "linux-guest"];
+const FORBIDDEN_PHYSICAL_HOST_TOKENS = ["7735hs-609d34", "10.10.10.99", "glkvm.local"];
+const CIDV1_BASE32_REGEX = /^bafyrei[a-z2-7]{52}$/;
+
+export class P5ReadinessSuiteError extends Error {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = "P5ReadinessSuiteError";
+    this.code = code;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Types: Conformance Matrix, Child Receipts, Handoff Schema, Composite Output
+// ---------------------------------------------------------------------------
+
+export type Lineage24ConformanceCategory =
+  | "implementedInOracleOrQemu"
+  | "remainingPreHardwareEngineeringGap"
+  | "requiresPhysical7735hsOrThirdPartyReadback";
+
+export interface SurfaceClassificationRule {
+  category: Lineage24ConformanceCategory;
+  evidenceGates: string[];
+  rationale: string;
+}
+
+export interface Lineage24ConformanceEntry {
+  id: string;
+  layer: string;
+  parentSurfaceId: string;
+  title: string;
+  otehonOracleRef: string;
+  category: Lineage24ConformanceCategory;
+  oracleVectorFamily: string | null;
+  oracleVectorFamilyPassed: boolean | null;
+  evidenceGates: string[];
+  mappedScorecardRows: string[];
+  rationale: string;
+  countsTowardPhysicalP5Score: false;
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  requiresOwnerPhysicalGate: true;
+}
+
+export interface Lineage24LayerConformanceSummary {
+  layer: string;
+  parentSurfaceId: string;
+  totalSurfaces: number;
+  implementedInOracleOrQemu: number;
+  remainingPreHardwareEngineeringGap: number;
+  requiresPhysical7735hsOrThirdPartyReadback: number;
+  physicalScorePct: 0;
+}
+
+export interface Lineage24ConformanceMatrix {
+  schema: "aiueos.lineage24-36surface-conformance-matrix.v1";
+  otehonRepository: string;
+  lineageosVersion: string;
+  androidVersion: string;
+  manifestCommit: string;
+  totalSurfaceCount: number;
+  counts: {
+    implementedInOracleOrQemu: number;
+    remainingPreHardwareEngineeringGap: number;
+    requiresPhysical7735hsOrThirdPartyReadback: number;
+  };
+  byCategory: {
+    implementedInOracleOrQemu: string[];
+    remainingPreHardwareEngineeringGap: string[];
+    requiresPhysical7735hsOrThirdPartyReadback: string[];
+  };
+  byLayer: Lineage24LayerConformanceSummary[];
+  zeroScoreInflationConfirmed: true;
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  requiresOwnerPhysicalGate: true;
+  surfaces: Lineage24ConformanceEntry[];
+}
+
+export interface ChildReceiptRecord {
+  gate: "A" | "B" | "C" | "D" | "E";
+  role: string;
+  toolOrArtifact: string;
+  receiptCid: string;
+  receiptCidType: string;
+  dagCborSha256: string;
+  dagCborByteLength: number;
+  evidenceLevel: string;
+  cidVerified: true;
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  requiresOwnerPhysicalGate: true;
+}
+
+export interface OwnerPhysicalHandoffSchema {
+  schema: typeof PHYSICAL_HANDOFF_SCHEMA;
+  linearRefs: string[];
+  handanTocScope: "codex:KOTOBA-1045";
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  physicalAcceptanceClaimed: false;
+  requiresOwnerPhysicalGate: true;
+  thirdPartyReadbackRequired: true;
+  verifierMustDifferFromExecutor: true;
+  antiConflationRules: {
+    ruleId: "KOTOBA-296";
+    qemuNeverCountsAsPhysical: true;
+    cuttlefishNeverCountsAsPhysical: true;
+    cryptoSimNeverCountsAsPhysical: true;
+    unverifiedEqualsUnachieved: true;
+    reject4KnLogicalSectors: true;
+    rejectRetiredLinuxVm: true;
+    noOtehonRuntimeFallback: true;
+  };
+  expectedPhysicalHardware: {
+    deviceId: string;
+    cpuModel: string;
+    cpuidVendor: string;
+    cpuidFamily: number;
+    cpuidModel: number;
+    cores: number;
+    threads: number;
+    hypervisorPresentMustBeFalse: true;
+    smbiosUuid: string;
+    diskBytes: number;
+    sectorFormat: "512e";
+    logicalSectorBytes: 512;
+    physicalSectorBytes: 4096;
+    reject4Kn: true;
+    gptDiskGuid: string;
+    gptPartitionCount: 14;
+    gpuDriver: string;
+    yellowCarpBlobCount: 12;
+    uefiSecureBootKeys: string[];
+    allowedPhysicalNicDrivers: string[];
+  };
+  scorecardContract: {
+    schema: string;
+    requiredRowCount: 55;
+    requiredWeightSum: 100;
+    requiredEvidenceLevels: ["device", "release"];
+  };
+  physicalReceiptRequiredTopLevelFields: string[];
+  thirdPartyReadbackSchema: {
+    requiredFields: string[];
+    digestAlgorithm: string;
+    constraints: string[];
+  };
+  nonDestructivePreflightChecks: Array<{
+    checkId: string;
+    description: string;
+    failClosedCondition: string;
+  }>;
+  physicalVerificationCommands: {
+    verifyPhysicalReceipt: string;
+    verifyReadinessComposite: string;
+    verifyManifest: string;
+    verifySecureBootEvidence: string;
+  };
+}
+
+export interface ReadinessSuitePayload {
+  schema: typeof READINESS_RECEIPT_SCHEMA;
+  cidType: typeof READINESS_RECEIPT_CID_TYPE;
+  mode: "dry-run" | "seal";
+  evidenceLevel: "pre-hardware-composite";
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  physicalAcceptanceClaimed: false;
+  requiresOwnerPhysicalGate: true;
+  vmKind: "awai-vm-android";
+  noAospRuntimeFallback: true;
+  runtimeFallbackToLineageOs: false;
+  noLinuxVmPremise: true;
+  logicalSectorBytes: 512;
+  physicalSectorBytes: 4096;
+  reject4Kn: true;
+  handanTocScope: "codex:KOTOBA-1045";
+  linearRefs: string[];
+  adrRefs: string[];
+  sourceBindings: {
+    profilePath: string;
+    profileSha256: string;
+    hardwarePath: string;
+    hardwareSha256: string;
+    liveQemuEvidencePath: string;
+    liveQemuEvidenceSha256: string;
+    secureBootEvidencePath: string;
+    secureBootEvidenceSha256: string;
+  };
+  childReceipts: {
+    manifest: ChildReceiptRecord;
+    liveQemuDryRun: ChildReceiptRecord;
+    liveQemuCommitted: ChildReceiptRecord;
+    secureBootAvbDryRun: ChildReceiptRecord;
+    secureBootAvbCommitted: ChildReceiptRecord;
+    aospOracle: ChildReceiptRecord;
+    p5AcceptQemuMimic: ChildReceiptRecord;
+    p5AcceptCuttlefishDiff: ChildReceiptRecord;
+  };
+  gates: {
+    gateA_manifest: {
+      passed: true;
+      manifestCid: string;
+      scorecardRowCount: number;
+      scorecardWeightSum: number;
+      lineage24SurfaceCount: number;
+      yellowCarpBlobCount: number;
+      gptPartitionCount: number;
+      logicalSectorBytes: 512;
+      reject4Kn: true;
+      uefiSecureBootKeys: string[];
+      physicalScorePct: 0;
+      requiresOwnerPhysicalGate: true;
+    };
+    gateB_liveQemu: {
+      passed: true;
+      dryRunReceiptCid: string;
+      committedReceiptCid: string;
+      committedMode: "live";
+      committedStatus: string;
+      evidenceLevel: "qemu";
+      nvmeDiskBytes: number;
+      nvmeLogicalSectorBytes: 512;
+      nvmePartitionCount: 14;
+      qmpPciAllRequiredDevicesPresent: true;
+      qmpBlockOvmfAndNvmeVerified: true;
+      ovmfBdsObserved: true;
+      nvmeBootEntryObserved: true;
+      dryRunNegativeSelfChecksPassed: true;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    };
+    gateC_secureBootAvb2: {
+      passed: true;
+      dryRunReceiptCid: string;
+      committedReceiptCid: string;
+      evidenceLevel: "crypto-sim";
+      uefiSecureBootKeyHierarchy: string[];
+      avbAbFinalActiveSlot: string;
+      avbAbFailoverCount: number;
+      greenCrossEgress: "off";
+      credentialCardPrivateKeyExportable: false;
+      zeroPrivateKeyMaterialConfirmed: true;
+      totalChecksPassed: number;
+      totalChecks: number;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    };
+    gateD_aospOracleAndLineage24Matrix: {
+      passed: true;
+      oracleReceiptCid: string;
+      oracleMode: "validate-only";
+      goldenVectorFamilyCount: number;
+      goldenVectorCaseCount: number;
+      goldenVectorPassedCaseCount: number;
+      goldenVectorFamilyIds: string[];
+      lineage24SurfaceCount: number;
+      implementedInOracleOrQemuCount: number;
+      remainingPreHardwareEngineeringGapCount: number;
+      requiresPhysical7735hsOrThirdPartyReadbackCount: number;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    };
+    gateE_p5AcceptAndPhysicalHandoff: {
+      passed: true;
+      qemuMimicReceiptCid: string;
+      cuttlefishDiffReceiptCid: string;
+      qemuMimicEvidenceLevel: "qemu";
+      cuttlefishDiffEvidenceLevel: "cuttlefish-oracle";
+      handoffSchema: typeof PHYSICAL_HANDOFF_SCHEMA;
+      thirdPartyReadbackRequired: true;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    };
+  };
+  lineage24ConformanceMatrix: Lineage24ConformanceMatrix;
+  ownerPhysicalHandoff: OwnerPhysicalHandoffSchema;
+  summary: {
+    allFiveGatesPassed: true;
+    verifiedChildReceiptCount: 8;
+    scorecardRowCount: 55;
+    scorecardWeightSum: 100;
+    lineage24SurfaceCount: 36;
+    yellowCarpBlobCount: 12;
+    gptPartitionCount: 14;
+    goldenVectorFamilyCount: 6;
+    goldenVectorCaseCount: number;
+    zeroPrivateKeyMaterialConfirmed: true;
+    physicalScorePct: 0;
+    strictHardwareVerified: false;
+    requiresOwnerPhysicalGate: true;
+  };
+  note: string;
+}
+
+export interface ReadinessSuiteOutput extends ReadinessSuitePayload {
+  receiptCid: string;
+  receiptCidType: typeof READINESS_RECEIPT_CID_TYPE;
+  dagCborSha256: string;
+  dagCborByteLength: number;
+}
+
+export interface RunReadinessSuiteOptions {
+  repoRoot?: string;
+  dryRun?: boolean;
+  liveQemuEvidencePath?: string;
+  secureBootEvidencePath?: string;
+  detectQemuFn?: () => HostQemuTooling;
+  keyring?: EphemeralVerificationKeyring;
+  manifestOverride?: P5RamLiveManifestOutput;
+  liveQemuDryRunOverride?: LiveQemuReceiptOutput;
+  liveQemuCommittedOverride?: LiveQemuReceiptOutput;
+  secureBootDryRunOverride?: SecureBootAvbReceiptOutput;
+  secureBootCommittedOverride?: SecureBootAvbReceiptOutput;
+  aospOracleOverride?: HarnessOutput;
+  p5AcceptQemuMimicOverride?: P5AcceptanceOutput;
+  p5AcceptCuttlefishDiffOverride?: P5AcceptanceOutput;
+  surfacesOverride?: readonly Lineage24DifferentialSurface[];
+  surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
+  logicalSectorBytesOverride?: number;
+  vmKindOverride?: string;
+  requestedPhysicalScorePct?: number;
+  strictHardwareVerifiedOverride?: boolean;
+  requiresOwnerPhysicalGateOverride?: boolean;
+}
+
+export interface ParsedReadinessCliArgs {
+  dryRun: boolean;
+  outPath: string | null;
+  verifyPath: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Canonical 36-Surface LineageOS 24 Conformance Classification (Zero Inflation)
+// ---------------------------------------------------------------------------
+
+export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
+  Record<string, SurfaceClassificationRule>
+> = {
+  // L0: UEFI Secure Boot + AVB 2.0 + 14-part A/B boot_control (4 surfaces)
+  "L0.1-uefi-secure-boot-keys": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateC_secureBootAvb2"],
+    rationale:
+      "4-tier PK-v1->KEK-v1->db-v1/db-v2 + dbx trust chain and PE32+/ELF64 Authenticode verification proven in crypto-sim; physical 7735HS UEFI NVRAM enrollment still requires owner gate.",
+  },
+  "L0.2-avb2-vbmeta-rollback": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim.",
+  },
+  "L0.3-ab-boot-control-slot-fallback": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim.",
+  },
+  "L0.4-ram-live-initramfs-boot": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateB_liveQemu"],
+    rationale:
+      "Live QEMU/OVMF enumerates the 512e NVMe controller (AIUEOS7735HS) at UEFI BDS, but booting a selfhost Kotoba/Amu RAM-live EFI stage1/initramfs image and USB second-install refusal remains an engineering gap.",
+  },
+
+  // L1: GKI x86_64/aarch64 syscall W^X (-EACCES) & capability gating (4 surfaces)
+  "L1.1-gki-x86_64-syscall-abi": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3.",
+  },
+  "L1.2-gki-aarch64-syscall-parity": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "Dual-ISA aarch64/x86_64 syscall parity contract verified in aosp-oracle-harness Family 3.",
+  },
+  "L1.3-wx-mmap-mprotect-eacces": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "Strict W^X enforcement returning -EACCES on PROT_WRITE|PROT_EXEC mmap/mprotect verified in aosp-oracle-harness Family 3.",
+  },
+  "L1.4-capability-gate-eperm": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "Privileged syscall capability gating returning -EPERM without explicit grant verified in aosp-oracle-harness Family 3.",
+  },
+
+  // L2: NVMe 512e block layer, dm-verity, userdata encryption & Awai FS (4 surfaces)
+  "L2.1-nvme-512e-sector-geometry": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateB_liveQemu", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "512e NVMe logical/physical sector geometry (512 B / 4096 B) verified live via QEMU QMP nvme0 and fail-closed 4Kn refusal across manifest, QEMU, and accept harnesses.",
+  },
+  "L2.2-gpt-14-partition-ab-table": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateB_liveQemu", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "Exact 256,060,514,304 B 14-partition A/B GPT image with protective MBR, primary/backup CRC32 headers, and FAT32 EFI partition built and verified live in QEMU/OVMF.",
+  },
+  "L2.3-dm-verity-super-ro": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "super partition geometry is bound in the 14-part GPT, but dynamic super partition assembly and dm-verity Merkle tree verification are not yet exercised in QEMU/oracle.",
+  },
+  "L2.4-userdata-fscrypt-awai-wnfs": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "userdata partition bounds are pinned, but userdata fscrypt at-rest encryption, USB storage mount, and Awai FS (WNFS) durability are not yet verified in QEMU/oracle.",
+  },
+
+  // L3: UEFI GOP & Radeon 680M Yellow Carp RDNA2 KMS/Vulkan display stack (3 surfaces)
+  "L3.1-uefi-gop-preboot-framebuffer": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateB_liveQemu", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "Pre-boot UEFI GOP display topology (bochs-display 0x1234:0x1111 under EDK2 OVMF q35) verified live via QMP PCI inspection.",
+  },
+  "L3.2-yellow-carp-12-blobs-firmware": {
+    category: "requiresPhysical7735hsOrThirdPartyReadback",
+    evidenceGates: ["gateA_manifest", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "All 12 amdgpu/yellow_carp_*.bin blobs are pinned in manifest/hardware spec, but loading them into physical AMD Radeon 680M (Yellow Carp RDNA2) silicon strictly requires physical 7735HS hardware and third-party readback.",
+  },
+  "L3.3-rdna2-kms-drm-vulkan-output": {
+    category: "requiresPhysical7735hsOrThirdPartyReadback",
+    evidenceGates: ["gateA_manifest", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "RDNA2 KMS/DRM modesetting, physical display hotplug survival, external display scaling, and hardware audio output cannot be emulated by QEMU bochs-display and strictly require physical 7735HS readback.",
+  },
+
+  // L4: Ethernet (r8169 / e1000e / igc), DHCP & Green-Cross egress-off policy (3 surfaces)
+  "L4.1-realtek-r8169-physical-nic": {
+    category: "requiresPhysical7735hsOrThirdPartyReadback",
+    evidenceGates: ["gateA_manifest", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "Realtek r8169 primary physical GbE driver bring-up and real link DHCP lease strictly require physical 7735HS hardware and third-party readback.",
+  },
+  "L4.2-intel-e1000e-igc-nic": {
+    category: "requiresPhysical7735hsOrThirdPartyReadback",
+    evidenceGates: ["gateA_manifest", "gateB_liveQemu", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "QEMU verifies e1000e PCI presence (0x8086:0x10d3) and PXE fallback, but physical Intel igc NIC, Wi-Fi (F3), and Bluetooth (F6) verification strictly require physical 7735HS hardware and third-party readback.",
+  },
+  "L4.3-green-cross-default-egress-off": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateB_liveQemu", "gateC_secureBootAvb2"],
+    rationale:
+      "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on.",
+  },
+
+  // L5: Binder IPC Parcel framing, SELinux -> kotoba.grant default-deny & Credential Cards (4 surfaces)
+  "L5.1-binder-parcel-ipc-framing": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "Binder IPC Parcel header framing and transaction boundary verification proven in aosp-oracle-harness Family 4.",
+  },
+  "L5.2-selinux-enforcing-baseline": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "SELinux Enforcing context intersection mapped to kotoba.grant capability policy proven in oracle Family 4 and 5-way Green-Cross verifier.",
+  },
+  "L5.3-kotoba-grant-default-deny": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "kotoba.grant default-deny permission broker (data-not-authority) proven in oracle Family 4 and 5-way Green-Cross verifier.",
+  },
+  "L5.4-credential-cards-keystore": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim.",
+  },
+
+  // L6: APK Signing Block v2 framing & DEX (035/039/041) verification (3 surfaces)
+  "L6.1-apk-sig-block-v2-framing": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5.",
+  },
+  "L6.2-dex-035-039-041-adler32": {
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus corruption refusal proven in aosp-oracle-harness Family 6.",
+  },
+  "L6.3-art-kotoba-isolation-boundary": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest", "gateD_aospOracleAndLineage24Matrix"],
+    rationale:
+      "Non-fallback invariants (AWAI-160 / ADR-0026 D18) are enforced fail-closed across all harnesses, but live guest execution of selfhost Kotoba/Amu runtime isolation for dapp launch (E7) remains an engineering gap.",
+  },
+
+  // L7: SurfaceFlinger / Wayland-HWC compositor & input pipeline (3 surfaces)
+  "L7.1-surfaceflinger-wayland-hwc": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "Wayland-HWC / SurfaceFlinger compositor window lifecycle (move, resize, focus, maximize, minimize) is not yet differentially verified in QEMU/Cuttlefish.",
+  },
+  "L7.2-input-kbd-pointer-ime-jp": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "Keyboard, pointer/wheel, touchpad gestures, text editing, and Japanese IME input pipeline is not yet verified in QEMU/Cuttlefish.",
+  },
+  "L7.3-clipboard-dnd-a11y-scaling": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "Permissioned clipboard, drag-and-drop, high-contrast mode, screen reader, low-vision scaling, and keyboard-only navigation are not yet verified in QEMU/Cuttlefish.",
+  },
+
+  // L8: SystemServer (AMS/WMS/PMS/IMS/Power/Connectivity) & LineageOS 24 extensions (4 surfaces)
+  "L8.1-ams-wms-window-lifecycle": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "ActivityManagerService and WindowManagerService process/window lifecycle parity vectors are not yet implemented against the LineageOS 24 Cuttlefish oracle.",
+  },
+  "L8.2-pms-ims-power-connectivity": {
+    category: "requiresPhysical7735hsOrThirdPartyReadback",
+    evidenceGates: ["gateA_manifest", "gateE_p5AcceptAndPhysicalHandoff"],
+    rationale:
+      "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback.",
+  },
+  "L8.3-lineage-sdk-trust-privacy": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "LineageOS 24 lineage-sdk and Trust / Privacy Guard differential semantics are not yet covered by automated oracle vectors.",
+  },
+  "L8.4-seedvault-lineage-updater": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest", "gateC_secureBootAvb2"],
+    rationale:
+      "A/B slot failover is proven at L0.3, but Seedvault user-data backup/restore (H4) and end-to-end signed OTA updater apply/rollback (H1/H2) remain pre-hardware engineering gaps.",
+  },
+
+  // L9: Awai Home, Itonami Store, Manimani Bots, Green-Cross & Credential Cards (4 surfaces)
+  "L9.1-awai-home-meiji-shell": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell are not yet verified end-to-end in QEMU/Cuttlefish.",
+  },
+  "L9.2-itonami-store-signed-cid": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "Itonami Store (network.awai.store) signed content-addressed application admission is not yet verified end-to-end in QEMU/Cuttlefish.",
+  },
+  "L9.3-manimani-bots-workspace": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "Manimani Bots (network.itonami.app) front-door workspace and decision receipts are not yet verified end-to-end on the AIUEOS guest stack.",
+  },
+  "L9.4-browser-cssom-dapp-launch": {
+    category: "remainingPreHardwareEngineeringGap",
+    evidenceGates: ["gateA_manifest"],
+    rationale:
+      "Shared Browser/CSSOM HTTPS, JavaScript execution, tabs/bookmarks, file picker, media playback, and dapp launch (E1-E7, 20% scorecard weight) are not yet verified in QEMU/Cuttlefish.",
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Utility & Anti-Conflation / Invariant Guards
+// ---------------------------------------------------------------------------
+
+function sha256Utf8(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+function isRetiredLinuxVmValue(raw: unknown): boolean {
+  if (typeof raw !== "string") return false;
+  const lower = raw.trim().toLowerCase();
+  return (
+    RETIRED_LINUX_VM_TOKENS.some((tok) => lower === tok || lower.includes(tok)) ||
+    lower.includes("linux")
+  );
+}
+
+function isForbiddenPhysicalHost(raw: string): boolean {
+  const lower = raw.toLowerCase();
+  return FORBIDDEN_PHYSICAL_HOST_TOKENS.some((tok) => lower.includes(tok));
+}
+
+export function assertValidCidV1Format(cid: unknown, context: string): string {
+  if (typeof cid !== "string" || !CIDV1_BASE32_REGEX.test(cid)) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `${context}: invalid DAG-CBOR CIDv1 string '${String(cid)}'.`,
+    );
+  }
+  return cid;
+}
+
+export function assertStrictPreHardwarePhysicalGate(
+  gate: {
+    evidenceLevel?: unknown;
+    physicalScorePct?: unknown;
+    strictHardwareVerified?: unknown;
+    physicalAcceptanceClaimed?: unknown;
+    requiresOwnerPhysicalGate?: unknown;
+  },
+  context: string,
+): void {
+  if (gate.evidenceLevel === "device" || gate.evidenceLevel === "release") {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: pre-hardware readiness suite cannot emit physical evidenceLevel='${String(gate.evidenceLevel)}' (KOTOBA-296).`,
+    );
+  }
+  if (gate.physicalScorePct !== 0) {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: physicalScorePct must remain strictly 0 without physical 7735HS hardware + third-party readback (KOTOBA-296); got ${String(gate.physicalScorePct)}.`,
+    );
+  }
+  if (gate.strictHardwareVerified !== false) {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: strictHardwareVerified must remain strictly false in pre-hardware readiness suite (KOTOBA-296); got ${String(gate.strictHardwareVerified)}.`,
+    );
+  }
+  if (gate.physicalAcceptanceClaimed !== false) {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: physicalAcceptanceClaimed must remain strictly false in pre-hardware readiness suite (KOTOBA-296); got ${String(gate.physicalAcceptanceClaimed)}.`,
+    );
+  }
+  if (gate.requiresOwnerPhysicalGate !== true) {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: requiresOwnerPhysicalGate must remain strictly true fail-closed (KOTOBA-296 / KOTOBA-1036); got ${String(gate.requiresOwnerPhysicalGate)}.`,
+    );
+  }
+}
+
+export function assertStrict512eSectorSize(logicalSectorBytes: unknown, context: string): void {
+  if (logicalSectorBytes !== EXPECTED_LOGICAL_SECTOR_BYTES) {
+    throw new P5ReadinessSuiteError(
+      "ERR_SECTOR_SIZE_NOT_512E",
+      `${context}: only 512e logical sectors (logicalSectorBytes=512) are permitted; got ${String(logicalSectorBytes)} (4Kn / non-512e refused fail-closed).`,
+    );
+  }
+}
+
+export function assertStrictAndroidVmKind(vmKind: unknown, noLinuxVmPremise: unknown, context: string): void {
+  if (
+    vmKind !== "awai-vm-android" ||
+    noLinuxVmPremise !== true ||
+    isRetiredLinuxVmValue(vmKind)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_RETIRED_LINUX_VM_PREMISE",
+      `${context}: only Android OS VM (vmKind='awai-vm-android', noLinuxVmPremise=true) is permitted; retired awai-vm-linux / Lima Linux premises are forbidden (ADR-0011). Got vmKind=${String(vmKind)}, noLinuxVmPremise=${String(noLinuxVmPremise)}.`,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Child Receipt Verifiers (Cryptographic DAG-CBOR CIDv1 Re-Computation)
+// ---------------------------------------------------------------------------
+
+export function buildLiveQemuCanonicalPayloadForCid(
+  receipt: LiveQemuReceiptOutput,
+): Record<string, DagCborValue> {
+  return {
+    schema: receipt.schema,
+    cidType: receipt.receiptCidType,
+    mode: receipt.mode,
+    evidenceLevel: receipt.evidenceLevel,
+    physicalScorePct: receipt.physicalScorePct,
+    strictHardwareVerified: receipt.strictHardwareVerified,
+    physicalAcceptanceClaimed: receipt.physicalAcceptanceClaimed,
+    requiresOwnerPhysicalGate: receipt.requiresOwnerPhysicalGate,
+    vmKind: receipt.vmKind,
+    noAospRuntimeFallback: receipt.noAospRuntimeFallback,
+    runtimeFallbackToLineageOs: receipt.runtimeFallbackToLineageOs,
+    noLinuxVmPremise: receipt.noLinuxVmPremise,
+    handanTocScope: receipt.handanTocScope,
+    linearRefs: receipt.linearRefs,
+    crossVerification: receipt.crossVerification as unknown as DagCborValue,
+    nvme512eGpt: receipt.nvme512eGpt as unknown as DagCborValue,
+    liveExecution: receipt.liveExecution as unknown as DagCborValue,
+    dryRunSelfChecks: receipt.dryRunSelfChecks as unknown as DagCborValue,
+    note: receipt.note,
+  };
+}
+
+export function verifyLiveQemuChildReceipt(
+  receipt: LiveQemuReceiptOutput,
+  options: {
+    context: string;
+    expectedManifestCid: string;
+    expectedProfileSha256: string;
+    expectedHardwareSha256: string;
+    requireLiveExecution: boolean;
+  },
+): { verified: true; receiptCid: string; dagCborSha256: string; dagCborByteLength: number } {
+  const { context } = options;
+  if (!receipt || typeof receipt !== "object" || receipt.schema !== "aiueos.7735hs-live-qemu-ovmf-receipt.v1") {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `${context}: unexpected Live QEMU receipt schema '${String((receipt as { schema?: unknown })?.schema)}'.`,
+    );
+  }
+
+  assertStrictPreHardwarePhysicalGate(receipt, context);
+  if (receipt.evidenceLevel !== "qemu") {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: Live QEMU receipt must carry evidenceLevel='qemu'; got '${String(receipt.evidenceLevel)}'.`,
+    );
+  }
+  assertStrictAndroidVmKind(receipt.vmKind, receipt.noLinuxVmPremise, context);
+  if (receipt.noAospRuntimeFallback !== true || receipt.runtimeFallbackToLineageOs === true) {
+    throw new P5ReadinessSuiteError(
+      "ERR_OTEHON_RUNTIME_FALLBACK",
+      `${context}: Live QEMU receipt violates Otehon non-fallback invariant.`,
+    );
+  }
+
+  assertStrict512eSectorSize(receipt.nvme512eGpt?.logicalSectorBytes, `${context}.nvme512eGpt`);
+  if (
+    receipt.nvme512eGpt?.valid !== true ||
+    receipt.nvme512eGpt.physicalSectorBytes !== EXPECTED_PHYSICAL_SECTOR_BYTES ||
+    receipt.nvme512eGpt.partitionCount !== EXPECTED_GPT_PARTITION_COUNT ||
+    receipt.nvme512eGpt.diskBytes !== EXPECTED_DISK_BYTES
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_GPT_GEOMETRY_MISMATCH",
+      `${context}: Live QEMU 512e 14-part GPT summary invalid.`,
+    );
+  }
+
+  if (
+    receipt.crossVerification?.manifestCid !== options.expectedManifestCid ||
+    receipt.crossVerification?.profileSha256 !== options.expectedProfileSha256 ||
+    receipt.crossVerification?.hardwareSha256 !== options.expectedHardwareSha256
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      `${context}: crossVerification bindings (manifestCid/profileSha256/hardwareSha256) do not match canonical repo sources.`,
+    );
+  }
+
+  const canonical = buildLiveQemuCanonicalPayloadForCid(receipt);
+  const recomputed = computeDagCborCidV1(canonical);
+  if (
+    recomputed.cid !== receipt.receiptCid ||
+    recomputed.sha256Hex !== receipt.dagCborSha256 ||
+    recomputed.cborBytes.length !== receipt.dagCborByteLength
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `${context}: DAG-CBOR CIDv1 tamper detected: stored=${receipt.receiptCid}, recomputed=${recomputed.cid}.`,
+    );
+  }
+
+  const checks = receipt.dryRunSelfChecks;
+  if (
+    !checks?.rejected4KnSectorSize ||
+    !checks.rejectedRetiredLinuxVm ||
+    !checks.rejectedPhysicalScorePromotion ||
+    !checks.qmpParserSelfCheckPassed
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `${context}: Live QEMU fail-closed dryRunSelfChecks did not all pass.`,
+    );
+  }
+
+  if (options.requireLiveExecution) {
+    const exec = receipt.liveExecution;
+    if (
+      receipt.mode !== "live" ||
+      !exec?.executed ||
+      exec.status !== "live-qmp-verified" ||
+      !exec.pciTopology?.allRequiredDevicesPresent ||
+      !exec.blockDevices?.hasOvmfPflashReadOnly ||
+      !exec.blockDevices?.hasNvme0Raw ||
+      !exec.serial?.ovmfBdsObserved ||
+      !exec.serial?.nvmeBootEntryObserved
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_CHILD_RECEIPT_INVALID",
+        `${context}: committed live QEMU/OVMF receipt missing required live QMP/PCI/block/serial verifications.`,
+      );
+    }
+  }
+
+  return {
+    verified: true,
+    receiptCid: receipt.receiptCid,
+    dagCborSha256: receipt.dagCborSha256,
+    dagCborByteLength: receipt.dagCborByteLength,
+  };
+}
+
+export function verifySecureBootChildReceipt(
+  receipt: SecureBootAvbReceiptOutput,
+  options: { repoRoot: string; context: string; expectedManifestCid: string },
+): { verified: true; receiptCid: string; dagCborSha256: string; dagCborByteLength: number } {
+  const { repoRoot, context, expectedManifestCid } = options;
+  assertStrictPreHardwarePhysicalGate(receipt, context);
+  assertStrictAndroidVmKind(receipt.vmKind, receipt.noLinuxVmPremise, context);
+
+  try {
+    assertNoSecretMaterialInReceipt(receipt);
+    verifySecureBootAvbReceipt(receipt, { repoRoot });
+  } catch (err) {
+    const errCode = (err as { code?: string })?.code ?? "ERR_CHILD_RECEIPT_INVALID";
+    const msg = err instanceof Error ? err.message : String(err);
+    if (errCode === "ERR_RECEIPT_CID_MISMATCH") {
+      throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_CID_MISMATCH", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_PHYSICAL_GATE_VIOLATION") {
+      throw new P5ReadinessSuiteError("ERR_PHYSICAL_GATE_VIOLATION", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_RECEIPT_SECRET_LEAK") {
+      throw new P5ReadinessSuiteError("ERR_RECEIPT_SECRET_LEAK", `${context}: ${msg}`);
+    }
+    throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_INVALID", `${context}: ${msg}`);
+  }
+
+  if (receipt.crossVerification.manifestCid !== expectedManifestCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      `${context}: Secure Boot receipt manifestCid mismatch (${receipt.crossVerification.manifestCid} !== ${expectedManifestCid}).`,
+    );
+  }
+  if (receipt.summary?.zeroPrivateKeyMaterialConfirmed !== true) {
+    throw new P5ReadinessSuiteError(
+      "ERR_RECEIPT_SECRET_LEAK",
+      `${context}: Secure Boot receipt did not confirm zeroPrivateKeyMaterialConfirmed=true.`,
+    );
+  }
+
+  return {
+    verified: true,
+    receiptCid: receipt.receiptCid,
+    dagCborSha256: receipt.dagCborSha256,
+    dagCborByteLength: receipt.dagCborByteLength,
+  };
+}
+
+export function verifyAospOracleChildReceipt(
+  output: HarnessOutput,
+  context: string,
+): { verified: true; receiptCid: string; dagCborSha256: string; dagCborByteLength: number } {
+  if (!output || typeof output !== "object" || !output.payload) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `${context}: missing AOSP oracle receipt payload.`,
+    );
+  }
+
+  const p = output.payload;
+  if (p.schema !== "aiueos.compat-oracle-receipt.v1") {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `${context}: unexpected AOSP oracle schema '${String(p.schema)}'.`,
+    );
+  }
+
+  assertStrictAndroidVmKind(p.vmKind, p.invariants?.linuxVmPremiseAllowed === false, context);
+  if (
+    p.invariants?.otehonRuntimeFallback !== false ||
+    p.invariants?.countQemuAsCts !== false ||
+    p.invariants?.unverifiedEqualsUnachieved !== true ||
+    p.invariants?.secretsIncluded !== false
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `${context}: AOSP oracle invariants failed anti-conflation/non-fallback/zero-secret check.`,
+    );
+  }
+
+  const recomputed = computeDagCborCidV1(p as unknown as DagCborValue);
+  if (
+    recomputed.cid !== output.receiptCid ||
+    recomputed.sha256Hex !== output.dagCborSha256 ||
+    recomputed.cborBytes.length !== output.dagCborByteLength
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `${context}: AOSP oracle DAG-CBOR CIDv1 tamper detected: stored=${output.receiptCid}, recomputed=${recomputed.cid}.`,
+    );
+  }
+
+  const gv = p.goldenVectors;
+  if (
+    !gv?.allPassed ||
+    gv.familyCount !== EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT ||
+    gv.families.length !== EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT ||
+    gv.passedCaseCount !== gv.caseCount ||
+    gv.caseCount <= 0
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_GOLDEN_VECTORS_FAILED",
+      `${context}: expected all ${EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT} Golden Differential Vector Families to pass.`,
+    );
+  }
+
+  return {
+    verified: true,
+    receiptCid: output.receiptCid,
+    dagCborSha256: output.dagCborSha256,
+    dagCborByteLength: output.dagCborByteLength,
+  };
+}
+
+export function verifyP5AcceptChildReceipt(
+  output: P5AcceptanceOutput,
+  expectedMode: "qemu-mimic" | "cuttlefish-diff",
+  context: string,
+): { verified: true; receiptCid: string; dagCborSha256: string; dagCborByteLength: number } {
+  if (!output || typeof output !== "object" || !output.payload) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `${context}: missing p5-7735hs-accept output payload.`,
+    );
+  }
+  if (output.mode !== expectedMode) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `${context}: expected mode='${expectedMode}', got '${String(output.mode)}'.`,
+    );
+  }
+
+  const expectedEvidenceLevel = expectedMode === "qemu-mimic" ? "qemu" : "cuttlefish-oracle";
+  if (output.evidenceLevel !== expectedEvidenceLevel) {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: expected evidenceLevel='${expectedEvidenceLevel}', got '${String(output.evidenceLevel)}'.`,
+    );
+  }
+  if (output.physicalScorePct !== 0 || output.physicalAcceptanceClaimed !== false) {
+    throw new P5ReadinessSuiteError(
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      `${context}: pre-hardware p5-7735hs-accept must enforce physicalScorePct=0 and physicalAcceptanceClaimed=false (KOTOBA-296).`,
+    );
+  }
+
+  const recomputed = computeDagCborCidV1(output.payload);
+  if (
+    recomputed.cid !== output.receiptCid ||
+    recomputed.sha256Hex !== output.dagCborSha256 ||
+    recomputed.cborBytes.length !== output.dagCborByteLength
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `${context}: p5-7735hs-accept DAG-CBOR CIDv1 tamper detected: stored=${output.receiptCid}, recomputed=${recomputed.cid}.`,
+    );
+  }
+
+  return {
+    verified: true,
+    receiptCid: output.receiptCid,
+    dagCborSha256: output.dagCborSha256,
+    dagCborByteLength: output.dagCborByteLength,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 36-Surface LineageOS 24 Conformance Matrix Builder & Fail-Closed Validator
+// ---------------------------------------------------------------------------
+
+const VALID_CONFORMANCE_CATEGORIES = new Set<Lineage24ConformanceCategory>([
+  "implementedInOracleOrQemu",
+  "remainingPreHardwareEngineeringGap",
+  "requiresPhysical7735hsOrThirdPartyReadback",
+]);
+
+export function buildAndValidateLineage24ConformanceMatrix(
+  bundle: LoadedProfileBundle,
+  surfaces: readonly Lineage24DifferentialSurface[],
+  goldenFamilies: readonly VectorFamilyResult[],
+  classifications: Readonly<Record<string, SurfaceClassificationRule>> = CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+): Lineage24ConformanceMatrix {
+  if (!Array.isArray(surfaces) || surfaces.length !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
+    throw new P5ReadinessSuiteError(
+      "ERR_LINEAGE24_SURFACE_MISSING",
+      `36-surface LineageOS 24 conformance matrix requires exactly ${EXPECTED_LINEAGE24_SURFACE_COUNT} surfaces; got ${Array.isArray(surfaces) ? surfaces.length : "invalid"}.`,
+    );
+  }
+
+  const canonicalIds = new Set(CANONICAL_LINEAGE24_VERIFICATION_SURFACES.map((s) => s.id));
+  const seenIds = new Set<string>();
+  const familyStatusById = new Map<string, boolean>(
+    goldenFamilies.map((f) => [f.familyId, f.passed]),
+  );
+
+  const entries: Lineage24ConformanceEntry[] = [];
+  const byCategory: Lineage24ConformanceMatrix["byCategory"] = {
+    implementedInOracleOrQemu: [],
+    remainingPreHardwareEngineeringGap: [],
+    requiresPhysical7735hsOrThirdPartyReadback: [],
+  };
+
+  for (const s of surfaces) {
+    if (typeof s.id !== "string" || !canonicalIds.has(s.id) || seenIds.has(s.id)) {
+      throw new P5ReadinessSuiteError(
+        "ERR_LINEAGE24_SURFACE_MISSING",
+        `Unknown or duplicate LineageOS 24 surface id in conformance matrix: '${String(s.id)}'.`,
+      );
+    }
+    seenIds.add(s.id);
+
+    if (s.physicalScorePct !== 0 || s.requiresOwnerPhysicalGate !== true) {
+      throw new P5ReadinessSuiteError(
+        "ERR_PHYSICAL_GATE_VIOLATION",
+        `Surface ${s.id} must enforce physicalScorePct=0 and requiresOwnerPhysicalGate=true (zero score inflation).`,
+      );
+    }
+
+    const rule = classifications[s.id];
+    if (!rule || !VALID_CONFORMANCE_CATEGORIES.has(rule.category)) {
+      throw new P5ReadinessSuiteError(
+        "ERR_LINEAGE24_SURFACE_MISSING",
+        `Surface ${s.id} is missing a valid conformance matrix classification.`,
+      );
+    }
+
+    let oracleVectorFamilyPassed: boolean | null = null;
+    if (s.oracleVectorFamily !== null) {
+      const passed = familyStatusById.get(s.oracleVectorFamily);
+      if (passed !== true) {
+        throw new P5ReadinessSuiteError(
+          "ERR_GOLDEN_VECTORS_FAILED",
+          `Surface ${s.id} references oracle vector family '${s.oracleVectorFamily}' which did not pass.`,
+        );
+      }
+      oracleVectorFamilyPassed = true;
+    }
+
+    byCategory[rule.category].push(s.id);
+    entries.push({
+      id: s.id,
+      layer: s.layer,
+      parentSurfaceId: s.parentSurfaceId,
+      title: s.title,
+      otehonOracleRef: s.otehonOracleRef,
+      category: rule.category,
+      oracleVectorFamily: s.oracleVectorFamily,
+      oracleVectorFamilyPassed,
+      evidenceGates: [...rule.evidenceGates],
+      mappedScorecardRows: [...s.mappedScorecardRows],
+      rationale: rule.rationale,
+      countsTowardPhysicalP5Score: false,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    });
+  }
+
+  const missingCanonical = [...canonicalIds].filter((id) => !seenIds.has(id));
+  if (missingCanonical.length > 0) {
+    throw new P5ReadinessSuiteError(
+      "ERR_LINEAGE24_SURFACE_MISSING",
+      `Missing canonical LineageOS 24 surfaces from conformance matrix: ${missingCanonical.join(", ")}.`,
+    );
+  }
+
+  const byLayer: Lineage24LayerConformanceSummary[] = bundle.profile.cuttlefishCompatSurfaces.map(
+    (layerSpec) => {
+      const layerEntries = entries.filter((e) => e.parentSurfaceId === layerSpec.surfaceId);
+      return {
+        layer: layerSpec.layer,
+        parentSurfaceId: layerSpec.surfaceId,
+        totalSurfaces: layerEntries.length,
+        implementedInOracleOrQemu: layerEntries.filter(
+          (e) => e.category === "implementedInOracleOrQemu",
+        ).length,
+        remainingPreHardwareEngineeringGap: layerEntries.filter(
+          (e) => e.category === "remainingPreHardwareEngineeringGap",
+        ).length,
+        requiresPhysical7735hsOrThirdPartyReadback: layerEntries.filter(
+          (e) => e.category === "requiresPhysical7735hsOrThirdPartyReadback",
+        ).length,
+        physicalScorePct: 0,
+      };
+    },
+  );
+
+  if (byLayer.length !== EXPECTED_CUTTLEFISH_LAYER_COUNT) {
+    throw new P5ReadinessSuiteError(
+      "ERR_LINEAGE24_SURFACE_MISSING",
+      `Expected ${EXPECTED_CUTTLEFISH_LAYER_COUNT} LineageOS 24 layers (L0-L9); got ${byLayer.length}.`,
+    );
+  }
+
+  const sumByCategory =
+    byCategory.implementedInOracleOrQemu.length +
+    byCategory.remainingPreHardwareEngineeringGap.length +
+    byCategory.requiresPhysical7735hsOrThirdPartyReadback.length;
+  if (sumByCategory !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
+    throw new P5ReadinessSuiteError(
+      "ERR_LINEAGE24_SURFACE_MISSING",
+      `Conformance matrix category counts must sum strictly to ${EXPECTED_LINEAGE24_SURFACE_COUNT}; got ${sumByCategory}.`,
+    );
+  }
+
+  return {
+    schema: "aiueos.lineage24-36surface-conformance-matrix.v1",
+    otehonRepository: bundle.profile.otehonOracle.repository,
+    lineageosVersion: bundle.profile.otehonOracle.lineageosVersion,
+    androidVersion: bundle.profile.otehonOracle.androidVersion,
+    manifestCommit: bundle.profile.otehonOracle.manifestCommit,
+    totalSurfaceCount: entries.length,
+    counts: {
+      implementedInOracleOrQemu: byCategory.implementedInOracleOrQemu.length,
+      remainingPreHardwareEngineeringGap: byCategory.remainingPreHardwareEngineeringGap.length,
+      requiresPhysical7735hsOrThirdPartyReadback:
+        byCategory.requiresPhysical7735hsOrThirdPartyReadback.length,
+    },
+    byCategory,
+    byLayer,
+    zeroScoreInflationConfirmed: true,
+    physicalScorePct: 0,
+    strictHardwareVerified: false,
+    requiresOwnerPhysicalGate: true,
+    surfaces: entries,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Owner Physical 7735HS P5 Handoff Schema Builder
+// ---------------------------------------------------------------------------
+
+export function buildOwnerPhysicalHandoffSchema(
+  bundle: LoadedProfileBundle,
+): OwnerPhysicalHandoffSchema {
+  const hw = bundle.hardware;
+  return {
+    schema: PHYSICAL_HANDOFF_SCHEMA,
+    linearRefs: ["KOTOBA-1045", "KOTOBA-1036", "KOTOBA-296"],
+    handanTocScope: "codex:KOTOBA-1045",
+    physicalScorePct: 0,
+    strictHardwareVerified: false,
+    physicalAcceptanceClaimed: false,
+    requiresOwnerPhysicalGate: true,
+    thirdPartyReadbackRequired: true,
+    verifierMustDifferFromExecutor: true,
+    antiConflationRules: {
+      ruleId: "KOTOBA-296",
+      qemuNeverCountsAsPhysical: true,
+      cuttlefishNeverCountsAsPhysical: true,
+      cryptoSimNeverCountsAsPhysical: true,
+      unverifiedEqualsUnachieved: true,
+      reject4KnLogicalSectors: true,
+      rejectRetiredLinuxVm: true,
+      noOtehonRuntimeFallback: true,
+    },
+    expectedPhysicalHardware: {
+      deviceId: hw.deviceId,
+      cpuModel: hw.cpu.modelName,
+      cpuidVendor: hw.cpu.vendor,
+      cpuidFamily: hw.cpu.cpuid.family,
+      cpuidModel: hw.cpu.cpuid.model,
+      cores: hw.cpu.cores,
+      threads: hw.cpu.threads,
+      hypervisorPresentMustBeFalse: true,
+      smbiosUuid: hw.identity.smbiosUuid.trim().toUpperCase(),
+      diskBytes: EXPECTED_DISK_BYTES,
+      sectorFormat: "512e",
+      logicalSectorBytes: 512,
+      physicalSectorBytes: 4096,
+      reject4Kn: true,
+      gptDiskGuid: hw.storage.gpt.diskGuid.trim().toUpperCase(),
+      gptPartitionCount: 14,
+      gpuDriver: hw.gpu.driver,
+      yellowCarpBlobCount: 12,
+      uefiSecureBootKeys: [...EXPECTED_SECURE_BOOT_KEYS],
+      allowedPhysicalNicDrivers: [...EXPECTED_NIC_DRIVERS],
+    },
+    scorecardContract: {
+      schema: bundle.profile.scorecardV1.schema,
+      requiredRowCount: 55,
+      requiredWeightSum: 100,
+      requiredEvidenceLevels: ["device", "release"],
+    },
+    physicalReceiptRequiredTopLevelFields: [
+      "schema",
+      "evidenceLevel",
+      "targetKind",
+      "vmKind",
+      "noAospRuntimeFallback",
+      "runtimeFallbackToLineageOs",
+      "noLinuxVmPremise",
+      "hardware",
+      "scorecard",
+      "thirdPartyReadback",
+    ],
+    thirdPartyReadbackSchema: {
+      requiredFields: [
+        "executorId",
+        "verifierId",
+        "verified",
+        "verifiedAt",
+        "receiptDigestSha256",
+      ],
+      digestAlgorithm: "SHA-256(DAG-CBOR({ hardware, scorecard })) via computePhysicalEvidenceDigest",
+      constraints: [
+        "verified must be true",
+        "verifierId.trim().toLowerCase() !== executorId.trim().toLowerCase()",
+        "receiptDigestSha256 must match computePhysicalEvidenceDigest(hardware, scorecard) exactly",
+        "zero secrets, private keys, or credential tokens permitted in receipt",
+      ],
+    },
+    nonDestructivePreflightChecks: [
+      {
+        checkId: "preflight-01-identity-cpuid",
+        description:
+          "Read SMBIOS UUID (E17C4588-8669-66FC-1CAF-0C47A9609D20) and CPUID (AuthenticAMD family 0x19 model 0x44, 8C/16T, hypervisorPresent=false).",
+        failClosedCondition:
+          "Refuse if hypervisorPresent=true, CPUID differs, or SMBIOS UUID mismatches.",
+      },
+      {
+        checkId: "preflight-02-nvme-512e-gpt",
+        description:
+          "Inspect NVMe block geometry read-only: diskBytes=256,060,514,304 B, logicalSectorBytes=512 (512e), physicalSectorBytes=4096, and exact 14-partition A/B GPT (diskGuid DE8E770F-775E-4D96-8ACD-E3AF4ED8DF1D).",
+        failClosedCondition:
+          "Refuse any 4Kn (logicalSectorBytes=4096) disk or missing/altered GPT partition.",
+      },
+      {
+        checkId: "preflight-03-uefi-secure-boot",
+        description:
+          "Confirm UEFI Secure Boot enabled with product key hierarchy PK-v1, KEK-v1, db-v1, db-v2 enrolled (read-only efi vars check).",
+        failClosedCondition:
+          "Refuse if Secure Boot disabled or any of PK-v1/KEK-v1/db-v1/db-v2 is missing.",
+      },
+      {
+        checkId: "preflight-04-yellow-carp-gpu",
+        description:
+          "Confirm amdgpu loaded all 12 pinned amdgpu/yellow_carp_*.bin firmware blobs for Radeon 680M (Yellow Carp RDNA2).",
+        failClosedCondition: "Refuse if any of the 12 Yellow Carp firmware blobs failed to load.",
+      },
+      {
+        checkId: "preflight-05-nic-and-greencross",
+        description:
+          "Confirm physical Ethernet NIC driver in {r8169, e1000e, igc} and Green-Cross egress-off / ADR-0093 zero-secret posture before capturing evidence.",
+        failClosedCondition:
+          "Refuse unknown NIC driver or any private key/secret material in captured receipt.",
+      },
+      {
+        checkId: "preflight-06-scorecard-and-third-party-readback",
+        description:
+          "Record all 55 ChromeOS-grade Scorecard v1 rows (weight sum 100) with per-row device/release evidence and obtain independent third-party readback (verifierId !== executorId).",
+        failClosedCondition:
+          "Refuse missing rows, weight sum != 100, self-attestation, or digest mismatch.",
+      },
+    ],
+    physicalVerificationCommands: {
+      verifyPhysicalReceipt:
+        "node tools/p5-7735hs-accept.mts --mode physical-p5-verify --receipt <path-to-physical-7735hs-receipt.json> --out <path-to-verified-physical-p5-receipt.json>",
+      verifyReadinessComposite:
+        "node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261215.json",
+      verifyManifest:
+        "node tools/build-7735hs-p5-manifest.mts --dry-run",
+      verifySecureBootEvidence:
+        "node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json",
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Composite Canonical Payload Helper & Suite Orchestrator (5 Sub-Gates)
+// ---------------------------------------------------------------------------
+
+export function buildReadinessCanonicalPayloadForCid(
+  receipt: ReadinessSuitePayload | ReadinessSuiteOutput,
+): ReadinessSuitePayload {
+  return {
+    schema: receipt.schema,
+    cidType: receipt.cidType,
+    mode: receipt.mode,
+    evidenceLevel: receipt.evidenceLevel,
+    physicalScorePct: receipt.physicalScorePct,
+    strictHardwareVerified: receipt.strictHardwareVerified,
+    physicalAcceptanceClaimed: receipt.physicalAcceptanceClaimed,
+    requiresOwnerPhysicalGate: receipt.requiresOwnerPhysicalGate,
+    vmKind: receipt.vmKind,
+    noAospRuntimeFallback: receipt.noAospRuntimeFallback,
+    runtimeFallbackToLineageOs: receipt.runtimeFallbackToLineageOs,
+    noLinuxVmPremise: receipt.noLinuxVmPremise,
+    logicalSectorBytes: receipt.logicalSectorBytes,
+    physicalSectorBytes: receipt.physicalSectorBytes,
+    reject4Kn: receipt.reject4Kn,
+    handanTocScope: receipt.handanTocScope,
+    linearRefs: receipt.linearRefs,
+    adrRefs: receipt.adrRefs,
+    sourceBindings: receipt.sourceBindings,
+    childReceipts: receipt.childReceipts,
+    gates: receipt.gates,
+    lineage24ConformanceMatrix: receipt.lineage24ConformanceMatrix,
+    ownerPhysicalHandoff: receipt.ownerPhysicalHandoff,
+    summary: receipt.summary,
+    note: receipt.note,
+  };
+}
+
+export async function run7735hsP5ReadinessSuite(
+  options: RunReadinessSuiteOptions = {},
+): Promise<ReadinessSuiteOutput> {
+  const repoRoot = options.repoRoot ?? resolve(dirname(import.meta.filename), "..");
+  const mode: "dry-run" | "seal" = options.dryRun ? "dry-run" : "seal";
+
+  // Fail-closed top-level gate / anti-conflation / 512e / Android VM checks
+  assertStrictPreHardwarePhysicalGate(
+    {
+      evidenceLevel: "pre-hardware-composite",
+      physicalScorePct: options.requestedPhysicalScorePct ?? 0,
+      strictHardwareVerified: options.strictHardwareVerifiedOverride ?? false,
+      physicalAcceptanceClaimed: false,
+      requiresOwnerPhysicalGate: options.requiresOwnerPhysicalGateOverride ?? true,
+    },
+    "readiness-suite-options",
+  );
+  assertStrict512eSectorSize(
+    options.logicalSectorBytesOverride ?? EXPECTED_LOGICAL_SECTOR_BYTES,
+    "readiness-suite-options",
+  );
+  assertStrictAndroidVmKind(
+    options.vmKindOverride ?? "awai-vm-android",
+    true,
+    "readiness-suite-options",
+  );
+
+  // Load and validate canonical distribution profile & hardware spec
+  const bundle = loadAndValidateDistributionProfile(repoRoot);
+  assertNoOtehonFallback(bundle.profile.invariants);
+  assertNoLinuxVmPremise({
+    vmKind: bundle.profile.otehonOracle.oracleVm.vmKind,
+    noLinuxVmPremise: bundle.profile.invariants.noLinuxVmPremise,
+  });
+  assertLogicalSector512e(bundle.hardware.storage.logicalSectorBytes, "hardware-7735hs.json");
+  assertStrict512eSectorSize(bundle.hardware.storage.logicalSectorBytes, "hardware-7735hs.json");
+  assertStrictAndroidVmKind(
+    bundle.profile.otehonOracle.oracleVm.vmKind,
+    bundle.profile.invariants.noLinuxVmPremise,
+    "profile.json",
+  );
+
+  const detectQemuFn = options.detectQemuFn ?? detectHostQemuTooling;
+
+  // -------------------------------------------------------------------------
+  // Gate A: tools/build-7735hs-p5-manifest.mts
+  // -------------------------------------------------------------------------
+  const manifest = options.manifestOverride ?? build7735hsP5Manifest({ repoRoot });
+  try {
+    verify7735hsP5Manifest(manifest, { repoRoot });
+  } catch (err) {
+    const errCode = (err as { code?: string })?.code ?? "ERR_CHILD_RECEIPT_INVALID";
+    const msg = err instanceof Error ? err.message : String(err);
+    if (errCode === "ERR_MANIFEST_DIGEST_MISMATCH") {
+      throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_CID_MISMATCH", `gateA_manifest: ${msg}`);
+    }
+    if (errCode === "ERR_PHYSICAL_GATE_VIOLATION") {
+      throw new P5ReadinessSuiteError("ERR_PHYSICAL_GATE_VIOLATION", `gateA_manifest: ${msg}`);
+    }
+    throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_INVALID", `gateA_manifest: ${msg}`);
+  }
+
+  if (
+    manifest.payload.scorecardV1.rowCount !== EXPECTED_SCORECARD_ROW_COUNT ||
+    manifest.payload.scorecardV1.weightSum !== EXPECTED_SCORECARD_WEIGHT_SUM ||
+    manifest.payload.lineage24DifferentialSurfaces.surfaceCount !== EXPECTED_LINEAGE24_SURFACE_COUNT ||
+    manifest.payload.gpuFirmwareInventory.yellowCarpBlobCount !== EXPECTED_YELLOW_CARP_BLOBS.length ||
+    manifest.payload.storageGptGeometry.partitionCount !== EXPECTED_GPT_PARTITION_COUNT ||
+    manifest.payload.storageGptGeometry.logicalSectorBytes !== EXPECTED_LOGICAL_SECTOR_BYTES ||
+    manifest.payload.storageGptGeometry.reject4Kn !== true
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      "gateA_manifest: canonical manifest counts (55 rows/100 weight, 36 surfaces, 12 Yellow Carp blobs, 14-part 512e GPT) mismatch.",
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Gate B: tools/run-7735hs-live-qemu.mts --dry-run + committed live QEMU JSON
+  // -------------------------------------------------------------------------
+  const liveQemuDryRun =
+    options.liveQemuDryRunOverride ??
+    (await run7735hsLiveQemu(["--dry-run"], { repoRoot, detectQemuFn }));
+
+  verifyLiveQemuChildReceipt(liveQemuDryRun, {
+    context: "gateB_liveQemu.dryRun",
+    expectedManifestCid: manifest.manifestCid,
+    expectedProfileSha256: bundle.profileSha256,
+    expectedHardwareSha256: bundle.hardwareSha256,
+    requireLiveExecution: false,
+  });
+
+  const liveQemuEvidenceRel = options.liveQemuEvidencePath ?? DEFAULT_LIVE_QEMU_EVIDENCE_REL;
+  const liveQemuEvidenceAbs = resolve(repoRoot, liveQemuEvidenceRel);
+  const liveQemuCommittedRaw = readFileSync(liveQemuEvidenceAbs, "utf8");
+  const liveQemuEvidenceSha256 = sha256Utf8(liveQemuCommittedRaw);
+  const liveQemuCommitted =
+    options.liveQemuCommittedOverride ??
+    (JSON.parse(liveQemuCommittedRaw) as LiveQemuReceiptOutput);
+
+  verifyLiveQemuChildReceipt(liveQemuCommitted, {
+    context: "gateB_liveQemu.committed",
+    expectedManifestCid: manifest.manifestCid,
+    expectedProfileSha256: bundle.profileSha256,
+    expectedHardwareSha256: bundle.hardwareSha256,
+    requireLiveExecution: true,
+  });
+
+  // -------------------------------------------------------------------------
+  // Gate C: tools/verify-7735hs-secure-boot-avb.mts --dry-run + committed JSON
+  // -------------------------------------------------------------------------
+  const secureBootDryRun =
+    options.secureBootDryRunOverride ??
+    run7735hsSecureBootAvbVerification({
+      repoRoot,
+      keyring: options.keyring,
+      evidenceLevel: "crypto-sim",
+    });
+
+  verifySecureBootChildReceipt(secureBootDryRun, {
+    repoRoot,
+    context: "gateC_secureBootAvb2.dryRun",
+    expectedManifestCid: manifest.manifestCid,
+  });
+
+  const secureBootEvidenceRel = options.secureBootEvidencePath ?? DEFAULT_SECURE_BOOT_EVIDENCE_REL;
+  const secureBootEvidenceAbs = resolve(repoRoot, secureBootEvidenceRel);
+  const secureBootCommittedRaw = readFileSync(secureBootEvidenceAbs, "utf8");
+  assertNoSecretMaterialInReceipt(secureBootCommittedRaw);
+  const secureBootEvidenceSha256 = sha256Utf8(secureBootCommittedRaw);
+  const secureBootCommitted =
+    options.secureBootCommittedOverride ??
+    (JSON.parse(secureBootCommittedRaw) as SecureBootAvbReceiptOutput);
+
+  verifySecureBootChildReceipt(secureBootCommitted, {
+    repoRoot,
+    context: "gateC_secureBootAvb2.committed",
+    expectedManifestCid: manifest.manifestCid,
+  });
+
+  // -------------------------------------------------------------------------
+  // Gate D: tools/aosp-oracle-harness.mts + 36-Surface Conformance Matrix
+  // -------------------------------------------------------------------------
+  const aospOracle =
+    options.aospOracleOverride ?? runOracleHarness(["--mode", "validate-only"], { repoRoot });
+
+  verifyAospOracleChildReceipt(aospOracle, "gateD_aospOracle");
+
+  const lineage24ConformanceMatrix = buildAndValidateLineage24ConformanceMatrix(
+    bundle,
+    options.surfacesOverride ?? manifest.payload.lineage24DifferentialSurfaces.surfaces,
+    aospOracle.payload.goldenVectors.families,
+    options.surfaceClassificationsOverride ?? CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+  );
+
+  // -------------------------------------------------------------------------
+  // Gate E: tools/p5-7735hs-accept.mts --mode qemu-mimic + Owner Handoff Schema
+  // -------------------------------------------------------------------------
+  const p5AcceptQemuMimic =
+    options.p5AcceptQemuMimicOverride ??
+    runP5AcceptHarness(["--mode", "qemu-mimic", "--dry-run"], { repoRoot, detectQemuFn });
+
+  verifyP5AcceptChildReceipt(p5AcceptQemuMimic, "qemu-mimic", "gateE_p5Accept.qemuMimic");
+
+  const p5AcceptCuttlefishDiff =
+    options.p5AcceptCuttlefishDiffOverride ??
+    runP5AcceptHarness(["--mode", "cuttlefish-diff", "--dry-run"], { repoRoot });
+
+  verifyP5AcceptChildReceipt(
+    p5AcceptCuttlefishDiff,
+    "cuttlefish-diff",
+    "gateE_p5Accept.cuttlefishDiff",
+  );
+
+  const ownerPhysicalHandoff = buildOwnerPhysicalHandoffSchema(bundle);
+
+  // -------------------------------------------------------------------------
+  // Assemble & Seal Composite DAG-CBOR CIDv1 Readiness Receipt
+  // -------------------------------------------------------------------------
+  const childReceipts: ReadinessSuitePayload["childReceipts"] = {
+    manifest: {
+      gate: "A",
+      role: "p5-ram-live-manifest",
+      toolOrArtifact: "tools/build-7735hs-p5-manifest.mts",
+      receiptCid: manifest.manifestCid,
+      receiptCidType: manifest.manifestCidType,
+      dagCborSha256: manifest.dagCborSha256,
+      dagCborByteLength: manifest.dagCborByteLength,
+      evidenceLevel: "design",
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    liveQemuDryRun: {
+      gate: "B",
+      role: "live-qemu-ovmf-dry-run",
+      toolOrArtifact: "tools/run-7735hs-live-qemu.mts --dry-run",
+      receiptCid: liveQemuDryRun.receiptCid,
+      receiptCidType: liveQemuDryRun.receiptCidType,
+      dagCborSha256: liveQemuDryRun.dagCborSha256,
+      dagCborByteLength: liveQemuDryRun.dagCborByteLength,
+      evidenceLevel: liveQemuDryRun.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    liveQemuCommitted: {
+      gate: "B",
+      role: "live-qemu-ovmf-committed-evidence",
+      toolOrArtifact: liveQemuEvidenceRel,
+      receiptCid: liveQemuCommitted.receiptCid,
+      receiptCidType: liveQemuCommitted.receiptCidType,
+      dagCborSha256: liveQemuCommitted.dagCborSha256,
+      dagCborByteLength: liveQemuCommitted.dagCborByteLength,
+      evidenceLevel: liveQemuCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    secureBootAvbDryRun: {
+      gate: "C",
+      role: "secureboot-avb2-dry-run",
+      toolOrArtifact: "tools/verify-7735hs-secure-boot-avb.mts --dry-run",
+      receiptCid: secureBootDryRun.receiptCid,
+      receiptCidType: secureBootDryRun.receiptCidType,
+      dagCborSha256: secureBootDryRun.dagCborSha256,
+      dagCborByteLength: secureBootDryRun.dagCborByteLength,
+      evidenceLevel: secureBootDryRun.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    secureBootAvbCommitted: {
+      gate: "C",
+      role: "secureboot-avb2-committed-evidence",
+      toolOrArtifact: secureBootEvidenceRel,
+      receiptCid: secureBootCommitted.receiptCid,
+      receiptCidType: secureBootCommitted.receiptCidType,
+      dagCborSha256: secureBootCommitted.dagCborSha256,
+      dagCborByteLength: secureBootCommitted.dagCborByteLength,
+      evidenceLevel: secureBootCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    aospOracle: {
+      gate: "D",
+      role: "aosp-compat-golden-differential-oracle",
+      toolOrArtifact: "tools/aosp-oracle-harness.mts --mode validate-only",
+      receiptCid: aospOracle.receiptCid,
+      receiptCidType: aospOracle.receiptCidType,
+      dagCborSha256: aospOracle.dagCborSha256,
+      dagCborByteLength: aospOracle.dagCborByteLength,
+      evidenceLevel: "cuttlefish-oracle",
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    p5AcceptQemuMimic: {
+      gate: "E",
+      role: "p5-accept-qemu-mimic",
+      toolOrArtifact: "tools/p5-7735hs-accept.mts --mode qemu-mimic --dry-run",
+      receiptCid: p5AcceptQemuMimic.receiptCid,
+      receiptCidType: p5AcceptQemuMimic.receiptCidType,
+      dagCborSha256: p5AcceptQemuMimic.dagCborSha256,
+      dagCborByteLength: p5AcceptQemuMimic.dagCborByteLength,
+      evidenceLevel: p5AcceptQemuMimic.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    p5AcceptCuttlefishDiff: {
+      gate: "E",
+      role: "p5-accept-cuttlefish-diff-baseline",
+      toolOrArtifact: "tools/p5-7735hs-accept.mts --mode cuttlefish-diff --dry-run",
+      receiptCid: p5AcceptCuttlefishDiff.receiptCid,
+      receiptCidType: p5AcceptCuttlefishDiff.receiptCidType,
+      dagCborSha256: p5AcceptCuttlefishDiff.dagCborSha256,
+      dagCborByteLength: p5AcceptCuttlefishDiff.dagCborByteLength,
+      evidenceLevel: p5AcceptCuttlefishDiff.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+  };
+
+  const payload: ReadinessSuitePayload = {
+    schema: READINESS_RECEIPT_SCHEMA,
+    cidType: READINESS_RECEIPT_CID_TYPE,
+    mode,
+    evidenceLevel: "pre-hardware-composite",
+    physicalScorePct: 0,
+    strictHardwareVerified: false,
+    physicalAcceptanceClaimed: false,
+    requiresOwnerPhysicalGate: true,
+    vmKind: "awai-vm-android",
+    noAospRuntimeFallback: true,
+    runtimeFallbackToLineageOs: false,
+    noLinuxVmPremise: true,
+    logicalSectorBytes: 512,
+    physicalSectorBytes: 4096,
+    reject4Kn: true,
+    handanTocScope: "codex:KOTOBA-1045",
+    linearRefs: ["KOTOBA-1045", "KOTOBA-1036", "KOTOBA-1051", "KOTOBA-1052", "KOTOBA-296"],
+    adrRefs: ["ADR-0026-D18", "ADR-0011", "ADR-2608130100", "ADR-0093"],
+    sourceBindings: {
+      profilePath: bundle.profilePath,
+      profileSha256: bundle.profileSha256,
+      hardwarePath: bundle.hardwarePath,
+      hardwareSha256: bundle.hardwareSha256,
+      liveQemuEvidencePath: liveQemuEvidenceRel,
+      liveQemuEvidenceSha256,
+      secureBootEvidencePath: secureBootEvidenceRel,
+      secureBootEvidenceSha256,
+    },
+    childReceipts,
+    gates: {
+      gateA_manifest: {
+        passed: true,
+        manifestCid: manifest.manifestCid,
+        scorecardRowCount: manifest.payload.scorecardV1.rowCount,
+        scorecardWeightSum: manifest.payload.scorecardV1.weightSum,
+        lineage24SurfaceCount: manifest.payload.lineage24DifferentialSurfaces.surfaceCount,
+        yellowCarpBlobCount: manifest.payload.gpuFirmwareInventory.yellowCarpBlobCount,
+        gptPartitionCount: manifest.payload.storageGptGeometry.partitionCount,
+        logicalSectorBytes: 512,
+        reject4Kn: true,
+        uefiSecureBootKeys: [...manifest.payload.uefiSecureBootPolicy.keyHierarchy],
+        physicalScorePct: 0,
+        requiresOwnerPhysicalGate: true,
+      },
+      gateB_liveQemu: {
+        passed: true,
+        dryRunReceiptCid: liveQemuDryRun.receiptCid,
+        committedReceiptCid: liveQemuCommitted.receiptCid,
+        committedMode: "live",
+        committedStatus: liveQemuCommitted.liveExecution.status,
+        evidenceLevel: "qemu",
+        nvmeDiskBytes: liveQemuCommitted.nvme512eGpt.diskBytes,
+        nvmeLogicalSectorBytes: 512,
+        nvmePartitionCount: 14,
+        qmpPciAllRequiredDevicesPresent: true,
+        qmpBlockOvmfAndNvmeVerified: true,
+        ovmfBdsObserved: true,
+        nvmeBootEntryObserved: true,
+        dryRunNegativeSelfChecksPassed: true,
+        physicalScorePct: 0,
+        strictHardwareVerified: false,
+        requiresOwnerPhysicalGate: true,
+      },
+      gateC_secureBootAvb2: {
+        passed: true,
+        dryRunReceiptCid: secureBootDryRun.receiptCid,
+        committedReceiptCid: secureBootCommitted.receiptCid,
+        evidenceLevel: "crypto-sim",
+        uefiSecureBootKeyHierarchy: [...secureBootCommitted.uefiSecureBoot.keyHierarchy],
+        avbAbFinalActiveSlot: secureBootCommitted.avb2AndAbFailover.abStateMachine.finalActiveSlot,
+        avbAbFailoverCount: secureBootCommitted.avb2AndAbFailover.abStateMachine.failoverCount,
+        greenCrossEgress: "off",
+        credentialCardPrivateKeyExportable: false,
+        zeroPrivateKeyMaterialConfirmed: true,
+        totalChecksPassed: secureBootCommitted.summary.totalChecksPassed,
+        totalChecks: secureBootCommitted.summary.totalChecks,
+        physicalScorePct: 0,
+        strictHardwareVerified: false,
+        requiresOwnerPhysicalGate: true,
+      },
+      gateD_aospOracleAndLineage24Matrix: {
+        passed: true,
+        oracleReceiptCid: aospOracle.receiptCid,
+        oracleMode: "validate-only",
+        goldenVectorFamilyCount: aospOracle.payload.goldenVectors.familyCount,
+        goldenVectorCaseCount: aospOracle.payload.goldenVectors.caseCount,
+        goldenVectorPassedCaseCount: aospOracle.payload.goldenVectors.passedCaseCount,
+        goldenVectorFamilyIds: aospOracle.payload.goldenVectors.families.map((f) => f.familyId),
+        lineage24SurfaceCount: lineage24ConformanceMatrix.totalSurfaceCount,
+        implementedInOracleOrQemuCount:
+          lineage24ConformanceMatrix.counts.implementedInOracleOrQemu,
+        remainingPreHardwareEngineeringGapCount:
+          lineage24ConformanceMatrix.counts.remainingPreHardwareEngineeringGap,
+        requiresPhysical7735hsOrThirdPartyReadbackCount:
+          lineage24ConformanceMatrix.counts.requiresPhysical7735hsOrThirdPartyReadback,
+        physicalScorePct: 0,
+        strictHardwareVerified: false,
+        requiresOwnerPhysicalGate: true,
+      },
+      gateE_p5AcceptAndPhysicalHandoff: {
+        passed: true,
+        qemuMimicReceiptCid: p5AcceptQemuMimic.receiptCid,
+        cuttlefishDiffReceiptCid: p5AcceptCuttlefishDiff.receiptCid,
+        qemuMimicEvidenceLevel: "qemu",
+        cuttlefishDiffEvidenceLevel: "cuttlefish-oracle",
+        handoffSchema: PHYSICAL_HANDOFF_SCHEMA,
+        thirdPartyReadbackRequired: true,
+        physicalScorePct: 0,
+        strictHardwareVerified: false,
+        requiresOwnerPhysicalGate: true,
+      },
+    },
+    lineage24ConformanceMatrix,
+    ownerPhysicalHandoff,
+    summary: {
+      allFiveGatesPassed: true,
+      verifiedChildReceiptCount: 8,
+      scorecardRowCount: 55,
+      scorecardWeightSum: 100,
+      lineage24SurfaceCount: 36,
+      yellowCarpBlobCount: 12,
+      gptPartitionCount: 14,
+      goldenVectorFamilyCount: 6,
+      goldenVectorCaseCount: aospOracle.payload.goldenVectors.caseCount,
+      zeroPrivateKeyMaterialConfirmed: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 5 7735HS x LineageOS 24 sub-gates (manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, and P5 accept + physical handoff schema). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036).",
+  };
+
+  assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
+
+  const { cid, sha256Hex, cborBytes } = computeDagCborCidV1(
+    payload as unknown as DagCborValue,
+  );
+
+  const output: ReadinessSuiteOutput = {
+    receiptCid: cid,
+    receiptCidType: READINESS_RECEIPT_CID_TYPE,
+    dagCborSha256: sha256Hex,
+    dagCborByteLength: cborBytes.length,
+    ...payload,
+  };
+
+  assertNoSecretMaterialInReceipt(output);
+  return output;
+}
+
+// ---------------------------------------------------------------------------
+// Composite Receipt Verifier (Fail-Closed Post-Seal & Cross-Binding Check)
+// ---------------------------------------------------------------------------
+
+export function verify7735hsP5ReadinessReceipt(
+  receipt: ReadinessSuiteOutput,
+  options: { repoRoot?: string } = {},
+): {
+  verified: true;
+  receiptCid: string;
+  dagCborSha256: string;
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  requiresOwnerPhysicalGate: true;
+} {
+  if (!receipt || typeof receipt !== "object" || receipt.schema !== READINESS_RECEIPT_SCHEMA) {
+    throw new P5ReadinessSuiteError(
+      "ERR_RECEIPT_INVALID_SCHEMA",
+      `Expected composite readiness receipt schema '${READINESS_RECEIPT_SCHEMA}', got '${String((receipt as { schema?: unknown })?.schema)}'.`,
+    );
+  }
+
+  // 1. ADR-0093 zero-secret scan
+  try {
+    assertNoSecretMaterialInReceipt(receipt);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new P5ReadinessSuiteError("ERR_RECEIPT_SECRET_LEAK", msg);
+  }
+
+  // 2. KOTOBA-296 anti-conflation & physical gate checks
+  assertStrictPreHardwarePhysicalGate(receipt, "composite-receipt");
+  assertStrictPreHardwarePhysicalGate(
+    {
+      evidenceLevel: receipt.evidenceLevel,
+      physicalScorePct: receipt.summary?.physicalScorePct,
+      strictHardwareVerified: receipt.summary?.strictHardwareVerified,
+      physicalAcceptanceClaimed: false,
+      requiresOwnerPhysicalGate: receipt.summary?.requiresOwnerPhysicalGate,
+    },
+    "composite-receipt.summary",
+  );
+  assertStrictPreHardwarePhysicalGate(
+    {
+      evidenceLevel: receipt.evidenceLevel,
+      physicalScorePct: receipt.ownerPhysicalHandoff?.physicalScorePct,
+      strictHardwareVerified: receipt.ownerPhysicalHandoff?.strictHardwareVerified,
+      physicalAcceptanceClaimed: receipt.ownerPhysicalHandoff?.physicalAcceptanceClaimed,
+      requiresOwnerPhysicalGate: receipt.ownerPhysicalHandoff?.requiresOwnerPhysicalGate,
+    },
+    "composite-receipt.ownerPhysicalHandoff",
+  );
+
+  // 3. 512e logical sector, Android VM-only, and non-fallback invariants
+  assertStrict512eSectorSize(receipt.logicalSectorBytes, "composite-receipt");
+  if (receipt.reject4Kn !== true || receipt.physicalSectorBytes !== EXPECTED_PHYSICAL_SECTOR_BYTES) {
+    throw new P5ReadinessSuiteError(
+      "ERR_SECTOR_SIZE_NOT_512E",
+      "Composite readiness receipt must enforce reject4Kn=true and 512e geometry.",
+    );
+  }
+  assertStrictAndroidVmKind(receipt.vmKind, receipt.noLinuxVmPremise, "composite-receipt");
+  if (receipt.noAospRuntimeFallback !== true || receipt.runtimeFallbackToLineageOs === true) {
+    throw new P5ReadinessSuiteError(
+      "ERR_OTEHON_RUNTIME_FALLBACK",
+      "Composite readiness receipt violates Otehon non-fallback invariant.",
+    );
+  }
+
+  // 4. Recompute composite DAG-CBOR CIDv1 to detect any post-seal tamper
+  const canonicalPayload = buildReadinessCanonicalPayloadForCid(receipt);
+  const recomputed = computeDagCborCidV1(canonicalPayload as unknown as DagCborValue);
+  if (
+    recomputed.cid !== receipt.receiptCid ||
+    recomputed.sha256Hex !== receipt.dagCborSha256 ||
+    recomputed.cborBytes.length !== receipt.dagCborByteLength
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_RECEIPT_CID_MISMATCH",
+      `Composite readiness receipt DAG-CBOR CIDv1 mismatch: stored=${receipt.receiptCid}, recomputed=${recomputed.cid}.`,
+    );
+  }
+
+  // 5. Cross-check all child receipt CIDs and repo bindings
+  const repoRoot = options.repoRoot ?? resolve(dirname(import.meta.filename), "..");
+  const bundle = loadAndValidateDistributionProfile(repoRoot);
+  const canonicalManifest = build7735hsP5Manifest({ repoRoot });
+  const canonicalOracle = runOracleHarness(["--mode", "validate-only"], { repoRoot });
+  const canonicalCuttlefishDiff = runP5AcceptHarness(["--mode", "cuttlefish-diff", "--dry-run"], {
+    repoRoot,
+  });
+
+  if (
+    receipt.sourceBindings.profileSha256 !== bundle.profileSha256 ||
+    receipt.sourceBindings.hardwareSha256 !== bundle.hardwareSha256
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      "Composite receipt profileSha256 or hardwareSha256 does not match canonical repo files.",
+    );
+  }
+
+  const cr = receipt.childReceipts;
+  const allChildEntries: Array<[string, ChildReceiptRecord]> = [
+    ["manifest", cr.manifest],
+    ["liveQemuDryRun", cr.liveQemuDryRun],
+    ["liveQemuCommitted", cr.liveQemuCommitted],
+    ["secureBootAvbDryRun", cr.secureBootAvbDryRun],
+    ["secureBootAvbCommitted", cr.secureBootAvbCommitted],
+    ["aospOracle", cr.aospOracle],
+    ["p5AcceptQemuMimic", cr.p5AcceptQemuMimic],
+    ["p5AcceptCuttlefishDiff", cr.p5AcceptCuttlefishDiff],
+  ];
+  for (const [name, child] of allChildEntries) {
+    assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
+    assertStrictPreHardwarePhysicalGate(
+      {
+        evidenceLevel: child.evidenceLevel,
+        physicalScorePct: child.physicalScorePct,
+        strictHardwareVerified: child.strictHardwareVerified,
+        physicalAcceptanceClaimed: false,
+        requiresOwnerPhysicalGate: child.requiresOwnerPhysicalGate,
+      },
+      `childReceipts.${name}`,
+    );
+    if (child.cidVerified !== true) {
+      throw new P5ReadinessSuiteError(
+        "ERR_CHILD_RECEIPT_CID_MISMATCH",
+        `childReceipts.${name} is not marked cidVerified=true.`,
+      );
+    }
+  }
+
+  // Deterministic child CID cross-checks
+  if (
+    cr.manifest.receiptCid !== canonicalManifest.manifestCid ||
+    receipt.gates.gateA_manifest.manifestCid !== canonicalManifest.manifestCid
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Manifest child CID mismatch: receipt=${cr.manifest.receiptCid}, canonical=${canonicalManifest.manifestCid}.`,
+    );
+  }
+  if (
+    cr.aospOracle.receiptCid !== canonicalOracle.receiptCid ||
+    receipt.gates.gateD_aospOracleAndLineage24Matrix.oracleReceiptCid !== canonicalOracle.receiptCid
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `AOSP oracle child CID mismatch: receipt=${cr.aospOracle.receiptCid}, canonical=${canonicalOracle.receiptCid}.`,
+    );
+  }
+  if (
+    cr.p5AcceptCuttlefishDiff.receiptCid !== canonicalCuttlefishDiff.receiptCid ||
+    receipt.gates.gateE_p5AcceptAndPhysicalHandoff.cuttlefishDiffReceiptCid !==
+      canonicalCuttlefishDiff.receiptCid
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `p5-accept cuttlefish-diff child CID mismatch: receipt=${cr.p5AcceptCuttlefishDiff.receiptCid}, canonical=${canonicalCuttlefishDiff.receiptCid}.`,
+    );
+  }
+
+  // Committed evidence child CID cross-checks on disk
+  const liveQemuRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.liveQemuEvidencePath),
+    "utf8",
+  );
+  const liveQemuParsed = JSON.parse(liveQemuRaw) as LiveQemuReceiptOutput;
+  verifyLiveQemuChildReceipt(liveQemuParsed, {
+    context: "verify.liveQemuCommitted",
+    expectedManifestCid: canonicalManifest.manifestCid,
+    expectedProfileSha256: bundle.profileSha256,
+    expectedHardwareSha256: bundle.hardwareSha256,
+    requireLiveExecution: true,
+  });
+  if (
+    cr.liveQemuCommitted.receiptCid !== liveQemuParsed.receiptCid ||
+    receipt.sourceBindings.liveQemuEvidenceSha256 !== sha256Utf8(liveQemuRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Live QEMU evidence CID/SHA mismatch: receipt=${cr.liveQemuCommitted.receiptCid}, disk=${liveQemuParsed.receiptCid}.`,
+    );
+  }
+
+  const secureBootRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.secureBootEvidencePath),
+    "utf8",
+  );
+  const secureBootParsed = JSON.parse(secureBootRaw) as SecureBootAvbReceiptOutput;
+  verifySecureBootChildReceipt(secureBootParsed, {
+    repoRoot,
+    context: "verify.secureBootCommitted",
+    expectedManifestCid: canonicalManifest.manifestCid,
+  });
+  if (
+    cr.secureBootAvbCommitted.receiptCid !== secureBootParsed.receiptCid ||
+    receipt.sourceBindings.secureBootEvidenceSha256 !== sha256Utf8(secureBootRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Secure Boot/AVB2 evidence CID/SHA mismatch: receipt=${cr.secureBootAvbCommitted.receiptCid}, disk=${secureBootParsed.receiptCid}.`,
+    );
+  }
+
+  // 6. Validate all 36 LineageOS 24 surfaces in conformance matrix
+  const matrix = receipt.lineage24ConformanceMatrix;
+  if (
+    !matrix ||
+    matrix.totalSurfaceCount !== EXPECTED_LINEAGE24_SURFACE_COUNT ||
+    !Array.isArray(matrix.surfaces) ||
+    matrix.surfaces.length !== EXPECTED_LINEAGE24_SURFACE_COUNT ||
+    matrix.zeroScoreInflationConfirmed !== true ||
+    matrix.physicalScorePct !== 0 ||
+    matrix.strictHardwareVerified !== false ||
+    matrix.requiresOwnerPhysicalGate !== true
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_LINEAGE24_SURFACE_MISSING",
+      "Composite receipt 36-surface LineageOS 24 conformance matrix is incomplete or violates zero-score-inflation.",
+    );
+  }
+  const canonicalIds = new Set(CANONICAL_LINEAGE24_VERIFICATION_SURFACES.map((s) => s.id));
+  const seenMatrixIds = new Set<string>();
+  for (const entry of matrix.surfaces) {
+    if (!canonicalIds.has(entry.id) || seenMatrixIds.has(entry.id)) {
+      throw new P5ReadinessSuiteError(
+        "ERR_LINEAGE24_SURFACE_MISSING",
+        `Composite receipt conformance matrix has invalid/duplicate surface id '${String(entry.id)}'.`,
+      );
+    }
+    seenMatrixIds.add(entry.id);
+    if (
+      !VALID_CONFORMANCE_CATEGORIES.has(entry.category) ||
+      entry.countsTowardPhysicalP5Score !== false ||
+      entry.physicalScorePct !== 0 ||
+      entry.strictHardwareVerified !== false ||
+      entry.requiresOwnerPhysicalGate !== true
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_PHYSICAL_GATE_VIOLATION",
+        `Composite receipt surface ${entry.id} violates conformance category or KOTOBA-296 physical gate.`,
+      );
+    }
+  }
+  if (seenMatrixIds.size !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
+    throw new P5ReadinessSuiteError(
+      "ERR_LINEAGE24_SURFACE_MISSING",
+      `Composite receipt conformance matrix missing canonical surfaces: ${seenMatrixIds.size}/${EXPECTED_LINEAGE24_SURFACE_COUNT}.`,
+    );
+  }
+
+  return {
+    verified: true,
+    receiptCid: receipt.receiptCid,
+    dagCborSha256: receipt.dagCborSha256,
+    physicalScorePct: 0,
+    strictHardwareVerified: false,
+    requiresOwnerPhysicalGate: true,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Fail-Closed CLI Argument Parser & Entrypoint
+// ---------------------------------------------------------------------------
+
+export function parseReadinessCliArgs(argv: string[]): ParsedReadinessCliArgs {
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (isForbiddenPhysicalHost(token)) {
+      throw new P5ReadinessSuiteError(
+        "ERR_FORBIDDEN_PHYSICAL_HOST",
+        `Refused argument referencing protected physical reference host/KVM (${token}); readiness suite never touches physical 7735hs-609d34 or glkvm.local.`,
+      );
+    }
+    if (token === "--linux-vm" || token.startsWith("--linux-vm=")) {
+      throw new P5ReadinessSuiteError(
+        "ERR_RETIRED_LINUX_VM_PREMISE",
+        "Retired Linux guest VM premises (awai-vm-linux / Lima Linux) are forbidden per ADR-0011.",
+      );
+    }
+    if (token === "--vm-kind" || token.startsWith("--vm-kind=")) {
+      const val = token.includes("=") ? token.slice("--vm-kind=".length) : (argv[i + 1] ?? "");
+      if (isRetiredLinuxVmValue(val)) {
+        throw new P5ReadinessSuiteError(
+          "ERR_RETIRED_LINUX_VM_PREMISE",
+          `Rejected --vm-kind=${val}: only awai-vm-android is permitted (ADR-0011).`,
+        );
+      }
+      if (val !== "awai-vm-android") {
+        throw new P5ReadinessSuiteError(
+          "ERR_UNKNOWN_FLAG",
+          `Unsupported --vm-kind=${val}: only awai-vm-android is permitted.`,
+        );
+      }
+    }
+    if (token === "--4kn" || token.startsWith("--4kn=")) {
+      throw new P5ReadinessSuiteError(
+        "ERR_SECTOR_SIZE_NOT_512E",
+        "4Kn sector geometry is refused fail-closed; 7735HS strictly requires 512e (logicalSectorBytes=512).",
+      );
+    }
+    if (
+      token === "--logical-sector-bytes" ||
+      token.startsWith("--logical-sector-bytes=") ||
+      token === "--sector-size" ||
+      token.startsWith("--sector-size=")
+    ) {
+      const raw = token.includes("=")
+        ? token.slice(token.indexOf("=") + 1)
+        : (argv[i + 1] ?? "");
+      const num = Number(raw);
+      if (num !== EXPECTED_LOGICAL_SECTOR_BYTES) {
+        throw new P5ReadinessSuiteError(
+          "ERR_SECTOR_SIZE_NOT_512E",
+          `Rejected logical sector size '${raw}': only 512 (512e) is permitted; 4Kn refused fail-closed.`,
+        );
+      }
+    }
+    if (token === "--allow-otehon-fallback" || token.startsWith("--allow-otehon-fallback=")) {
+      throw new P5ReadinessSuiteError(
+        "ERR_OTEHON_RUNTIME_FALLBACK",
+        "Otehon (LineageOS 24) runtime fallback is strictly forbidden (AGENTS.md / ADR-0026 D18).",
+      );
+    }
+    if (
+      token === "--skip-owner-physical-gate" ||
+      token.startsWith("--skip-owner-physical-gate=") ||
+      token === "--count-qemu-as-physical" ||
+      token.startsWith("--count-qemu-as-physical=") ||
+      token === "--strict-hardware-verified" ||
+      token.startsWith("--strict-hardware-verified=")
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_PHYSICAL_GATE_VIOLATION",
+        "KOTOBA-296 strictly forbids bypassing requiresOwnerPhysicalGate or promoting pre-hardware readiness to physical acceptance.",
+      );
+    }
+    if (token === "--physical-score-pct" || token.startsWith("--physical-score-pct=")) {
+      const raw = token.includes("=")
+        ? token.slice("--physical-score-pct=".length)
+        : (argv[i + 1] ?? "");
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num !== 0) {
+        throw new P5ReadinessSuiteError(
+          "ERR_PHYSICAL_GATE_VIOLATION",
+          `Refused --physical-score-pct=${raw}: physicalScorePct must remain strictly 0 (KOTOBA-296).`,
+        );
+      }
+    }
+  }
+
+  let parsed: ReturnType<typeof parseArgs>;
+  try {
+    parsed = parseArgs({
+      args: argv,
+      strict: true,
+      allowPositionals: false,
+      options: {
+        "dry-run": { type: "boolean", default: false },
+        out: { type: "string" },
+        verify: { type: "string" },
+        "vm-kind": { type: "string" },
+        "logical-sector-bytes": { type: "string" },
+        "sector-size": { type: "string" },
+        "physical-score-pct": { type: "string" },
+      },
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new P5ReadinessSuiteError("ERR_UNKNOWN_FLAG", `Fail-closed CLI parse error: ${msg}`);
+  }
+
+  return {
+    dryRun: Boolean(parsed.values["dry-run"]),
+    outPath: typeof parsed.values.out === "string" ? parsed.values.out : null,
+    verifyPath: typeof parsed.values.verify === "string" ? parsed.values.verify : null,
+  };
+}
+
+export async function runReadinessSuiteCli(
+  argv: string[],
+  options: Omit<RunReadinessSuiteOptions, "dryRun"> = {},
+): Promise<
+  | ReadinessSuiteOutput
+  | {
+      verified: true;
+      receiptCid: string;
+      dagCborSha256: string;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    }
+> {
+  const cli = parseReadinessCliArgs(argv);
+  const repoRoot = options.repoRoot ?? resolve(dirname(import.meta.filename), "..");
+
+  if (cli.verifyPath) {
+    const raw = readFileSync(resolve(cli.verifyPath), "utf8");
+    try {
+      assertNoSecretMaterialInReceipt(raw);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new P5ReadinessSuiteError("ERR_RECEIPT_SECRET_LEAK", msg);
+    }
+    const receipt = JSON.parse(raw) as ReadinessSuiteOutput;
+    return verify7735hsP5ReadinessReceipt(receipt, { repoRoot });
+  }
+
+  const output = await run7735hsP5ReadinessSuite({
+    ...options,
+    repoRoot,
+    dryRun: cli.dryRun,
+  });
+
+  if (cli.outPath && !cli.dryRun) {
+    const absOut = resolve(cli.outPath);
+    const jsonText = `${JSON.stringify(output, null, 2)}\n`;
+    assertNoSecretMaterialInReceipt(jsonText);
+    mkdirSync(dirname(absOut), { recursive: true });
+    writeFileSync(absOut, jsonText, "utf8");
+  }
+
+  return output;
+}
+
+const isDirectEntry =
+  process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(import.meta.filename);
+
+if (isDirectEntry) {
+  runReadinessSuiteCli(process.argv.slice(2))
+    .then((result) => {
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    })
+    .catch((err) => {
+      if (err instanceof P5ReadinessSuiteError) {
+        process.stderr.write(
+          `${JSON.stringify({ ok: false, errorCode: err.code, message: err.message })}\n`,
+        );
+        process.exitCode = 2;
+      } else {
+        const msg = err instanceof Error ? err.message : String(err);
+        process.stderr.write(
+          `${JSON.stringify({ ok: false, errorCode: "ERR_UNEXPECTED", message: msg })}\n`,
+        );
+        process.exitCode = 1;
+      }
+    });
+}
