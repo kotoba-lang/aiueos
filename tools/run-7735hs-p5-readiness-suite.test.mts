@@ -22,10 +22,16 @@ import {
   type Lineageos24GapClosureReceiptOutput,
 } from "./verify-lineageos24-gap-surfaces.mts";
 import {
+  runLineageos24UiShellContractsVerification,
+  UI_SHELL_HEADLESS_SURFACE_IDS,
+  type UiShellContractsReceiptOutput,
+} from "./verify-lineageos24-ui-shell-contracts.mts";
+import {
   CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
   DEFAULT_GAP_CLOSURE_EVIDENCE_REL,
   DEFAULT_LIVE_QEMU_EVIDENCE_REL,
   DEFAULT_SECURE_BOOT_EVIDENCE_REL,
+  DEFAULT_UI_SHELL_CONTRACTS_EVIDENCE_REL,
   P5ReadinessSuiteError,
   PHYSICAL_HANDOFF_SCHEMA,
   READINESS_RECEIPT_CID_TYPE,
@@ -69,7 +75,7 @@ async function assertAsyncSuiteErrorCode(
   });
 }
 
-test("full 6-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
+test("full 7-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const run1 = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -140,8 +146,30 @@ test("full 6-gate 7735HS P5 readiness suite produces reproducible verifiable DAG
   assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.physicalScorePct, 0);
   assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.strictHardwareVerified, false);
   assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.requiresOwnerPhysicalGate, true);
-  assert.equal(run1.summary.allSixGatesPassed, true);
-  assert.equal(run1.summary.verifiedChildReceiptCount, 10);
+  assert.equal(run1.gates.gateG_uiShellHeadlessContracts.passed, true);
+  assert.equal(
+    run1.gates.gateG_uiShellHeadlessContracts.evidenceLevel,
+    "headless-protocol-contract",
+  );
+  assert.equal(
+    run1.gates.gateG_uiShellHeadlessContracts.headlessProtocolContractVerifiedCount,
+    3,
+  );
+  assert.equal(
+    run1.gates.gateG_uiShellHeadlessContracts.interactiveCuttlefishGuiVerifiedCount,
+    0,
+  );
+  assert.equal(
+    run1.gates.gateG_uiShellHeadlessContracts.promotesToImplementedInOracleOrQemu,
+    false,
+  );
+  assert.equal(run1.gates.gateG_uiShellHeadlessContracts.physicalScorePct, 0);
+  assert.equal(run1.gates.gateG_uiShellHeadlessContracts.strictHardwareVerified, false);
+  assert.equal(run1.gates.gateG_uiShellHeadlessContracts.requiresOwnerPhysicalGate, true);
+  assert.equal(run1.summary.allSevenGatesPassed, true);
+  assert.equal(run1.summary.verifiedChildReceiptCount, 12);
+  assert.equal(run1.summary.headlessProtocolContractVerifiedCount, 3);
+  assert.equal(run1.summary.interactiveCuttlefishGuiVerifiedCount, 0);
   assert.equal(run1.ownerPhysicalHandoff.physicalScorePct, 0);
   assert.equal(run1.ownerPhysicalHandoff.strictHardwareVerified, false);
   assert.equal(run1.ownerPhysicalHandoff.requiresOwnerPhysicalGate, true);
@@ -179,16 +207,27 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
   assert.equal(matrix.counts.implementedInOracleOrQemu, 28);
   assert.equal(matrix.counts.remainingPreHardwareEngineeringGap, 3);
   assert.equal(matrix.counts.requiresPhysical7735hsOrThirdPartyReadback, 5);
+  assert.equal(matrix.headlessProtocolContractVerifiedCount, 3);
+  assert.equal(matrix.interactiveCuttlefishGuiVerifiedCount, 0);
   assert.equal(matrix.zeroScoreInflationConfirmed, true);
   assert.equal(matrix.physicalScorePct, 0);
   assert.equal(matrix.strictHardwareVerified, false);
   assert.equal(matrix.requiresOwnerPhysicalGate, true);
 
+  const headlessSet = new Set<string>(UI_SHELL_HEADLESS_SURFACE_IDS);
   for (const s of matrix.surfaces) {
     assert.equal(s.countsTowardPhysicalP5Score, false);
     assert.equal(s.physicalScorePct, 0);
     assert.equal(s.strictHardwareVerified, false);
     assert.equal(s.requiresOwnerPhysicalGate, true);
+    assert.equal(s.interactiveCuttlefishGuiVerified, false);
+    if (headlessSet.has(s.id)) {
+      assert.equal(s.category, "remainingPreHardwareEngineeringGap");
+      assert.equal(s.headlessProtocolContractVerified, true);
+      assert.equal(s.gapVerifierChecksPassed, true);
+    } else {
+      assert.equal(s.headlessProtocolContractVerified, false);
+    }
   }
 
   // Fail-closed: missing surface from 36-surface set
@@ -260,9 +299,30 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
       }),
     "ERR_GAP_VERIFIER_MISSING_RECEIPT",
   );
+
+  // Fail-closed KOTOBA-296 anti-inflation: promoting L7.2/L9.1/L9.4 via Gate G without interactive Cuttlefish GUI is refused
+  const inflatedGateGSurface = {
+    ...CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+    "L7.2-input-kbd-pointer-ime-jp": {
+      category: "implementedInOracleOrQemu" as const,
+      evidenceGates: ["gateA_manifest", "gateG_uiShellHeadlessContracts"],
+      rationale: "illegal anti-inflation promotion without live Cuttlefish GUI",
+    },
+  };
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        surfaceClassificationsOverride: inflatedGateGSurface,
+      }),
+    "ERR_ANTI_INFLATION_GUI_UNVERIFIED",
+  );
 });
 
-test("fail-closed: rejects tampered child receipt CIDs across all 6 sub-gates and tampered composite receipt", async () => {
+test("fail-closed: rejects tampered child receipt CIDs across all 7 sub-gates and tampered composite receipt", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const tamperedCid = "bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
@@ -421,6 +481,40 @@ test("fail-closed: rejects tampered child receipt CIDs across all 6 sub-gates an
     "ERR_CHILD_RECEIPT_CID_MISMATCH",
   );
 
+  // Gate G (dry-run): tampered UI/Shell contracts dry-run CID
+  const badUiShellDryRun = structuredClone(
+    runLineageos24UiShellContractsVerification({ repoRoot: REPO_ROOT, dryRun: true }),
+  );
+  badUiShellDryRun.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        uiShellContractsDryRunOverride: badUiShellDryRun,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate G (committed): tampered committed UI/Shell contracts CID
+  const badUiShellCommitted = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, DEFAULT_UI_SHELL_CONTRACTS_EVIDENCE_REL), "utf8"),
+  ) as UiShellContractsReceiptOutput;
+  badUiShellCommitted.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        uiShellContractsCommittedOverride: badUiShellCommitted,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
   // Post-seal composite receipt tamper
   const validReceipt = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -564,8 +658,10 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(dryJson.physicalScorePct, 0);
   assert.equal(dryJson.strictHardwareVerified, false);
   assert.equal(dryJson.requiresOwnerPhysicalGate, true);
-  assert.equal(dryJson.summary.allSixGatesPassed, true);
-  assert.equal(dryJson.summary.verifiedChildReceiptCount, 10);
+  assert.equal(dryJson.summary.allSevenGatesPassed, true);
+  assert.equal(dryJson.summary.verifiedChildReceiptCount, 12);
+  assert.equal(dryJson.summary.headlessProtocolContractVerifiedCount, 3);
+  assert.equal(dryJson.summary.interactiveCuttlefishGuiVerifiedCount, 0);
 
   const tmpDir = mkdtempSync(join(tmpdir(), "aiueos-readiness-suite-test-"));
   try {
@@ -626,13 +722,21 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261215.json
   assert.equal(receipt.logicalSectorBytes, 512);
   assert.equal(receipt.reject4Kn, true);
   assert.equal(receipt.vmKind, "awai-vm-android");
-  assert.equal(receipt.summary.allSixGatesPassed, true);
-  assert.equal(receipt.summary.verifiedChildReceiptCount, 10);
+  assert.equal(receipt.summary.allSevenGatesPassed, true);
+  assert.equal(receipt.summary.verifiedChildReceiptCount, 12);
+  assert.equal(receipt.summary.headlessProtocolContractVerifiedCount, 3);
+  assert.equal(receipt.summary.interactiveCuttlefishGuiVerifiedCount, 0);
   assert.equal(receipt.lineage24ConformanceMatrix.counts.implementedInOracleOrQemu, 28);
   assert.equal(receipt.lineage24ConformanceMatrix.counts.remainingPreHardwareEngineeringGap, 3);
   assert.equal(receipt.lineage24ConformanceMatrix.counts.requiresPhysical7735hsOrThirdPartyReadback, 5);
+  assert.equal(receipt.lineage24ConformanceMatrix.headlessProtocolContractVerifiedCount, 3);
+  assert.equal(receipt.lineage24ConformanceMatrix.interactiveCuttlefishGuiVerifiedCount, 0);
   assert.equal(receipt.gates.gateF_lineage24GapSurfaceVerifiers.passed, true);
   assert.equal(receipt.gates.gateF_lineage24GapSurfaceVerifiers.closedGapSurfaceCount, 11);
+  assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.passed, true);
+  assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.headlessProtocolContractVerifiedCount, 3);
+  assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.interactiveCuttlefishGuiVerifiedCount, 0);
+  assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.promotesToImplementedInOracleOrQemu, false);
   assert.equal(receipt.summary.scorecardRowCount, 55);
   assert.equal(receipt.summary.scorecardWeightSum, 100);
   assert.equal(receipt.summary.lineage24SurfaceCount, 36);

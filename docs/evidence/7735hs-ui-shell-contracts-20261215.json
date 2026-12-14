@@ -1,0 +1,467 @@
+{
+  "receiptCid": "bafyreiedvbe46yn4vblyukbhet2vz3e5hrjgkvu6kvsds2effcyn5xufru",
+  "receiptCidType": ":cid/p5-7735hs-ui-shell-contracts-receipt",
+  "dagCborSha256": "83a849cf61bca8578a282724f55cec9d3c5265569e556439688528b0dede858d",
+  "dagCborByteLength": 14282,
+  "schema": "aiueos.7735hs-ui-shell-contracts-receipt.v1",
+  "cidType": ":cid/p5-7735hs-ui-shell-contracts-receipt",
+  "mode": "seal",
+  "evidenceLevel": "headless-protocol-contract",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "interactiveCuttlefishGuiVerified": false,
+  "promotesToImplementedInOracleOrQemu": false,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "logicalSectorBytes": 512,
+  "physicalSectorBytes": 4096,
+  "reject4Kn": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "adrRefs": [
+    "ADR-0026-D18",
+    "ADR-0011",
+    "ADR-2608130100",
+    "ADR-0093"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "verifiedHeadlessSurfaceIds": [
+    "L7.2-input-kbd-pointer-ime-jp",
+    "L9.1-awai-home-meiji-shell",
+    "L9.4-browser-cssom-dapp-launch"
+  ],
+  "preservedRemainingGapSurfaceIds": [
+    "L7.2-input-kbd-pointer-ime-jp",
+    "L9.1-awai-home-meiji-shell",
+    "L9.4-browser-cssom-dapp-launch"
+  ],
+  "preservedPhysicalOnlySurfaceIds": [
+    "L3.2-yellow-carp-12-blobs-firmware",
+    "L3.3-rdna2-kms-drm-vulkan-output",
+    "L4.1-realtek-r8169-physical-nic",
+    "L4.2-intel-e1000e-igc-nic",
+    "L8.2-pms-ims-power-connectivity"
+  ],
+  "surfaceResults": [
+    {
+      "surfaceId": "L7.2-input-kbd-pointer-ime-jp",
+      "layer": "L7",
+      "mappedScorecardRows": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ],
+      "contractFamily": "evdev-hid-utf8-editor-japanese-ime-headless-protocol",
+      "passed": true,
+      "headlessProtocolContractVerified": true,
+      "interactiveCuttlefishGuiVerified": false,
+      "gapVerifierChecksPassed": true,
+      "promotesToImplementedInOracleOrQemu": false,
+      "positiveCount": 3,
+      "negativeCount": 7,
+      "passedCount": 10,
+      "totalCount": 10,
+      "artifactDigests": {
+        "evdevNormalizedSha256": "d542b36b6278b9d9ba5fb15bb0a21f6f56417421f237b2f54f015f60fcc04392",
+        "utf8TextBufferSha256": "10fcf004195c763f6354a47a70f3d0fe24ea751e7d234e1add5f1186632cdbd3",
+        "japaneseImeTranscriptSha256": "9e4e373f62c577750bd0f733c0347858c74ea5141bb18be761b669dbc7db2d69"
+      },
+      "checks": [
+        {
+          "checkId": "L7.2-pos-evdev-hid-pointer-touchpad-jp109",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Normalized 3 keys, delta=(24,-12), wheel=-1, gesture=two-finger-scroll"
+        },
+        {
+          "checkId": "L7.2-pos-bounded-utf8-text-editor-fsm",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Bounded UTF-8 text editor verified finalText='AIUEOS言葉' (12 B, cursor=8)"
+        },
+        {
+          "checkId": "L7.2-pos-japanese-ime-commit-and-cancel-fsm",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Japanese IME FSM verified preedit->candidates->convert->commit ('日本語') + clean cancel"
+        },
+        {
+          "checkId": "L7.2-neg-malformed-utf8-overlong-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_UTF8_MALFORMED_SEQUENCE",
+          "detail": "Refused fail-closed with ERR_UTF8_MALFORMED_SEQUENCE: Invalid leading UTF-8 byte 0xc0 at offset 0."
+        },
+        {
+          "checkId": "L7.2-neg-malformed-utf8-surrogate-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_UTF8_MALFORMED_SEQUENCE",
+          "detail": "Refused fail-closed with ERR_UTF8_MALFORMED_SEQUENCE: UTF-16 surrogate codepoint forbidden in UTF-8 at offset 0."
+        },
+        {
+          "checkId": "L7.2-neg-unbounded-evdev-event-flood-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_INPUT_EVENT_FLOOD",
+          "detail": "Refused fail-closed with ERR_INPUT_EVENT_FLOOD: Bounded evdev frame limit exceeded (257 > 256); event flood rejected fail-closed."
+        },
+        {
+          "checkId": "L7.2-neg-ime-focus-stealing-injection-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_IME_FOCUS_STEAL_REJECTED",
+          "detail": "Refused fail-closed with ERR_IME_FOCUS_STEAL_REJECTED: Step 0 (start-preedit): focus-stealing or cross-UID IME injection rejected (senderUid=10999, targetWindow=win-vault-01, activeWindow=win-vault-01, focused=true)."
+        },
+        {
+          "checkId": "L7.2-neg-ime-unfocused-window-injection-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_IME_FOCUS_STEAL_REJECTED",
+          "detail": "Refused fail-closed with ERR_IME_FOCUS_STEAL_REJECTED: Step 0 (start-preedit): focus-stealing or cross-UID IME injection rejected (senderUid=10050, targetWindow=win-background-02, activeWindow=win-vault-01, focused=false)."
+        },
+        {
+          "checkId": "L7.2-neg-text-buffer-overflow-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_TEXT_BUFFER_OVERFLOW",
+          "detail": "Refused fail-closed with ERR_TEXT_BUFFER_OVERFLOW: Bounded UTF-8 text buffer overflow: 42 bytes > limit 12."
+        },
+        {
+          "checkId": "L7.2-neg-ime-invalid-fsm-skip-convert-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_IME_INVALID_TRANSITION",
+          "detail": "Refused fail-closed with ERR_IME_INVALID_TRANSITION: Cannot commit from state IDLE; must pass through preedit -> candidates -> convert."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L9.1-awai-home-meiji-shell",
+      "layer": "L9",
+      "mappedScorecardRows": [
+        "C1",
+        "C7",
+        "C8",
+        "C9",
+        "C10"
+      ],
+      "contractFamily": "meiji-shell-5way-grant-notification-settings-headless-protocol",
+      "passed": true,
+      "headlessProtocolContractVerified": true,
+      "interactiveCuttlefishGuiVerified": false,
+      "gapVerifierChecksPassed": true,
+      "promotesToImplementedInOracleOrQemu": false,
+      "positiveCount": 3,
+      "negativeCount": 6,
+      "passedCount": 9,
+      "totalCount": 9,
+      "artifactDigests": {
+        "meijiLauncherDispatchSha256": "3c090d5ed9095623826aea7d80f6632dfa01364c64b48c12af6083ae96107043",
+        "meijiSystemNotificationSha256": "8b67082503dab124244e42542552d612334194aa61e5c287c012e8512413746e",
+        "meijiSettingsStatusSha256": "b31e29311df7052def6a1ab266b60fc1751ee9fac3817ccfead8648dcf4fe532"
+      },
+      "checks": [
+        {
+          "checkId": "L9.1-pos-meiji-launcher-dock-5way-grant-dispatch",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Meiji launcher 5-way intersection granted awai.cap.launcher.launch_app for network.itonami.app"
+        },
+        {
+          "checkId": "L9.1-pos-meiji-signed-system-notification-channel",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Signed SYSTEM_CRITICAL notification channel verified (ed25519:5ccde76292700efb)"
+        },
+        {
+          "checkId": "L9.1-pos-meiji-scoped-settings-and-status-area",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Scoped settings write 'user.locale.timezone' + read-only status area verified"
+        },
+        {
+          "checkId": "L9.1-neg-ungranted-launcher-intent-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEIJI_LAUNCHER_INTENT_UNGRANTED",
+          "detail": "Refused fail-closed with ERR_MEIJI_LAUNCHER_INTENT_UNGRANTED: Meiji launcher intent 'awai.intent.action.LAUNCH_MAIN' denied: required capability 'awai.cap.launcher.launch_app' absent from 5-way grant intersection."
+        },
+        {
+          "checkId": "L9.1-neg-spoofed-system-notification-elevation-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEIJI_NOTIFICATION_SPOOF_ELEVATION",
+          "detail": "Refused fail-closed with ERR_MEIJI_NOTIFICATION_SPOOF_ELEVATION: Spoofed SYSTEM_CRITICAL notification elevation rejected (caller=org.untrusted.spoof, uid=10444)."
+        },
+        {
+          "checkId": "L9.1-neg-ambient-settings-write-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEIJI_AMBIENT_SETTINGS_WRITE",
+          "detail": "Refused fail-closed with ERR_MEIJI_AMBIENT_SETTINGS_WRITE: Ambient settings write rejected: caller 'network.awai.home' lacks explicit 5-way grant 'awai.cap.settings.write:user.display.scale_pct'."
+        },
+        {
+          "checkId": "L9.1-neg-wildcard-ambient-capability-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEIJI_AMBIENT_CAPABILITY_FORBIDDEN",
+          "detail": "Refused fail-closed with ERR_MEIJI_AMBIENT_CAPABILITY_FORBIDDEN: Wildcard or empty ambient capability '*' is strictly forbidden."
+        },
+        {
+          "checkId": "L9.1-neg-unapproved-greencross-egress-settings-flip-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_GREEN_CROSS_EGRESS_FORBIDDEN",
+          "detail": "Refused fail-closed with ERR_GREEN_CROSS_EGRESS_FORBIDDEN: Enabling Green-Cross egress via settings requires explicit owner approval and reviewed provider policy."
+        },
+        {
+          "checkId": "L9.1-neg-invalid-meiji-interaction-fsm-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEIJI_INTERACTION_FSM_INVALID",
+          "detail": "Refused fail-closed with ERR_MEIJI_INTERACTION_FSM_INVALID: Invalid Meiji interaction state transition IDLE->ACTIVE."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L9.4-browser-cssom-dapp-launch",
+      "layer": "L9",
+      "mappedScorecardRows": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7"
+      ],
+      "contractFamily": "browser-webview157-https-csp-filepicker-media-dapp-headless-protocol",
+      "passed": true,
+      "headlessProtocolContractVerified": true,
+      "interactiveCuttlefishGuiVerified": false,
+      "gapVerifierChecksPassed": true,
+      "promotesToImplementedInOracleOrQemu": false,
+      "positiveCount": 5,
+      "negativeCount": 8,
+      "passedCount": 13,
+      "totalCount": 13,
+      "artifactDigests": {
+        "httpsOriginPolicySha256": "ce9cab12d4fc3874a065fa12f0910b1bc3bf30a0de6124c110a4744fc567c78c",
+        "strictCspSha256": "c2e7f5fc09c1c88e8b3b41c17f71cf3fab99435fc383e7d1ba9c85dc7770d495",
+        "filePickerGrantSha256": "f8bee20abd40b4a0d9d1e513f2be001fb494f596b13c00d1cd8003aea254ddf1",
+        "opusHeaderSha256": "e1ca6670203e4713d51d3768e199ca5bf1f8e3740a28a2d378feafdf8b6429c6",
+        "vp9HeaderSha256": "de0c65b740cb1db77994ed3606119d8f380e9058f26f8fda5fcd08e0a4144f62",
+        "av1HeaderSha256": "1176e768c092c6251f6e85d1ac44bdfd65227e9327471e81a834e6b694c9c558",
+        "dappLaunchSha256": "f7810223ebeee4870f64bdc7d66f40ae62fd393bc21397413b8780afd0e7b039"
+      },
+      "checks": [
+        {
+          "checkId": "L9.4-pos-strict-https-origin-and-tab-partition",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Strict HTTPS TLS 1.3 origin 'https://itonami.cloud' + tab partition verified"
+        },
+        {
+          "checkId": "L9.4-pos-strict-csp-parser-no-unsafe-bypass",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Strict CSP verified (7 directives, zero unsafe-eval/unsafe-inline)"
+        },
+        {
+          "checkId": "L9.4-pos-sandboxed-file-picker-explicit-grant",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Sandboxed file-picker explicit read grant verified for /user/documents/receipt-20261215.json"
+        },
+        {
+          "checkId": "L9.4-pos-media-codec-headers-vp9-av1-opus-bounds",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Opus (48kHz/2ch), VP9 (1920x1080), and AV1 (3840x2160 10-bit) bitstream headers verified"
+        },
+        {
+          "checkId": "L9.4-pos-dapp-launch-greencross-egress-off-zero-secret",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "WebView 157 dApp launch verified (network.itonami.manimani, egress=off, zero ADR-0093 leakage)"
+        },
+        {
+          "checkId": "L9.4-neg-http-plaintext-downgrade-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_BROWSER_HTTP_DOWNGRADE_FORBIDDEN",
+          "detail": "Refused fail-closed with ERR_BROWSER_HTTP_DOWNGRADE_FORBIDDEN: HTTP plaintext downgrade refused fail-closed: 'http://itonami.cloud/login'."
+        },
+        {
+          "checkId": "L9.4-neg-csp-unsafe-eval-xss-bypass-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_CSP_UNSAFE_DIRECTIVE_FORBIDDEN",
+          "detail": "Refused fail-closed with ERR_CSP_UNSAFE_DIRECTIVE_FORBIDDEN: Unsafe CSP token ''unsafe-eval'' in 'script-src' is strictly forbidden."
+        },
+        {
+          "checkId": "L9.4-neg-csp-unsafe-inline-xss-bypass-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_CSP_UNSAFE_DIRECTIVE_FORBIDDEN",
+          "detail": "Refused fail-closed with ERR_CSP_UNSAFE_DIRECTIVE_FORBIDDEN: Unsafe CSP token ''unsafe-inline'' in 'script-src' is strictly forbidden."
+        },
+        {
+          "checkId": "L9.4-neg-file-picker-dotdot-traversal-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_FILE_PICKER_PATH_TRAVERSAL",
+          "detail": "Refused fail-closed with ERR_FILE_PICKER_PATH_TRAVERSAL: Sandboxed file picker rejected path traversal or symlink escape: '/user/documents/../../etc/passwd'."
+        },
+        {
+          "checkId": "L9.4-neg-credential-card-secret-leaked-in-url-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_ADR0093_CREDENTIAL_LEAK_IN_DOM_OR_URL",
+          "detail": "Refused fail-closed with ERR_ADR0093_CREDENTIAL_LEAK_IN_DOM_OR_URL: browser-url: ADR-0093 Credential Card secret material detected matching cred_card_secret_[a-z0-9_-]+."
+        },
+        {
+          "checkId": "L9.4-neg-credential-card-secret-leaked-in-dom-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_ADR0093_CREDENTIAL_LEAK_IN_DOM_OR_URL",
+          "detail": "Refused fail-closed with ERR_ADR0093_CREDENTIAL_LEAK_IN_DOM_OR_URL: dapp-dom: ADR-0093 Credential Card secret material detected matching awai_sk_[a-z0-9_-]+."
+        },
+        {
+          "checkId": "L9.4-neg-dapp-unreviewed-greencross-egress-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_GREEN_CROSS_EGRESS_FORBIDDEN",
+          "detail": "Refused fail-closed with ERR_GREEN_CROSS_EGRESS_FORBIDDEN: Green-Cross ADR-2608130100 refuses unreviewed egress during dApp launch."
+        },
+        {
+          "checkId": "L9.4-neg-media-codec-vp9-oversized-dimensions-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEDIA_DIMENSION_OUT_OF_BOUNDS",
+          "detail": "Refused fail-closed with ERR_MEDIA_DIMENSION_OUT_OF_BOUNDS: VP9 dimensions 16384x8640 (profile 0) exceed 7680x4320."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    }
+  ],
+  "summary": {
+    "allHeadlessContractsPassed": true,
+    "headlessProtocolContractVerifiedCount": 3,
+    "interactiveCuttlefishGuiVerifiedCount": 0,
+    "promotesToImplementedInOracleOrQemu": false,
+    "preservedRemainingPreHardwareGapCount": 3,
+    "preservedPhysicalOnlyCount": 5,
+    "totalPositiveChecks": 11,
+    "totalNegativeChecks": 21,
+    "totalChecksPassed": 32,
+    "totalChecks": 32,
+    "zeroPrivateKeyMaterialConfirmed": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "Gate G deterministic headless protocol contracts for L7.2 (evdev/HID, UTF-8 editor, Japanese IME FSM), L9.1 (Awai Home Meiji 5-way grant launcher/notification/settings shell), and L9.4 (Browser/WebView 157 HTTPS/CSP/file-picker/VP9-AV1-Opus/Green-Cross dApp launch). Strictly anti-inflation (KOTOBA-296): headlessProtocolContractVerifiedCount=3, interactiveCuttlefishGuiVerified=false, promotesToImplementedInOracleOrQemu=false (surfaces stay honestly in remainingPreHardwareEngineeringGap at 28/3/5), physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true."
+}
