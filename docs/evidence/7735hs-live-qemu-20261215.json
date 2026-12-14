@@ -1,0 +1,401 @@
+{
+  "schema": "aiueos.7735hs-live-qemu-ovmf-receipt.v1",
+  "receiptCid": "bafyreidpu7m6qwq7zuhfytekow7bwprfrvn767of7fwohkh7zvwoonvnya",
+  "receiptCidType": ":cid/p5-7735hs-live-qemu-ovmf-receipt",
+  "dagCborSha256": "6fa7d9e85a1fcd0e5c4c8a75be1b3e258d5bff7dc5f96ce3a8ffcd6ce736adc0",
+  "dagCborByteLength": 6977,
+  "mode": "live",
+  "evidenceLevel": "qemu",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "p5AcceptReceiptCid": "bafyreihdzlxq2fbllr2gbu2g3c72mkgyuhwmaavfbykiljklzxrc5nxtza",
+    "qemuOracleReceiptCid": "bafyreid73iiwa3bhd37ngwk7xjyrzp5gcykkrbqr2aujljhzamhupa6woy",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "nvme512eGpt": {
+    "valid": true,
+    "geometryMode": "exact-256gb-sparse",
+    "diskBytes": 256060514304,
+    "allocatedBytes": 2154496,
+    "totalSectors": 500118192,
+    "logicalSectorBytes": 512,
+    "physicalSectorBytes": 4096,
+    "diskGuid": "DE8E770F-775E-4D96-8ACD-E3AF4ED8DF1D",
+    "protectiveMbrValid": true,
+    "primaryHeaderLba": 1,
+    "backupHeaderLba": 500118191,
+    "firstUsableLba": 34,
+    "lastUsableLba": 500118158,
+    "primaryHeaderCrc32Hex": "0x9222ab57",
+    "backupHeaderCrc32Hex": "0x35140699",
+    "partitionArrayCrc32Hex": "0xcbbf7fa6",
+    "primaryBackupArraysEqual": true,
+    "partitionCount": 14,
+    "efiFat32Formatted": true,
+    "efiVolumeLabel": "AIUEOS_EFI",
+    "partitions": [
+      {
+        "number": 1,
+        "name": "EFI",
+        "firstLba": 2048,
+        "lastLba": 264191,
+        "sectors": 262144,
+        "guid": "622834EC-24EA-4836-8754-89340ED29701",
+        "typeGuid": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+      },
+      {
+        "number": 2,
+        "name": "super",
+        "firstLba": 264192,
+        "lastLba": 25430015,
+        "sectors": 25165824,
+        "guid": "F815C365-0909-4162-82BF-9A2C04A3C054",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 3,
+        "name": "misc",
+        "firstLba": 25430016,
+        "lastLba": 25432063,
+        "sectors": 2048,
+        "guid": "41574149-0000-4D49-8000-000000000001",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 4,
+        "name": "persist",
+        "firstLba": 25432064,
+        "lastLba": 25563135,
+        "sectors": 131072,
+        "guid": "ED661B26-D4AA-432A-A3D8-FB30D64602A5",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 5,
+        "name": "awai_ab_metadata",
+        "firstLba": 25563136,
+        "lastLba": 25694207,
+        "sectors": 131072,
+        "guid": "47EDFB22-F1C0-4778-B6B1-D4516686B12F",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 6,
+        "name": "firmware",
+        "firstLba": 25694208,
+        "lastLba": 25825279,
+        "sectors": 131072,
+        "guid": "55430777-30B7-42B5-BEFB-193C1CF41631",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 7,
+        "name": "vendor_boot_a",
+        "firstLba": 25825280,
+        "lastLba": 26087423,
+        "sectors": 262144,
+        "guid": "41574149-0000-5642-8000-00000000000A",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 8,
+        "name": "vendor_boot_b",
+        "firstLba": 26087424,
+        "lastLba": 26349567,
+        "sectors": 262144,
+        "guid": "41574149-0000-5642-8000-00000000000B",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 9,
+        "name": "boot_a",
+        "firstLba": 26349568,
+        "lastLba": 26611711,
+        "sectors": 262144,
+        "guid": "41574149-0000-424F-8000-00000000000A",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 10,
+        "name": "boot_b",
+        "firstLba": 26611712,
+        "lastLba": 26873855,
+        "sectors": 262144,
+        "guid": "41574149-0000-424F-8000-00000000000B",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 11,
+        "name": "vbmeta_a",
+        "firstLba": 26873856,
+        "lastLba": 26875903,
+        "sectors": 2048,
+        "guid": "41D4B046-C4D6-47AE-BDAB-008F4C7949F0",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 12,
+        "name": "vbmeta_b",
+        "firstLba": 26875904,
+        "lastLba": 26877951,
+        "sectors": 2048,
+        "guid": "61BAC683-5973-48DE-9FA0-3CB393665268",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 13,
+        "name": "userdata",
+        "firstLba": 26877952,
+        "lastLba": 60432383,
+        "sectors": 33554432,
+        "guid": "C42BD061-D6F4-4882-9FDD-A52D1E2B6F48",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      },
+      {
+        "number": 14,
+        "name": "awai_boot_state",
+        "firstLba": 60432384,
+        "lastLba": 60434431,
+        "sectors": 2048,
+        "guid": "309E3A64-635C-4E0B-A1E6-B80F0783EE0C",
+        "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+      }
+    ]
+  },
+  "liveExecution": {
+    "executed": true,
+    "status": "live-qmp-verified",
+    "qemuBinary": "/opt/homebrew/bin/qemu-system-x86_64",
+    "qemuVersion": "QEMU emulator version 11.1.3",
+    "ovmfCodePath": "/opt/homebrew/share/qemu/edk2-x86_64-code.fd",
+    "cpuModelUsed": "max",
+    "qemuCommand": [
+      "/opt/homebrew/bin/qemu-system-x86_64",
+      "-machine",
+      "q35",
+      "-cpu",
+      "max",
+      "-m",
+      "512",
+      "-drive",
+      "if=pflash,format=raw,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd",
+      "-drive",
+      "id=nvme0,if=none,format=raw,file=<ephemeral-512e-gpt.img>",
+      "-device",
+      "nvme,drive=nvme0,serial=AIUEOS7735HS,logical_block_size=512,physical_block_size=4096",
+      "-device",
+      "e1000e,netdev=n0",
+      "-netdev",
+      "user,id=n0,restrict=on",
+      "-device",
+      "bochs-display",
+      "-display",
+      "none",
+      "-serial",
+      "file:<ephemeral-serial.log>",
+      "-qmp",
+      "unix:<ephemeral-qmp.sock>,server,nowait"
+    ],
+    "qmpGreetingQemuVersion": "11.1.3",
+    "qmpVmStatus": "running",
+    "qmpVmRunning": true,
+    "qmpQuitIssued": true,
+    "qemuExitCode": 0,
+    "pciTopology": {
+      "deviceCount": 8,
+      "hasQ35HostBridge": true,
+      "hasNvmeController": true,
+      "hasE1000eNic": true,
+      "hasGopOrVgaDisplay": true,
+      "allRequiredDevicesPresent": true,
+      "devices": [
+        {
+          "bus": 0,
+          "slot": 0,
+          "function": 0,
+          "bdf": "00:00.0",
+          "qdevId": "",
+          "vendorId": 32902,
+          "vendorHex": "0x8086",
+          "deviceId": 10688,
+          "deviceHex": "0x29c0",
+          "classCode": 1536,
+          "classHex": "0x0600",
+          "classDesc": "Host bridge"
+        },
+        {
+          "bus": 0,
+          "slot": 1,
+          "function": 0,
+          "bdf": "00:01.0",
+          "qdevId": "",
+          "vendorId": 4660,
+          "vendorHex": "0x1234",
+          "deviceId": 4369,
+          "deviceHex": "0x1111",
+          "classCode": 768,
+          "classHex": "0x0300",
+          "classDesc": "VGA controller"
+        },
+        {
+          "bus": 0,
+          "slot": 2,
+          "function": 0,
+          "bdf": "00:02.0",
+          "qdevId": "",
+          "vendorId": 6966,
+          "vendorHex": "0x1b36",
+          "deviceId": 16,
+          "deviceHex": "0x0010",
+          "classCode": 264,
+          "classHex": "0x0108",
+          "classDesc": null
+        },
+        {
+          "bus": 0,
+          "slot": 3,
+          "function": 0,
+          "bdf": "00:03.0",
+          "qdevId": "",
+          "vendorId": 32902,
+          "vendorHex": "0x8086",
+          "deviceId": 4307,
+          "deviceHex": "0x10d3",
+          "classCode": 512,
+          "classHex": "0x0200",
+          "classDesc": "Ethernet controller"
+        },
+        {
+          "bus": 0,
+          "slot": 4,
+          "function": 0,
+          "bdf": "00:04.0",
+          "qdevId": "",
+          "vendorId": 4660,
+          "vendorHex": "0x1234",
+          "deviceId": 4369,
+          "deviceHex": "0x1111",
+          "classCode": 896,
+          "classHex": "0x0380",
+          "classDesc": "Display controller"
+        },
+        {
+          "bus": 0,
+          "slot": 31,
+          "function": 0,
+          "bdf": "00:1f.0",
+          "qdevId": "",
+          "vendorId": 32902,
+          "vendorHex": "0x8086",
+          "deviceId": 10520,
+          "deviceHex": "0x2918",
+          "classCode": 1537,
+          "classHex": "0x0601",
+          "classDesc": "ISA bridge"
+        },
+        {
+          "bus": 0,
+          "slot": 31,
+          "function": 2,
+          "bdf": "00:1f.2",
+          "qdevId": "",
+          "vendorId": 32902,
+          "vendorHex": "0x8086",
+          "deviceId": 10530,
+          "deviceHex": "0x2922",
+          "classCode": 262,
+          "classHex": "0x0106",
+          "classDesc": "SATA controller"
+        },
+        {
+          "bus": 0,
+          "slot": 31,
+          "function": 3,
+          "bdf": "00:1f.3",
+          "qdevId": "",
+          "vendorId": 32902,
+          "vendorHex": "0x8086",
+          "deviceId": 10544,
+          "deviceHex": "0x2930",
+          "classCode": 3077,
+          "classHex": "0x0c05",
+          "classDesc": "SMBus"
+        }
+      ]
+    },
+    "blockDevices": {
+      "blockDeviceCount": 3,
+      "hasOvmfPflashReadOnly": true,
+      "hasNvme0Raw": true,
+      "nvme0VirtualSizeBytes": 256060514304,
+      "nvme0ActualSizeBytes": 2203648,
+      "devices": [
+        {
+          "device": "ide2-cd0",
+          "qdev": "/machine/unattached/device[15]",
+          "inserted": false,
+          "driver": null,
+          "readOnly": null,
+          "virtualSizeBytes": null,
+          "actualSizeBytes": null
+        },
+        {
+          "device": "nvme0",
+          "qdev": "/machine/peripheral-anon/device[0]",
+          "inserted": true,
+          "driver": "raw",
+          "readOnly": false,
+          "virtualSizeBytes": 256060514304,
+          "actualSizeBytes": 2203648
+        },
+        {
+          "device": "pflash0",
+          "qdev": "/machine/system.flash0",
+          "inserted": true,
+          "driver": "raw",
+          "readOnly": true,
+          "virtualSizeBytes": 3653632,
+          "actualSizeBytes": 3653632
+        }
+      ]
+    },
+    "serial": {
+      "captured": true,
+      "rawByteLength": 257,
+      "sha256": "a6fb4b7456a47604f0850065bf10dd8dd799a2dc94ed81976fb16d3c5cba1259",
+      "lineCount": 2,
+      "ovmfBdsObserved": true,
+      "nvmeBootEntryObserved": true,
+      "efiGptObserved": false,
+      "pxeFallbackObserved": true,
+      "markers": [
+        "OVMF_UEFI_BDS_OBSERVED",
+        "OVMF_NVME_AIUEOS7735HS_ENUMERATED",
+        "OVMF_PXE_E1000E_FALLBACK_OBSERVED"
+      ],
+      "excerpt": "BdsDxe: failed to load Boot0001 \"UEFI QEMU NVMe Ctrl AIUEOS7735HS 1\" from PciRoot(0x0)/Pci(0x2,0x0)/NVMe(0x1,00-00-00-00-00-00-00-00): Not Found\n>>Start PXE over IPv4."
+    }
+  },
+  "dryRunSelfChecks": {
+    "rejected4KnSectorSize": true,
+    "rejectedRetiredLinuxVm": true,
+    "rejectedPhysicalScorePromotion": true,
+    "qmpParserSelfCheckPassed": true
+  },
+  "note": "Live headless QEMU q35 + EDK2 OVMF + 512e 14-partition GPT NVMe + e1000e + bochs-display smoke verified via QMP and serial capture. Strictly evidenceLevel='qemu'; physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296)."
+}
