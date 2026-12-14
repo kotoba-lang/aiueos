@@ -1,0 +1,214 @@
+{
+  "schema": "aiueos.distribution.profile.v1",
+  "id": "7735hs-lineageos24",
+  "name": "AIUEOS 7735HS x LineageOS 24 Distribution Profile",
+  "base": "aiueos",
+  "sourceRepository": "kotoba-lang/aiueos",
+  "core": "shared",
+  "configurationOwner": "kotoba-lang",
+  "purpose": "Physical AMD Ryzen 7 7735HS (x86_64) reference distribution profile with read-only LineageOS 24 (network-awai/awai-os) Otehon differential oracle and KOTOBA-1036 P5 acceptance contract.",
+  "linear": {
+    "epic": "KOTOBA-1045",
+    "p5PhysicalAcceptance": "KOTOBA-1036",
+    "track5FrameworkLineage": "KOTOBA-1051",
+    "track6OracleQa": "KOTOBA-1052",
+    "verificationCharter": "KOTOBA-296",
+    "selfhostBoundary": "AWAI-160",
+    "handanTocScope": "codex:KOTOBA-1045"
+  },
+  "physicalReferenceMachine": {
+    "hardwareSpecPath": "distributions/7735hs-lineageos24/hardware-7735hs.json",
+    "cpu": "AMD Ryzen 7 7735HS",
+    "architecture": "x86_64",
+    "codename": "Rembrandt-R",
+    "gpu": "AMD Radeon 680M (Yellow Carp RDNA2)",
+    "storage": "256 GB (256,060,514,304 B) 512e NVMe, 14-partition A/B GPT",
+    "uefiSecureBootKeys": ["PK-v1", "KEK-v1", "db-v1", "db-v2"],
+    "physicalAcceptanceStatus": "unverified",
+    "physicalScorePct": 0
+  },
+  "otehonOracle": {
+    "repository": "network-awai/awai-os",
+    "lineageosVersion": "24.0",
+    "androidVersion": "17",
+    "manifestCommit": "913c6baa",
+    "projectCount": 1264,
+    "referenceTargets": [
+      "lineage_virtio_x86_64",
+      "lineage_Generic_x86_64_awai_ab",
+      "lamu"
+    ],
+    "role": "read-only-differential-oracle",
+    "oracleVm": {
+      "vmKind": "awai-vm-android",
+      "runtime": "android-17-cuttlefish",
+      "hypervisor": "bare-metal-kvm",
+      "hostAlias": "gad",
+      "hostIp": "100.82.98.110",
+      "retiredVmKinds": ["awai-vm-linux", "lima-linux"]
+    }
+  },
+  "invariants": {
+    "selfhostLanguage": "kotoba",
+    "selfhostCompiler": "amu",
+    "selfhostOnly": true,
+    "noAospRuntimeFallback": true,
+    "runtimeFallbackToLineageOs": false,
+    "noOtehonInReleaseRoute": true,
+    "noLinuxVmPremise": true,
+    "adrRefs": [
+      "network-awai/network-awai-apex#ADR-0026-D18",
+      "ADR-0011",
+      "ADR-2608130100",
+      "ADR-0093"
+    ],
+    "verificationSeparation": {
+      "ruleId": "KOTOBA-296",
+      "unverifiedEqualsUnachieved": true,
+      "qemuNeverCountsAsPhysical": true,
+      "cuttlefishNeverCountsAsPhysical": true,
+      "requireThirdPartyReadbackForPhysicalP5": true,
+      "require512eLogicalSectors": true,
+      "harnessPath": "tools/p5-7735hs-accept.mts"
+    }
+  },
+  "cuttlefishCompatSurfaces": [
+    {
+      "surfaceId": "L0-uefi-avb2-ab-boot",
+      "layer": "L0",
+      "name": "UEFI Secure Boot + AVB 2.0 vbmeta + 14-part A/B boot_control",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:bootable/libbootloader+avb"
+    },
+    {
+      "surfaceId": "L1-gki-syscall-wx-caps",
+      "layer": "L1",
+      "name": "GKI x86_64/aarch64 syscall W^X (-EACCES) & capability gating",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:kernel/virt/virtio"
+    },
+    {
+      "surfaceId": "L2-nvme-512e-storage-fs",
+      "layer": "L2",
+      "name": "NVMe 512e block layer, dm-verity, userdata encryption & Awai FS (WNFS)",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:system/core/fs_mgr"
+    },
+    {
+      "surfaceId": "L3-radeon680m-drm-gop",
+      "layer": "L3",
+      "name": "UEFI GOP & Radeon 680M Yellow Carp RDNA2 KMS/Vulkan display stack",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:android/desktop/pc-ab-device/pc-firmware.py"
+    },
+    {
+      "surfaceId": "L4-nic-r8169-e1000e-netd",
+      "layer": "L4",
+      "name": "Ethernet (r8169 / e1000e / igc), DHCP & Green-Cross egress-off policy",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:packages/modules/Connectivity"
+    },
+    {
+      "surfaceId": "L5-binder-selinux-grant",
+      "layer": "L5",
+      "name": "Binder IPC Parcel framing, SELinux -> kotoba.grant default-deny & Credential Cards",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/native/libs/binder"
+    },
+    {
+      "surfaceId": "L6-apk-v2-dex-art-compat",
+      "layer": "L6",
+      "name": "APK Signing Block v2 framing & DEX (035/039/041) verification",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:art/libdexfile"
+    },
+    {
+      "surfaceId": "L7-surfaceflinger-wayland-hwc",
+      "layer": "L7",
+      "name": "SurfaceFlinger / Wayland-HWC compositor & input pipeline",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger"
+    },
+    {
+      "surfaceId": "L8-systemserver-lineage24",
+      "layer": "L8",
+      "name": "SystemServer (AMS/WMS/PMS/IMS/Power/Connectivity) & LineageOS 24 extensions",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk"
+    },
+    {
+      "surfaceId": "L9-awai-meiji-manimani",
+      "layer": "L9",
+      "name": "Awai Home, Itonami Store, Manimani Bots, Green-Cross & Credential Cards",
+      "weightBp": 100,
+      "otehonOracleRef": "network-awai/awai-os@913c6baa:apps/meiji"
+    }
+  ],
+  "scorecardV1": {
+    "schema": "aiueos.chromeos-scorecard.v1",
+    "linearRef": "KOTOBA-1036",
+    "verificationCharter": "KOTOBA-296",
+    "requiredRowCount": 55,
+    "requiredWeightSum": 100,
+    "rows": [
+      { "id": "A1", "category": "boot", "title": "Firmware to desktop on the reference machine", "weight": 3, "required": true, "requiredLevel": "device" },
+      { "id": "A2", "category": "boot", "title": "Desktop survives a display change", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "A3", "category": "boot", "title": "Install from USB", "weight": 3, "required": true, "requiredLevel": "release" },
+      { "id": "A4", "category": "boot", "title": "A second install is refused", "weight": 1, "required": true, "requiredLevel": "release" },
+      { "id": "A5", "category": "boot", "title": "First-run setup", "weight": 1, "required": true, "requiredLevel": "release" },
+      { "id": "B1", "category": "identity", "title": "Sign in with a device-bound passkey", "weight": 3, "required": true, "requiredLevel": "device" },
+      { "id": "B2", "category": "identity", "title": "Lock and unlock the screen", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "B3", "category": "identity", "title": "Sign out", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "C1", "category": "shell", "title": "Launch an app from the launcher and the dock", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "C2", "category": "shell", "title": "Move, resize, focus and raise windows", "weight": 4, "required": true, "requiredLevel": "device" },
+      { "id": "C3", "category": "shell", "title": "Switch windows from the keyboard", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "C4", "category": "shell", "title": "Maximize and restore", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "C5", "category": "shell", "title": "Minimize, and a list of open windows", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "C7", "category": "shell", "title": "Notifications", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "C8", "category": "shell", "title": "Settings", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "C9", "category": "shell", "title": "Status area: network, power, clock", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "C10", "category": "shell", "title": "Interaction states and feedback", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "D1", "category": "input", "title": "Keyboard", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "D2", "category": "input", "title": "Pointer and wheel", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "D3", "category": "input", "title": "Touchpad gestures", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "D4", "category": "input", "title": "Japanese input", "weight": 3, "required": true, "requiredLevel": "device" },
+      { "id": "D5", "category": "input", "title": "Other layouts and input methods", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "D6", "category": "input", "title": "Text editing", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "D7", "category": "input", "title": "Copy and paste with permission", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "D8", "category": "input", "title": "Drag and drop", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "E1", "category": "web", "title": "Render a web page with the shared Browser/CSSOM", "weight": 7, "required": true, "requiredLevel": "device" },
+      { "id": "E2", "category": "web", "title": "HTTPS pages", "weight": 3, "required": true, "requiredLevel": "device" },
+      { "id": "E3", "category": "web", "title": "JavaScript execution", "weight": 3, "required": true, "requiredLevel": "device" },
+      { "id": "E4", "category": "web", "title": "Tabs, history and bookmarks", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "E5", "category": "web", "title": "Download, upload and file picker", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "E6", "category": "web", "title": "Audio and video playback", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "E7", "category": "web", "title": "Run an Itonami dapp from the launcher", "weight": 3, "required": true, "requiredLevel": "device" },
+      { "id": "F1", "category": "storage", "title": "Internal storage (NVMe)", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "F2", "category": "storage", "title": "A durable file system", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "F3", "category": "storage", "title": "Wi-Fi", "weight": 3, "required": true, "requiredLevel": "device" },
+      { "id": "F4", "category": "storage", "title": "Ethernet and DHCP", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "F5", "category": "storage", "title": "USB storage", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "F6", "category": "storage", "title": "Bluetooth", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "G1", "category": "security", "title": "Verified boot and signed images", "weight": 3, "required": true, "requiredLevel": "release" },
+      { "id": "G2", "category": "security", "title": "Per-app isolation", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "G3", "category": "security", "title": "Data encrypted at rest", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "G4", "category": "security", "title": "Permission broker", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "G5", "category": "security", "title": "Key lifecycle and revocation", "weight": 1, "required": true, "requiredLevel": "release" },
+      { "id": "H1", "category": "update", "title": "Signed update download and apply", "weight": 3, "required": true, "requiredLevel": "release" },
+      { "id": "H2", "category": "update", "title": "Rollback after a bad update", "weight": 3, "required": true, "requiredLevel": "release" },
+      { "id": "H3", "category": "update", "title": "Recovery mode and recovery image", "weight": 2, "required": true, "requiredLevel": "release" },
+      { "id": "H4", "category": "update", "title": "Backup and restore of user data", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "I1", "category": "power", "title": "Suspend and resume", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "I2", "category": "power", "title": "Battery and power management", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "I3", "category": "power", "title": "Display scaling and external displays", "weight": 2, "required": true, "requiredLevel": "device" },
+      { "id": "I4", "category": "power", "title": "Audio output", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "I5", "category": "power", "title": "High-contrast mode", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "I6", "category": "power", "title": "Screen reader", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "I7", "category": "power", "title": "Text and UI scaling for low vision", "weight": 1, "required": true, "requiredLevel": "device" },
+      { "id": "I8", "category": "power", "title": "Everything reachable by keyboard alone", "weight": 1, "required": true, "requiredLevel": "device" }
+    ]
+  },
+  "componentInstallation": "not-performed-by-descriptor",
+  "admission": "inherited-common-contracts",
+  "qualification": "requires-physical-7735hs-p5-and-third-party-readback"
+}
