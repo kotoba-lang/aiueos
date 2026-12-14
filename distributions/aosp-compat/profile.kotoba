@@ -1,0 +1,119 @@
+;; AIUEOS AOSP / LineageOS 24.0 Compatibility Distribution Profile
+;; Pure Kotoba S-form: no EDN tags, no reader macros, no host interop.
+;; References: KOTOBA-1045, KOTOBA-1051 (Track 5), KOTOBA-1052 (Track 6), KOTOBA-296, AWAI-160.
+
+(aiueos-distribution-profile
+  {:schema :aiueos.distribution.profile/v1
+   :id :aosp-compat
+   :name "AIUEOS AOSP/LineageOS Compatibility Profile"
+   :base :aiueos
+   :source-repository "kotoba-lang/aiueos"
+   :configuration-owner "kotoba-lang"
+   :linear {:epic "KOTOBA-1045"
+            :track-5-framework-lineage "KOTOBA-1051"
+            :track-6-oracle-qa "KOTOBA-1052"
+            :verification-charter "KOTOBA-296"
+            :selfhost-boundary "AWAI-160"
+            :handan-toc-scope "codex:KOTOBA-1045"}
+
+   :selfhost-contract
+   {:language :kotoba
+    :compiler :amu
+    :selfhost-only true
+    :otehon-role :differential-oracle-only
+    :otehon-runtime-fallback false
+    :otehon-release-route false
+    :adr-ref "network-awai/network-awai-apex#ADR-0026-D18"
+    :rules-ref "AGENTS.md"}
+
+   :otehon-baseline
+   {:repository "network-awai/awai-os"
+    :lineageos-version "24.0"
+    :android-version "17"
+    :manifest-commit "913c6baa"
+    :project-count 1264
+    :reference-targets ["lineage_virtio_x86_64"
+                        "lineage_Generic_x86_64_awai_ab"
+                        "lamu"]
+    :oracle-vm {:vm-kind :awai-vm-android
+                :hypervisor :bare-metal-kvm
+                :runtime :android-17-cuttlefish
+                :host-alias "gad"
+                :host-ip "100.82.98.110"
+                :retired-vm-kinds [:awai-vm-linux :lima-linux]
+                :allow-linux-vm-premise false}}
+
+   :verification-separation
+   {:rule-id "KOTOBA-296"
+    :unverified-equals-unachieved true
+    :count-qemu-as-cts false
+    :count-offline-oracle-as-device-pass false
+    :require-compat-oracle-receipt true
+    :receipt-cid-type :cid/compat-oracle-receipt
+    :receipt-encoding :dag-cbor-cidv1-base32
+    :harness-path "tools/aosp-oracle-harness.mts"}
+
+   :security-invariants
+   {:data-not-authority true
+    :policy-authority "kotoba-lang/grant"
+    :green-cross {:adr "ADR-2608130100"
+                  :fail-closed true
+                  :default-egress :off
+                  :silent-unreviewed-fallback false}
+    :credential-cards {:adr "ADR-0093"
+                       :keystore-plane :host-or-vm-keystore-only
+                       :allow-key-export false
+                       :expose-in-prompt-or-chat false}
+    :receipt-sanitization {:secrets-allowed false
+                           :pii-allowed false
+                           :allowed-oracle-props ["ro.build.version.release"
+                                                  "ro.build.version.sdk"
+                                                  "ro.build.version.codename"
+                                                  "ro.product.cpu.abi"
+                                                  "ro.boot.avb_version"
+                                                  "ro.boot.slot_suffix"
+                                                  "ro.hardware"
+                                                  "getenforce"
+                                                  "service-count"]}}
+
+   :framework-and-lineage-targets
+   {:layer-l8-system-framework
+    {:system-server ["ActivityManagerService"
+                     "WindowManagerService"
+                     "PackageManagerService"
+                     "InputManagerService"
+                     "PowerManagerService"
+                     "ConnectivityService"]
+     :compositor ["SurfaceFlinger" "Wayland-HWC" "aiueos.compositor"]
+     :lineageos-24-extensions ["lineage-sdk"
+                               "trust-privacy-guard"
+                               "seedvault"
+                               "lineage-updater"]}
+
+    :layer-l9-awai-meiji-surfaces
+    [{:id :awai-home
+      :package "network.awai.home"
+      :role "Primary Meiji launcher and workspace shell"}
+     {:id :itonami-store
+      :package "network.awai.store"
+      :role "Signed content-addressed application store"}
+     {:id :manimani-bots
+      :package "network.itonami.app"
+      :role "Primary Awai VM workspace front-door (Manimani Bots)"}
+     {:id :awai-fs
+      :package "network.awai.fs"
+      :role "Encrypted content-addressed filesystem (WNFS)"}
+     {:id :green-cross-security
+      :adr "ADR-2608130100"
+      :role "Fail-closed egress-off capability enforcement"}
+     {:id :credential-cards
+      :adr "ADR-0093"
+      :role "Keystore-bound signing and identity cards without raw key export"}]}
+
+   :oracle-vector-families
+   [:avb2-vbmeta-rollback
+    :ab-boot-control-slot-fallback
+    :gki-syscall-wx-and-cap-gate
+    :binder-selinux-grant-and-credential-cards
+    :apk-signing-block-v2-framing
+    :dex-header-and-adler32]})
