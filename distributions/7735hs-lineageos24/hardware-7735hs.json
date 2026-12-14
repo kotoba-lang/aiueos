@@ -1,0 +1,231 @@
+{
+  "schema": "aiueos.hardware.profile.v1",
+  "id": "amd-ryzen-7-7735hs-ref",
+  "deviceId": "7735hs-shipment-1",
+  "confirmedPhysicalReference": true,
+  "architecture": "x86_64",
+  "linearRefs": ["KOTOBA-1045", "KOTOBA-1036", "KOTOBA-296"],
+  "cpu": {
+    "vendor": "AuthenticAMD",
+    "modelName": "AMD Ryzen 7 7735HS",
+    "codename": "Rembrandt-R",
+    "microarchitecture": "Zen 3+",
+    "isa": "x86_64",
+    "cores": 8,
+    "threads": 16,
+    "cpuid": {
+      "family": 25,
+      "familyHex": "0x19",
+      "model": 68,
+      "modelHex": "0x44",
+      "stepping": 1,
+      "hypervisorBitMustBeZero": true
+    },
+    "sevSnpSupported": false,
+    "sevSnpNote": "Consumer Rembrandt-R APU BIOS does not expose EPYC RMP/SEV-SNP; relies on UEFI Secure Boot, TPM2 measured boot, and AVB 2.0."
+  },
+  "identity": {
+    "smbiosUuid": "E17C4588-8669-66FC-1CAF-0C47A9609D20",
+    "nvmeWwids": [
+      "eui.541d614daac9849c",
+      "eui.9c84c9aa4d611d54"
+    ]
+  },
+  "gpu": {
+    "vendor": "AMD",
+    "modelName": "AMD Radeon 680M",
+    "codename": "Yellow Carp",
+    "architecture": "RDNA2",
+    "computeUnits": 12,
+    "driver": "amdgpu",
+    "linuxFirmwareRelease": "20261019",
+    "linuxFirmwareRevision": "a2dcb924f0897368b0b4f305cbf9808cdda90ce0",
+    "yellowCarpFirmwareBlobCount": 12,
+    "yellowCarpFirmwareBlobs": [
+      { "path": "amdgpu/yellow_carp_asd.bin", "subsystem": "PSP/ASD" },
+      { "path": "amdgpu/yellow_carp_ce.bin", "subsystem": "GFX/CE" },
+      { "path": "amdgpu/yellow_carp_dmcub.bin", "subsystem": "DCN/DMCUB" },
+      { "path": "amdgpu/yellow_carp_me.bin", "subsystem": "GFX/ME" },
+      { "path": "amdgpu/yellow_carp_mec.bin", "subsystem": "GFX/MEC" },
+      { "path": "amdgpu/yellow_carp_mec2.bin", "subsystem": "GFX/MEC2" },
+      { "path": "amdgpu/yellow_carp_pfp.bin", "subsystem": "GFX/PFP" },
+      { "path": "amdgpu/yellow_carp_rlc.bin", "subsystem": "GFX/RLC" },
+      { "path": "amdgpu/yellow_carp_sdma.bin", "subsystem": "SDMA" },
+      { "path": "amdgpu/yellow_carp_ta.bin", "subsystem": "PSP/TA" },
+      { "path": "amdgpu/yellow_carp_toc.bin", "subsystem": "PSP/TOC" },
+      { "path": "amdgpu/yellow_carp_vcn.bin", "subsystem": "VCN" }
+    ],
+    "companionMainlineBlobs": [
+      "amdgpu/vcn_3_1_2.bin",
+      "amdgpu/psp_13_0_8_asd.bin",
+      "amdgpu/psp_13_0_8_ta.bin",
+      "amdgpu/psp_13_0_8_toc.bin"
+    ]
+  },
+  "storage": {
+    "interface": "NVMe",
+    "capacityGb": 256,
+    "diskBytes": 256060514304,
+    "sectorFormat": "512e",
+    "logicalSectorBytes": 512,
+    "physicalSectorBytes": 4096,
+    "reject4Kn": true,
+    "gpt": {
+      "scheme": "A/B",
+      "diskGuid": "DE8E770F-775E-4D96-8ACD-E3AF4ED8DF1D",
+      "partitionCount": 14,
+      "partitions": [
+        {
+          "number": 1,
+          "name": "EFI",
+          "firstLba": 2048,
+          "sectors": 262144,
+          "guid": "622834EC-24EA-4836-8754-89340ED29701",
+          "typeGuid": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+        },
+        {
+          "number": 2,
+          "name": "super",
+          "firstLba": 264192,
+          "sectors": 25165824,
+          "guid": "F815C365-0909-4162-82BF-9A2C04A3C054",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 3,
+          "name": "misc",
+          "firstLba": 25430016,
+          "sectors": 2048,
+          "guid": "41574149-0000-4D49-8000-000000000001",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 4,
+          "name": "persist",
+          "firstLba": 25432064,
+          "sectors": 131072,
+          "guid": "ED661B26-D4AA-432A-A3D8-FB30D64602A5",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 5,
+          "name": "awai_ab_metadata",
+          "firstLba": 25563136,
+          "sectors": 131072,
+          "guid": "47EDFB22-F1C0-4778-B6B1-D4516686B12F",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 6,
+          "name": "firmware",
+          "firstLba": 25694208,
+          "sectors": 131072,
+          "guid": "55430777-30B7-42B5-BEFB-193C1CF41631",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 7,
+          "name": "vendor_boot_a",
+          "firstLba": 25825280,
+          "sectors": 262144,
+          "guid": "41574149-0000-5642-8000-00000000000A",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 8,
+          "name": "vendor_boot_b",
+          "firstLba": 26087424,
+          "sectors": 262144,
+          "guid": "41574149-0000-5642-8000-00000000000B",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 9,
+          "name": "boot_a",
+          "firstLba": 26349568,
+          "sectors": 262144,
+          "guid": "41574149-0000-424F-8000-00000000000A",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 10,
+          "name": "boot_b",
+          "firstLba": 26611712,
+          "sectors": 262144,
+          "guid": "41574149-0000-424F-8000-00000000000B",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 11,
+          "name": "vbmeta_a",
+          "firstLba": 26873856,
+          "sectors": 2048,
+          "guid": "41D4B046-C4D6-47AE-BDAB-008F4C7949F0",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 12,
+          "name": "vbmeta_b",
+          "firstLba": 26875904,
+          "sectors": 2048,
+          "guid": "61BAC683-5973-48DE-9FA0-3CB393665268",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 13,
+          "name": "userdata",
+          "firstLba": 26877952,
+          "sectors": 33554432,
+          "guid": "C42BD061-D6F4-4882-9FDD-A52D1E2B6F48",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        },
+        {
+          "number": 14,
+          "name": "awai_boot_state",
+          "firstLba": 60432384,
+          "sectors": 2048,
+          "guid": "309E3A64-635C-4E0B-A1E6-B80F0783EE0C",
+          "typeGuid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+        }
+      ]
+    }
+  },
+  "network": {
+    "ethernetDrivers": ["r8169", "e1000e", "igc"],
+    "primaryPhysicalNic": {
+      "vendor": "Realtek",
+      "driver": "r8169",
+      "firmwareFamily": "rtl_nic/rtl8168*.fw"
+    },
+    "supportedIntelNics": ["e1000e", "igc"],
+    "qemuMimicNic": "e1000e"
+  },
+  "firmware": {
+    "type": "UEFI",
+    "secureBoot": {
+      "required": true,
+      "keyHierarchy": ["PK-v1", "KEK-v1", "db-v1", "db-v2"],
+      "keyClass": "product",
+      "certNamingPrefix": "7735hs-"
+    },
+    "display": {
+      "preBoot": "UEFI-GOP",
+      "runtime": "amdgpu-kms-drm"
+    }
+  },
+  "qemuMimicProfile": {
+    "machine": "q35",
+    "firmware": "OVMF",
+    "storage": {
+      "device": "nvme",
+      "logicalBlockSize": 512,
+      "physicalBlockSize": 4096,
+      "sectorFormat": "512e"
+    },
+    "nic": "e1000e",
+    "display": "gop",
+    "evidenceLevel": "qemu",
+    "physicalScorePct": 0,
+    "neverCountsAsPhysicalAcceptance": true
+  }
+}
