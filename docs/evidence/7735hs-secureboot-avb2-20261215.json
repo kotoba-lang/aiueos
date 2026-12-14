@@ -1,0 +1,330 @@
+{
+  "receiptCid": "bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e",
+  "receiptCidType": ":cid/p5-7735hs-secureboot-avb2-receipt",
+  "dagCborSha256": "757e65b296a1a1761b02a218e3d94eef3bb7e6f2e74648d49a90735bbf2c3dd9",
+  "dagCborByteLength": 6797,
+  "schema": "aiueos.7735hs-secureboot-avb2-receipt.v1",
+  "cidType": ":cid/p5-7735hs-secureboot-avb2-receipt",
+  "evidenceLevel": "crypto-sim",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "adrRefs": [
+    "ADR-0093",
+    "ADR-2608130100",
+    "ADR-0011",
+    "ADR-0026-D18"
+  ],
+  "crossVerification": {
+    "distributionId": "7735hs-lineageos24",
+    "hardwareSpecId": "amd-ryzen-7-7735hs-ref",
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "uefiSecureBoot": {
+    "verified": true,
+    "keyHierarchy": [
+      "PK-v1",
+      "KEK-v1",
+      "db-v1",
+      "db-v2"
+    ],
+    "certNamingPrefix": "7735hs-",
+    "keyClass": "product",
+    "algorithmsExercised": [
+      "rsa-sha256",
+      "ed25519"
+    ],
+    "publicKeys": [
+      {
+        "keyId": "7735hs-PK-v1",
+        "tier": "PK-v1",
+        "algorithm": "rsa-sha256",
+        "spkiSha256": "c24ff5546853aed1f8d23d8549e2974716699d92c6e88fabe52136bc17baa3a4",
+        "fingerprint": "sha256:c24ff5546853aed1"
+      },
+      {
+        "keyId": "7735hs-KEK-v1",
+        "tier": "KEK-v1",
+        "algorithm": "rsa-sha256",
+        "spkiSha256": "e5450d8250e78a75d33540da7eca4cddd5413f5d66fd207879ae10b3ee3ecc17",
+        "fingerprint": "sha256:e5450d8250e78a75"
+      },
+      {
+        "keyId": "7735hs-db-v1",
+        "tier": "db-v1",
+        "algorithm": "rsa-sha256",
+        "spkiSha256": "fd35e5f52f1f384cdf8dcc71fca9cc9f3e30ce4683af8f26b7b21a70e6597325",
+        "fingerprint": "sha256:fd35e5f52f1f384c"
+      },
+      {
+        "keyId": "7735hs-db-v2",
+        "tier": "db-v2",
+        "algorithm": "ed25519",
+        "spkiSha256": "70821d384870c52e0359387f9afd83832d8effded9ec2b58442d2d01a3283e41",
+        "fingerprint": "sha256:70821d384870c52e"
+      }
+    ],
+    "verifiedImages": [
+      {
+        "imagePath": "\\EFI\\BOOT\\BOOTX64.EFI",
+        "imageFormat": "PE32+/EFI",
+        "imageByteLength": 512,
+        "imageSha256": "1c8d7fd802ee30de5545529dce2c5973b1808f9e3c5549a34431e9a5975300bf",
+        "signerKeyId": "7735hs-db-v2",
+        "signerTier": "db-v2",
+        "signerSpkiSha256": "70821d384870c52e0359387f9afd83832d8effded9ec2b58442d2d01a3283e41",
+        "signatureVerified": true
+      },
+      {
+        "imagePath": "\\EFI\\AIUEOS\\STAGE1.ELF",
+        "imageFormat": "ELF64",
+        "imageByteLength": 256,
+        "imageSha256": "0eefb97c1dcefc9e90c6b147c780c1dc5613a480281d0dc6c433ee82ce4155b3",
+        "signerKeyId": "7735hs-db-v1",
+        "signerTier": "db-v1",
+        "signerSpkiSha256": "fd35e5f52f1f384cdf8dcc71fca9cc9f3e30ce4683af8f26b7b21a70e6597325",
+        "signatureVerified": true
+      }
+    ],
+    "negativeControls": {
+      "revokedDbxImageRejected": true,
+      "revokedDbxKeyRejected": true,
+      "unsignedEfiPayloadRejected": true,
+      "untrustedKekSignerRejected": true,
+      "missingPkV1Rejected": true,
+      "missingDbV2Rejected": true,
+      "tamperedEfiDigestRejected": true,
+      "forgedAuthenticodeSignatureRejected": true
+    }
+  },
+  "avb2AndAbFailover": {
+    "verified": true,
+    "boundGptPartitions": [
+      {
+        "number": 5,
+        "name": "awai_ab_metadata",
+        "firstLba": 25563136,
+        "sectors": 131072,
+        "guid": "47EDFB22-F1C0-4778-B6B1-D4516686B12F"
+      },
+      {
+        "number": 7,
+        "name": "vendor_boot_a",
+        "firstLba": 25825280,
+        "sectors": 262144,
+        "guid": "41574149-0000-5642-8000-00000000000A"
+      },
+      {
+        "number": 8,
+        "name": "vendor_boot_b",
+        "firstLba": 26087424,
+        "sectors": 262144,
+        "guid": "41574149-0000-5642-8000-00000000000B"
+      },
+      {
+        "number": 9,
+        "name": "boot_a",
+        "firstLba": 26349568,
+        "sectors": 262144,
+        "guid": "41574149-0000-424F-8000-00000000000A"
+      },
+      {
+        "number": 10,
+        "name": "boot_b",
+        "firstLba": 26611712,
+        "sectors": 262144,
+        "guid": "41574149-0000-424F-8000-00000000000B"
+      },
+      {
+        "number": 11,
+        "name": "vbmeta_a",
+        "firstLba": 26873856,
+        "sectors": 2048,
+        "guid": "41D4B046-C4D6-47AE-BDAB-008F4C7949F0"
+      },
+      {
+        "number": 12,
+        "name": "vbmeta_b",
+        "firstLba": 26875904,
+        "sectors": 2048,
+        "guid": "61BAC683-5973-48DE-9FA0-3CB393665268"
+      },
+      {
+        "number": 14,
+        "name": "awai_boot_state",
+        "firstLba": 60432384,
+        "sectors": 2048,
+        "guid": "309E3A64-635C-4E0B-A1E6-B80F0783EE0C"
+      }
+    ],
+    "avbSignerPublicKey": {
+      "keyId": "7735hs-avb2-vbmeta-rsa2048",
+      "tier": "avb2-root",
+      "algorithm": "rsa-sha256",
+      "spkiSha256": "93684c86f3392e3d927dce4577348412a1bf6c8e524fb2ac16ed630ca5675d69",
+      "fingerprint": "sha256:93684c86f3392e3d"
+    },
+    "bootStateSealPublicKey": {
+      "keyId": "7735hs-awai-boot-state-ed25519",
+      "tier": "awai-boot-state",
+      "algorithm": "ed25519",
+      "spkiSha256": "551a7a6aa7ef0c911d4a0ec4f25f28e67c45d9b26d3b80f33af6ff7cf01e6f7d",
+      "fingerprint": "sha256:551a7a6aa7ef0c91"
+    },
+    "vbmetaA": {
+      "verified": true,
+      "rollbackIndex": "42",
+      "vbmetaSha256": "f0afcd908ceee094edf0feddc0a421b9e654c19a6f1d1f7ea191d5839805039b",
+      "partitionsVerified": [
+        "boot_a",
+        "vendor_boot_a"
+      ]
+    },
+    "vbmetaB": {
+      "verified": true,
+      "rollbackIndex": "43",
+      "vbmetaSha256": "ed6a907dbb18651dd61452c7e356025111602ec8792043eee1e0c62b1e4a7592",
+      "partitionsVerified": [
+        "boot_b",
+        "vendor_boot_b"
+      ]
+    },
+    "abStateMachine": {
+      "initialActiveSlot": "a",
+      "initialTriesRemaining": 3,
+      "finalActiveSlot": "b",
+      "failoverCount": 1,
+      "markBootSuccessfulVerified": true,
+      "finalStoredRollbackIndex": "43",
+      "finalMetadataCrc32Hex": "0x563c9a1f",
+      "bootStateSealVerified": true,
+      "transitions": [
+        {
+          "step": 1,
+          "event": "slot_a_failed_boot_decrement_3_to_2",
+          "selectedSlot": "a",
+          "slotATriesRemaining": 2,
+          "slotASuccessfulBoot": false,
+          "slotBTriesRemaining": 3,
+          "slotBSuccessfulBoot": true,
+          "failoverTriggered": false,
+          "storedRollbackIndex": "42",
+          "metadataCrc32Hex": "0x7c55b1b2"
+        },
+        {
+          "step": 2,
+          "event": "slot_a_failed_boot_decrement_2_to_1",
+          "selectedSlot": "a",
+          "slotATriesRemaining": 1,
+          "slotASuccessfulBoot": false,
+          "slotBTriesRemaining": 3,
+          "slotBSuccessfulBoot": true,
+          "failoverTriggered": false,
+          "storedRollbackIndex": "42",
+          "metadataCrc32Hex": "0x82aaa667"
+        },
+        {
+          "step": 3,
+          "event": "slot_a_failed_boot_decrement_1_to_0",
+          "selectedSlot": "a",
+          "slotATriesRemaining": 0,
+          "slotASuccessfulBoot": false,
+          "slotBTriesRemaining": 3,
+          "slotBSuccessfulBoot": true,
+          "failoverTriggered": false,
+          "storedRollbackIndex": "42",
+          "metadataCrc32Hex": "0xd70054d4"
+        },
+        {
+          "step": 4,
+          "event": "atomic_failover_select_slot_b",
+          "selectedSlot": "b",
+          "slotATriesRemaining": 0,
+          "slotASuccessfulBoot": false,
+          "slotBTriesRemaining": 3,
+          "slotBSuccessfulBoot": true,
+          "failoverTriggered": true,
+          "storedRollbackIndex": "42",
+          "metadataCrc32Hex": "0xd70054d4"
+        },
+        {
+          "step": 5,
+          "event": "slot_b_mark_boot_successful_and_seal_boot_state",
+          "selectedSlot": "b",
+          "slotATriesRemaining": 0,
+          "slotASuccessfulBoot": false,
+          "slotBTriesRemaining": 0,
+          "slotBSuccessfulBoot": true,
+          "failoverTriggered": false,
+          "storedRollbackIndex": "43",
+          "metadataCrc32Hex": "0x563c9a1f"
+        }
+      ]
+    },
+    "negativeControls": {
+      "rollbackDowngradeRejected": true,
+      "tamperedBootADigestRejected": true,
+      "tamperedVendorBootBDigestRejected": true,
+      "forgedVbmetaSignatureRejected": true,
+      "verificationDisabledFlagRejected": true,
+      "exhaustedSlotsRejected": true
+    }
+  },
+  "credentialCardAndGreenCross": {
+    "verified": true,
+    "adrRefs": [
+      "ADR-0093",
+      "ADR-2608130100"
+    ],
+    "egress": "off",
+    "unreviewedFallbackAllowed": false,
+    "grantLayers": [
+      "hardwareProfilePolicy",
+      "uefiSecureBootPolicy",
+      "avbVerifiedBootPolicy",
+      "greenCrossEgressPolicy",
+      "kotobaGrantPolicy"
+    ],
+    "credentialCardCustody": {
+      "cardId": "7735hs-credential-card-custody",
+      "algorithm": "ed25519",
+      "spkiSha256": "6466c7c5a28131cdb552bb0d769f5f4587d21c9d0e6c33b534ec6cf545a89001",
+      "fingerprint": "sha256:6466c7c5a28131cd",
+      "privateKeyExportable": false,
+      "attestationVerified": true
+    },
+    "fiveWayGrantChecks": {
+      "admittedReadonlyVerifyAction": true,
+      "deniedMissingLayerAction": true,
+      "deniedEgressOnPolicy": true,
+      "deniedUnreviewedFallback": true,
+      "deniedCredentialExportDespiteAll5Grants": true
+    },
+    "zeroSecretReceiptGuard": {
+      "syntheticPemLeakRejected": true,
+      "syntheticTokenLeakRejected": true,
+      "finalReceiptClean": true
+    }
+  },
+  "summary": {
+    "allPositiveControlsPassed": true,
+    "allNegativeControlsPassed": true,
+    "totalChecksPassed": 28,
+    "totalChecks": 28,
+    "zeroPrivateKeyMaterialConfirmed": true
+  },
+  "note": "Cryptographic verification (crypto-sim) of 7735HS UEFI Secure Boot 4-tier trust chain (PK-v1->KEK-v1->db-v1/db-v2 + dbx), AVB 2.0 vbmeta_a/b RSA-2048 + SHA-256 descriptors, deterministic A/B failover (3->2->1->0->slot b mark_boot_successful + Ed25519 awai_boot_state), and ADR-0093/ADR-2608130100 Green-Cross 5-way custody gate. Strictly physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296)."
+}
