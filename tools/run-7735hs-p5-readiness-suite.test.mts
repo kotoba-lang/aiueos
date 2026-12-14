@@ -18,7 +18,12 @@ import {
   type SecureBootAvbReceiptOutput,
 } from "./verify-7735hs-secure-boot-avb.mts";
 import {
+  runLineageos24GapSurfaceVerification,
+  type Lineageos24GapClosureReceiptOutput,
+} from "./verify-lineageos24-gap-surfaces.mts";
+import {
   CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+  DEFAULT_GAP_CLOSURE_EVIDENCE_REL,
   DEFAULT_LIVE_QEMU_EVIDENCE_REL,
   DEFAULT_SECURE_BOOT_EVIDENCE_REL,
   P5ReadinessSuiteError,
@@ -64,7 +69,7 @@ async function assertAsyncSuiteErrorCode(
   });
 }
 
-test("full 5-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
+test("full 6-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const run1 = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -127,6 +132,16 @@ test("full 5-gate 7735HS P5 readiness suite produces reproducible verifiable DAG
 
   assert.equal(run1.gates.gateE_p5AcceptAndPhysicalHandoff.passed, true);
   assert.equal(run1.gates.gateE_p5AcceptAndPhysicalHandoff.handoffSchema, PHYSICAL_HANDOFF_SCHEMA);
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.passed, true);
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.evidenceLevel, "protocol-verifier");
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.closedGapSurfaceCount, 11);
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.remainingPreHardwareGapCount, 3);
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.preservedPhysicalOnlyCount, 5);
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.physicalScorePct, 0);
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.strictHardwareVerified, false);
+  assert.equal(run1.gates.gateF_lineage24GapSurfaceVerifiers.requiresOwnerPhysicalGate, true);
+  assert.equal(run1.summary.allSixGatesPassed, true);
+  assert.equal(run1.summary.verifiedChildReceiptCount, 10);
   assert.equal(run1.ownerPhysicalHandoff.physicalScorePct, 0);
   assert.equal(run1.ownerPhysicalHandoff.strictHardwareVerified, false);
   assert.equal(run1.ownerPhysicalHandoff.requiresOwnerPhysicalGate, true);
@@ -161,9 +176,9 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
       matrix.counts.requiresPhysical7735hsOrThirdPartyReadback,
     36,
   );
-  assert.ok(matrix.counts.implementedInOracleOrQemu > 0);
-  assert.ok(matrix.counts.remainingPreHardwareEngineeringGap > 0);
-  assert.ok(matrix.counts.requiresPhysical7735hsOrThirdPartyReadback > 0);
+  assert.equal(matrix.counts.implementedInOracleOrQemu, 28);
+  assert.equal(matrix.counts.remainingPreHardwareEngineeringGap, 3);
+  assert.equal(matrix.counts.requiresPhysical7735hsOrThirdPartyReadback, 5);
   assert.equal(matrix.zeroScoreInflationConfirmed, true);
   assert.equal(matrix.physicalScorePct, 0);
   assert.equal(matrix.strictHardwareVerified, false);
@@ -203,9 +218,51 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
       }),
     "ERR_LINEAGE24_SURFACE_MISSING",
   );
+
+  // Fail-closed KOTOBA-296: promoting a physical-hardware-only surface into implementedInOracleOrQemu is refused
+  const promotedPhysicalSurface = {
+    ...CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+    "L3.2-yellow-carp-12-blobs-firmware": {
+      category: "implementedInOracleOrQemu" as const,
+      evidenceGates: ["gateF_lineage24GapSurfaceVerifiers"],
+      rationale: "illegal promotion attempt",
+    },
+  };
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        surfaceClassificationsOverride: promotedPhysicalSurface,
+      }),
+    "ERR_PHYSICAL_GATE_VIOLATION",
+  );
+
+  // Fail-closed: claiming Gate F closure for an unverified remaining gap surface is refused
+  const unbackedGateFSurface = {
+    ...CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+    "L9.4-browser-cssom-dapp-launch": {
+      category: "implementedInOracleOrQemu" as const,
+      evidenceGates: ["gateF_lineage24GapSurfaceVerifiers"],
+      rationale: "unbacked Gate F claim",
+    },
+  };
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        surfaceClassificationsOverride: unbackedGateFSurface,
+      }),
+    "ERR_GAP_VERIFIER_MISSING_RECEIPT",
+  );
 });
 
-test("fail-closed: rejects tampered child receipt CIDs across all 5 sub-gates and tampered composite receipt", async () => {
+test("fail-closed: rejects tampered child receipt CIDs across all 6 sub-gates and tampered composite receipt", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const tamperedCid = "bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
@@ -326,6 +383,40 @@ test("fail-closed: rejects tampered child receipt CIDs across all 5 sub-gates an
         detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
         keyring: fixedKeyring,
         p5AcceptQemuMimicOverride: badP5Mimic,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate F (dry-run): tampered gap-closure dry-run CID
+  const badGapDryRun = structuredClone(
+    runLineageos24GapSurfaceVerification({ repoRoot: REPO_ROOT, dryRun: true }),
+  );
+  badGapDryRun.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        gapClosureDryRunOverride: badGapDryRun,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate F (committed): tampered committed gap-closure CID
+  const badGapCommitted = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, DEFAULT_GAP_CLOSURE_EVIDENCE_REL), "utf8"),
+  ) as Lineageos24GapClosureReceiptOutput;
+  badGapCommitted.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        gapClosureCommittedOverride: badGapCommitted,
       }),
     "ERR_CHILD_RECEIPT_CID_MISMATCH",
   );
@@ -473,7 +564,8 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(dryJson.physicalScorePct, 0);
   assert.equal(dryJson.strictHardwareVerified, false);
   assert.equal(dryJson.requiresOwnerPhysicalGate, true);
-  assert.equal(dryJson.summary.allFiveGatesPassed, true);
+  assert.equal(dryJson.summary.allSixGatesPassed, true);
+  assert.equal(dryJson.summary.verifiedChildReceiptCount, 10);
 
   const tmpDir = mkdtempSync(join(tmpdir(), "aiueos-readiness-suite-test-"));
   try {
@@ -534,7 +626,13 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261215.json
   assert.equal(receipt.logicalSectorBytes, 512);
   assert.equal(receipt.reject4Kn, true);
   assert.equal(receipt.vmKind, "awai-vm-android");
-  assert.equal(receipt.summary.allFiveGatesPassed, true);
+  assert.equal(receipt.summary.allSixGatesPassed, true);
+  assert.equal(receipt.summary.verifiedChildReceiptCount, 10);
+  assert.equal(receipt.lineage24ConformanceMatrix.counts.implementedInOracleOrQemu, 28);
+  assert.equal(receipt.lineage24ConformanceMatrix.counts.remainingPreHardwareEngineeringGap, 3);
+  assert.equal(receipt.lineage24ConformanceMatrix.counts.requiresPhysical7735hsOrThirdPartyReadback, 5);
+  assert.equal(receipt.gates.gateF_lineage24GapSurfaceVerifiers.passed, true);
+  assert.equal(receipt.gates.gateF_lineage24GapSurfaceVerifiers.closedGapSurfaceCount, 11);
   assert.equal(receipt.summary.scorecardRowCount, 55);
   assert.equal(receipt.summary.scorecardWeightSum, 100);
   assert.equal(receipt.summary.lineage24SurfaceCount, 36);

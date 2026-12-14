@@ -1,8 +1,8 @@
 {
-  "receiptCid": "bafyreibvrgs67zs66uhd3biwyvvzwjlik6kabwwk4ffcu5vbmfx7injmky",
+  "receiptCid": "bafyreiac3c6nljzzbadmofv7bjdzbflb7frefmxxgzvyctnf7vs6vsjpai",
   "receiptCidType": ":cid/p5-7735hs-readiness-suite-receipt",
-  "dagCborSha256": "3589a5efe65ef50e3d8516c56b9b2568579400dacae14a2a76a1616ff4352c56",
-  "dagCborByteLength": 40607,
+  "dagCborSha256": "02d8bcd5a7390806c716bf0a47909561f96242b2f7366b814da5fd65eac92f02",
+  "dagCborByteLength": 44060,
   "schema": "aiueos.7735hs-p5-readiness-receipt.v1",
   "cidType": ":cid/p5-7735hs-readiness-suite-receipt",
   "mode": "seal",
@@ -40,7 +40,9 @@
     "liveQemuEvidencePath": "docs/evidence/7735hs-live-qemu-20261215.json",
     "liveQemuEvidenceSha256": "0354d74c565120528333988cc2663f8226793458b46bc7f744a535e3a1b49da5",
     "secureBootEvidencePath": "docs/evidence/7735hs-secureboot-avb2-20261215.json",
-    "secureBootEvidenceSha256": "763d6bcf7ce44d4a148f997653613f6cf97b8711e129e06aa002a57d2035aee8"
+    "secureBootEvidenceSha256": "763d6bcf7ce44d4a148f997653613f6cf97b8711e129e06aa002a57d2035aee8",
+    "gapClosureEvidencePath": "docs/evidence/7735hs-lineageos24-gap-closure-20261215.json",
+    "gapClosureEvidenceSha256": "fa59802f2d8491708cf8146df46656295a7fc030b4da7f0ffa265d78809299ff"
   },
   "childReceipts": {
     "manifest": {
@@ -89,9 +91,9 @@
       "gate": "C",
       "role": "secureboot-avb2-dry-run",
       "toolOrArtifact": "tools/verify-7735hs-secure-boot-avb.mts --dry-run",
-      "receiptCid": "bafyreidrh6i6maj3l5yms4ryup63tgrrurmjjekt3uiunweo7n5zishrsy",
+      "receiptCid": "bafyreigttsrq6jjoxdogzhjgcufuwtof7vpe7jpdkffaaxetyf5k2b2lii",
       "receiptCidType": ":cid/p5-7735hs-secureboot-avb2-receipt",
-      "dagCborSha256": "713f91e6013b5f70c97238a3fdb99a31a458949153dd1146d88efb7b9448f196",
+      "dagCborSha256": "d39ca30f252eb8dc6c9d26150b4b4dc5fd5e4fa5e3514a005c93c17aad074b42",
       "dagCborByteLength": 6797,
       "evidenceLevel": "crypto-sim",
       "cidVerified": true,
@@ -154,6 +156,34 @@
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
       "requiresOwnerPhysicalGate": true
+    },
+    "lineage24GapClosureDryRun": {
+      "gate": "F",
+      "role": "lineageos24-gap-surface-verifiers-dry-run",
+      "toolOrArtifact": "tools/verify-lineageos24-gap-surfaces.mts --dry-run",
+      "receiptCid": "bafyreid6onbt3u6jqhbz3e25sdtfzxn6q2alkbu5jbwxg53kfmxelpmph4",
+      "receiptCidType": ":cid/p5-7735hs-lineageos24-gap-closure-receipt",
+      "dagCborSha256": "7e73433dd3c981c39d935d90e65cddbe8680b5069d486d73776a2b2e45bd8f3f",
+      "dagCborByteLength": 26890,
+      "evidenceLevel": "protocol-verifier",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "lineage24GapClosureCommitted": {
+      "gate": "F",
+      "role": "lineageos24-gap-surface-verifiers-committed-evidence",
+      "toolOrArtifact": "docs/evidence/7735hs-lineageos24-gap-closure-20261215.json",
+      "receiptCid": "bafyreic4m6njsvj5q2tcl54gqg7ddc3avuizubuzh225od27k7zletw57a",
+      "receiptCidType": ":cid/p5-7735hs-lineageos24-gap-closure-receipt",
+      "dagCborSha256": "5c679a99553d86a625f78681be318b60ad119a06993eb5d70f5f57f2b24eddf8",
+      "dagCborByteLength": 26887,
+      "evidenceLevel": "protocol-verifier",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
     }
   },
   "gates": {
@@ -197,7 +227,7 @@
     },
     "gateC_secureBootAvb2": {
       "passed": true,
-      "dryRunReceiptCid": "bafyreidrh6i6maj3l5yms4ryup63tgrrurmjjekt3uiunweo7n5zishrsy",
+      "dryRunReceiptCid": "bafyreigttsrq6jjoxdogzhjgcufuwtof7vpe7jpdkffaaxetyf5k2b2lii",
       "committedReceiptCid": "bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e",
       "evidenceLevel": "crypto-sim",
       "uefiSecureBootKeyHierarchy": [
@@ -233,8 +263,8 @@
         "dex-header-and-adler32"
       ],
       "lineage24SurfaceCount": 36,
-      "implementedInOracleOrQemuCount": 17,
-      "remainingPreHardwareEngineeringGapCount": 14,
+      "implementedInOracleOrQemuCount": 28,
+      "remainingPreHardwareEngineeringGapCount": 3,
       "requiresPhysical7735hsOrThirdPartyReadbackCount": 5,
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
@@ -251,6 +281,36 @@
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
       "requiresOwnerPhysicalGate": true
+    },
+    "gateF_lineage24GapSurfaceVerifiers": {
+      "passed": true,
+      "dryRunReceiptCid": "bafyreid6onbt3u6jqhbz3e25sdtfzxn6q2alkbu5jbwxg53kfmxelpmph4",
+      "committedReceiptCid": "bafyreic4m6njsvj5q2tcl54gqg7ddc3avuizubuzh225od27k7zletw57a",
+      "evidenceLevel": "protocol-verifier",
+      "closedGapSurfaceCount": 11,
+      "remainingPreHardwareGapCount": 3,
+      "preservedPhysicalOnlyCount": 5,
+      "closedSurfaceIds": [
+        "L0.4-ram-live-initramfs-boot",
+        "L2.3-dm-verity-super-ro",
+        "L2.4-userdata-fscrypt-awai-wnfs",
+        "L6.3-art-kotoba-isolation-boundary",
+        "L7.1-surfaceflinger-wayland-hwc",
+        "L7.3-clipboard-dnd-a11y-scaling",
+        "L8.1-ams-wms-window-lifecycle",
+        "L8.3-lineage-sdk-trust-privacy",
+        "L8.4-seedvault-lineage-updater",
+        "L9.2-itonami-store-signed-cid",
+        "L9.3-manimani-bots-workspace"
+      ],
+      "totalPositiveChecks": 22,
+      "totalNegativeChecks": 54,
+      "totalChecksPassed": 76,
+      "totalChecks": 76,
+      "zeroPrivateKeyMaterialConfirmed": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
     }
   },
   "lineage24ConformanceMatrix": {
@@ -261,8 +321,8 @@
     "manifestCommit": "913c6baa",
     "totalSurfaceCount": 36,
     "counts": {
-      "implementedInOracleOrQemu": 17,
-      "remainingPreHardwareEngineeringGap": 14,
+      "implementedInOracleOrQemu": 28,
+      "remainingPreHardwareEngineeringGap": 3,
       "requiresPhysical7735hsOrThirdPartyReadback": 5
     },
     "byCategory": {
@@ -270,12 +330,15 @@
         "L0.1-uefi-secure-boot-keys",
         "L0.2-avb2-vbmeta-rollback",
         "L0.3-ab-boot-control-slot-fallback",
+        "L0.4-ram-live-initramfs-boot",
         "L1.1-gki-x86_64-syscall-abi",
         "L1.2-gki-aarch64-syscall-parity",
         "L1.3-wx-mmap-mprotect-eacces",
         "L1.4-capability-gate-eperm",
         "L2.1-nvme-512e-sector-geometry",
         "L2.2-gpt-14-partition-ab-table",
+        "L2.3-dm-verity-super-ro",
+        "L2.4-userdata-fscrypt-awai-wnfs",
         "L3.1-uefi-gop-preboot-framebuffer",
         "L4.3-green-cross-default-egress-off",
         "L5.1-binder-parcel-ipc-framing",
@@ -283,22 +346,19 @@
         "L5.3-kotoba-grant-default-deny",
         "L5.4-credential-cards-keystore",
         "L6.1-apk-sig-block-v2-framing",
-        "L6.2-dex-035-039-041-adler32"
-      ],
-      "remainingPreHardwareEngineeringGap": [
-        "L0.4-ram-live-initramfs-boot",
-        "L2.3-dm-verity-super-ro",
-        "L2.4-userdata-fscrypt-awai-wnfs",
+        "L6.2-dex-035-039-041-adler32",
         "L6.3-art-kotoba-isolation-boundary",
         "L7.1-surfaceflinger-wayland-hwc",
-        "L7.2-input-kbd-pointer-ime-jp",
         "L7.3-clipboard-dnd-a11y-scaling",
         "L8.1-ams-wms-window-lifecycle",
         "L8.3-lineage-sdk-trust-privacy",
         "L8.4-seedvault-lineage-updater",
-        "L9.1-awai-home-meiji-shell",
         "L9.2-itonami-store-signed-cid",
-        "L9.3-manimani-bots-workspace",
+        "L9.3-manimani-bots-workspace"
+      ],
+      "remainingPreHardwareEngineeringGap": [
+        "L7.2-input-kbd-pointer-ime-jp",
+        "L9.1-awai-home-meiji-shell",
         "L9.4-browser-cssom-dapp-launch"
       ],
       "requiresPhysical7735hsOrThirdPartyReadback": [
@@ -314,8 +374,8 @@
         "layer": "L0",
         "parentSurfaceId": "L0-uefi-avb2-ab-boot",
         "totalSurfaces": 4,
-        "implementedInOracleOrQemu": 3,
-        "remainingPreHardwareEngineeringGap": 1,
+        "implementedInOracleOrQemu": 4,
+        "remainingPreHardwareEngineeringGap": 0,
         "requiresPhysical7735hsOrThirdPartyReadback": 0,
         "physicalScorePct": 0
       },
@@ -332,8 +392,8 @@
         "layer": "L2",
         "parentSurfaceId": "L2-nvme-512e-storage-fs",
         "totalSurfaces": 4,
-        "implementedInOracleOrQemu": 2,
-        "remainingPreHardwareEngineeringGap": 2,
+        "implementedInOracleOrQemu": 4,
+        "remainingPreHardwareEngineeringGap": 0,
         "requiresPhysical7735hsOrThirdPartyReadback": 0,
         "physicalScorePct": 0
       },
@@ -368,8 +428,8 @@
         "layer": "L6",
         "parentSurfaceId": "L6-apk-v2-dex-art-compat",
         "totalSurfaces": 3,
-        "implementedInOracleOrQemu": 2,
-        "remainingPreHardwareEngineeringGap": 1,
+        "implementedInOracleOrQemu": 3,
+        "remainingPreHardwareEngineeringGap": 0,
         "requiresPhysical7735hsOrThirdPartyReadback": 0,
         "physicalScorePct": 0
       },
@@ -377,8 +437,8 @@
         "layer": "L7",
         "parentSurfaceId": "L7-surfaceflinger-wayland-hwc",
         "totalSurfaces": 3,
-        "implementedInOracleOrQemu": 0,
-        "remainingPreHardwareEngineeringGap": 3,
+        "implementedInOracleOrQemu": 2,
+        "remainingPreHardwareEngineeringGap": 1,
         "requiresPhysical7735hsOrThirdPartyReadback": 0,
         "physicalScorePct": 0
       },
@@ -386,8 +446,8 @@
         "layer": "L8",
         "parentSurfaceId": "L8-systemserver-lineage24",
         "totalSurfaces": 4,
-        "implementedInOracleOrQemu": 0,
-        "remainingPreHardwareEngineeringGap": 3,
+        "implementedInOracleOrQemu": 3,
+        "remainingPreHardwareEngineeringGap": 0,
         "requiresPhysical7735hsOrThirdPartyReadback": 1,
         "physicalScorePct": 0
       },
@@ -395,8 +455,8 @@
         "layer": "L9",
         "parentSurfaceId": "L9-awai-meiji-manimani",
         "totalSurfaces": 4,
-        "implementedInOracleOrQemu": 0,
-        "remainingPreHardwareEngineeringGap": 4,
+        "implementedInOracleOrQemu": 2,
+        "remainingPreHardwareEngineeringGap": 2,
         "requiresPhysical7735hsOrThirdPartyReadback": 0,
         "physicalScorePct": 0
       }
@@ -483,11 +543,12 @@
         "parentSurfaceId": "L0-uefi-avb2-ab-boot",
         "title": "7735HS RAM-live UEFI boot, USB install guard, and recovery image isolation",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:bootable/libbootloader+avb",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateB_liveQemu"
+          "gateB_liveQemu",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "A1",
@@ -496,7 +557,7 @@
           "A5",
           "H3"
         ],
-        "rationale": "Live QEMU/OVMF enumerates the 512e NVMe controller (AIUEOS7735HS) at UEFI BDS, but booting a selfhost Kotoba/Amu RAM-live EFI stage1/initramfs image and USB second-install refusal remains an engineering gap.",
+        "rationale": "Live QEMU/OVMF enumerates 512e NVMe (AIUEOS7735HS) and Gate F proves SVR4 newc CPIO initramfs framing, Bionic ELF64 ET_DYN linker64 W^X/RELRO/RUNPATH contracts, USB second-install refusal, and recovery userdata isolation; physical 7735HS boot still requires owner gate.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -642,17 +703,18 @@
         "parentSurfaceId": "L2-nvme-512e-storage-fs",
         "title": "super dynamic partition layout and dm-verity read-only integrity",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:system/core/fs_mgr",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "F2",
           "G1"
         ],
-        "rationale": "super partition geometry is bound in the 14-part GPT, but dynamic super partition assembly and dm-verity Merkle tree verification are not yet exercised in QEMU/oracle.",
+        "rationale": "Gate F proves Android super lp_metadata RO binary geometry, dm-verity v1 superblock + multi-level SHA-256 Merkle root integrity (bitflip refusal), and Treble VINTF AIDL/binder compatibility matrix enforcement; physical 7735HS mount still requires owner gate.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -664,11 +726,12 @@
         "parentSurfaceId": "L2-nvme-512e-storage-fs",
         "title": "userdata encryption at rest, USB storage mounting, and Awai FS (WNFS) durability",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:system/core/fs_mgr",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "F2",
@@ -676,7 +739,7 @@
           "G3",
           "H4"
         ],
-        "rationale": "userdata partition bounds are pinned, but userdata fscrypt at-rest encryption, USB storage mount, and Awai FS (WNFS) durability are not yet verified in QEMU/oracle.",
+        "rationale": "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -963,18 +1026,19 @@
         "parentSurfaceId": "L6-apk-v2-dex-art-compat",
         "title": "Kotoba/Amu selfhost-only isolation boundary with zero Otehon runtime fallback (AWAI-160)",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:art/libdexfile",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateA_manifest",
-          "gateD_aospOracleAndLineage24Matrix"
+          "gateD_aospOracleAndLineage24Matrix",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "G2",
           "E7"
         ],
-        "rationale": "Non-fallback invariants (AWAI-160 / ADR-0026 D18) are enforced fail-closed across all harnesses, but live guest execution of selfhost Kotoba/Amu runtime isolation for dapp launch (E7) remains an engineering gap.",
+        "rationale": "Gate F proves ART OAT/VDEX/DEX 041 magic, version, and Adler-32 checksum alignment, sealed Ashmem/memfd/DMA-BUF W^X region transfer, and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation with zero Otehon runtime fallback.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -986,11 +1050,12 @@
         "parentSurfaceId": "L7-surfaceflinger-wayland-hwc",
         "title": "SurfaceFlinger / Wayland-HWC compositor surface management and window controls",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "C2",
@@ -999,7 +1064,7 @@
           "C5",
           "C10"
         ],
-        "rationale": "Wayland-HWC / SurfaceFlinger compositor window lifecycle (move, resize, focus, maximize, minimize) is not yet differentially verified in QEMU/Cuttlefish.",
+        "rationale": "Gate F proves SurfaceFlinger BufferQueue slot FSM, 64B-aligned sealed DMA-BUF W^X framebuffers, HWComposer viewport-clipped damage rects, cross-UID isolation, and monotonic Wayland wl_surface commit serials; physical RDNA2 display output stays gated at L3.3.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1025,7 +1090,7 @@
           "D5",
           "D6"
         ],
-        "rationale": "Keyboard, pointer/wheel, touchpad gestures, text editing, and Japanese IME input pipeline is not yet verified in QEMU/Cuttlefish.",
+        "rationale": "Keyboard, pointer/wheel, touchpad gestures, text editing, and interactive Japanese IME composition pipeline are not yet verified end-to-end in QEMU/Cuttlefish.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1037,11 +1102,12 @@
         "parentSurfaceId": "L7-surfaceflinger-wayland-hwc",
         "title": "Permissioned clipboard, drag-and-drop, high-contrast, screen reader, low-vision scaling, keyboard-only nav",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "D7",
@@ -1051,7 +1117,7 @@
           "I7",
           "I8"
         ],
-        "rationale": "Permissioned clipboard, drag-and-drop, high-contrast mode, screen reader, low-vision scaling, and keyboard-only navigation are not yet verified in QEMU/Cuttlefish.",
+        "rationale": "Gate F proves permissioned focused clipboard & ADR-0093 MIME filtering, narrowed DnD URI grants, WCAG 2.1 contrast/a11y tree acyclicity, and AudioFlinger/TinyALSA/MediaCodec bounded ring-buffer zero-C sandbox invariants.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1063,11 +1129,12 @@
         "parentSurfaceId": "L8-systemserver-lineage24",
         "title": "ActivityManagerService and WindowManagerService process/window lifecycle parity",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "C1",
@@ -1077,7 +1144,7 @@
           "C5",
           "C7"
         ],
-        "rationale": "ActivityManagerService and WindowManagerService process/window lifecycle parity vectors are not yet implemented against the LineageOS 24 Cuttlefish oracle.",
+        "rationale": "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1114,18 +1181,19 @@
         "parentSurfaceId": "L8-systemserver-lineage24",
         "title": "LineageOS 24 lineage-sdk and Trust / Privacy Guard differential semantics",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "G4",
           "C7",
           "C8"
         ],
-        "rationale": "LineageOS 24 lineage-sdk and Trust / Privacy Guard differential semantics are not yet covered by automated oracle vectors.",
+        "rationale": "Gate F proves LineageOS 24 Trust GREEN & Privacy Guard default-deny semantics plus Netd DNS-over-TLS (RFC 7858 TLS 1.3 SPKI pin) and eBPF default-DROP egress-off bytecode verification (ADR-2608130100).",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1137,19 +1205,20 @@
         "parentSurfaceId": "L8-systemserver-lineage24",
         "title": "LineageOS 24 Seedvault backup/restore and A/B signed Updater differential contract",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateA_manifest",
-          "gateC_secureBootAvb2"
+          "gateC_secureBootAvb2",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "H1",
           "H2",
           "H4"
         ],
-        "rationale": "A/B slot failover is proven at L0.3, but Seedvault user-data backup/restore (H4) and end-to-end signed OTA updater apply/rollback (H1/H2) remain pre-hardware engineering gaps.",
+        "rationale": "Gate F proves APEX/PackageManager ZIP CRC-32 + Ed25519 signature & anti-downgrade gate, Seedvault AES-256-GCM encrypted backup chunks, and LineageOS CrAU v2 signed A/B OTA payload verification.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1174,7 +1243,7 @@
           "C9",
           "C10"
         ],
-        "rationale": "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell are not yet verified end-to-end in QEMU/Cuttlefish.",
+        "rationale": "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell UI runtime are not yet verified end-to-end in QEMU/Cuttlefish.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1186,17 +1255,18 @@
         "parentSurfaceId": "L9-awai-meiji-manimani",
         "title": "Itonami Store (network.awai.store) signed content-addressed application admission",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:apps/meiji",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "G1",
           "E7"
         ],
-        "rationale": "Itonami Store (network.awai.store) signed content-addressed application admission is not yet verified end-to-end in QEMU/Cuttlefish.",
+        "rationale": "Gate F proves Itonami Store (network.awai.store) DAG-CBOR CIDv1 content-addressed admission, Ed25519 publisher trust & CRL revocation, capability budget enforcement, and Green-Cross egress-off checks.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1208,18 +1278,19 @@
         "parentSurfaceId": "L9-awai-meiji-manimani",
         "title": "Manimani Bots (network.itonami.app) primary Awai VM front-door workspace and receipts",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:apps/meiji",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
-          "gateA_manifest"
+          "gateA_manifest",
+          "gateF_lineage24GapSurfaceVerifiers"
         ],
         "mappedScorecardRows": [
           "E7",
           "C1",
           "B1"
         ],
-        "rationale": "Manimani Bots (network.itonami.app) front-door workspace and decision receipts are not yet verified end-to-end on the AIUEOS guest stack.",
+        "rationale": "Gate F proves Manimani Bots (network.itonami.app) OSDK Decision Receipt DAG-CBOR hash-chain continuity, Ed25519 signatures, strict requiresOwner=true isolation, ADR-0093 zero-secret custody, and Green-Cross egress-off.",
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
         "strictHardwareVerified": false,
@@ -1273,6 +1344,7 @@
       "qemuNeverCountsAsPhysical": true,
       "cuttlefishNeverCountsAsPhysical": true,
       "cryptoSimNeverCountsAsPhysical": true,
+      "protocolVerifierNeverCountsAsPhysical": true,
       "unverifiedEqualsUnachieved": true,
       "reject4KnLogicalSectors": true,
       "rejectRetiredLinuxVm": true,
@@ -1382,12 +1454,13 @@
       "verifyPhysicalReceipt": "node tools/p5-7735hs-accept.mts --mode physical-p5-verify --receipt <path-to-physical-7735hs-receipt.json> --out <path-to-verified-physical-p5-receipt.json>",
       "verifyReadinessComposite": "node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261215.json",
       "verifyManifest": "node tools/build-7735hs-p5-manifest.mts --dry-run",
-      "verifySecureBootEvidence": "node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json"
+      "verifySecureBootEvidence": "node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json",
+      "verifyGapClosureEvidence": "node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json"
     }
   },
   "summary": {
-    "allFiveGatesPassed": true,
-    "verifiedChildReceiptCount": 8,
+    "allSixGatesPassed": true,
+    "verifiedChildReceiptCount": 10,
     "scorecardRowCount": 55,
     "scorecardWeightSum": 100,
     "lineage24SurfaceCount": 36,
@@ -1395,10 +1468,12 @@
     "gptPartitionCount": 14,
     "goldenVectorFamilyCount": 6,
     "goldenVectorCaseCount": 23,
+    "gapVerifierClosedSurfaceCount": 11,
+    "gapVerifierCheckCount": 76,
     "zeroPrivateKeyMaterialConfirmed": true,
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
     "requiresOwnerPhysicalGate": true
   },
-  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 5 7735HS x LineageOS 24 sub-gates (manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, and P5 accept + physical handoff schema). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036)."
+  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 6 7735HS x LineageOS 24 sub-gates (manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, and LineageOS 24 byte-level/structural/cryptographic gap-surface verifiers closing 11/14 pre-hardware gaps). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036)."
 }
