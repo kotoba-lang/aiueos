@@ -57,6 +57,12 @@ import {
   verifyLineageos24GapClosureReceipt,
   type Lineageos24GapClosureReceiptOutput,
 } from "./verify-lineageos24-gap-surfaces.mts";
+import {
+  UI_SHELL_HEADLESS_SURFACE_IDS,
+  runLineageos24UiShellContractsVerification,
+  verifyLineageos24UiShellContractsReceipt,
+  type UiShellContractsReceiptOutput,
+} from "./verify-lineageos24-ui-shell-contracts.mts";
 
 // ---------------------------------------------------------------------------
 // Constants & Fail-Closed Error Class
@@ -68,6 +74,8 @@ export const PHYSICAL_HANDOFF_SCHEMA = "aiueos.7735hs-p5-physical-handoff.v1" as
 export const DEFAULT_LIVE_QEMU_EVIDENCE_REL = "docs/evidence/7735hs-live-qemu-20261215.json";
 export const DEFAULT_SECURE_BOOT_EVIDENCE_REL = "docs/evidence/7735hs-secureboot-avb2-20261215.json";
 export const DEFAULT_GAP_CLOSURE_EVIDENCE_REL = "docs/evidence/7735hs-lineageos24-gap-closure-20261215.json";
+export const DEFAULT_UI_SHELL_CONTRACTS_EVIDENCE_REL =
+  "docs/evidence/7735hs-ui-shell-contracts-20261215.json";
 export const EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT = 6;
 
 const RETIRED_LINUX_VM_TOKENS = ["awai-vm-linux", "lima-linux", "linux-vm", "linux-guest"];
@@ -111,6 +119,9 @@ export interface Lineage24ConformanceEntry {
   evidenceGates: string[];
   mappedScorecardRows: string[];
   rationale: string;
+  headlessProtocolContractVerified: boolean;
+  interactiveCuttlefishGuiVerified: false;
+  gapVerifierChecksPassed: boolean;
   countsTowardPhysicalP5Score: false;
   physicalScorePct: 0;
   strictHardwareVerified: false;
@@ -139,6 +150,8 @@ export interface Lineage24ConformanceMatrix {
     remainingPreHardwareEngineeringGap: number;
     requiresPhysical7735hsOrThirdPartyReadback: number;
   };
+  headlessProtocolContractVerifiedCount: number;
+  interactiveCuttlefishGuiVerifiedCount: 0;
   byCategory: {
     implementedInOracleOrQemu: string[];
     remainingPreHardwareEngineeringGap: string[];
@@ -153,7 +166,7 @@ export interface Lineage24ConformanceMatrix {
 }
 
 export interface ChildReceiptRecord {
-  gate: "A" | "B" | "C" | "D" | "E" | "F";
+  gate: "A" | "B" | "C" | "D" | "E" | "F" | "G";
   role: string;
   toolOrArtifact: string;
   receiptCid: string;
@@ -183,6 +196,8 @@ export interface OwnerPhysicalHandoffSchema {
     cuttlefishNeverCountsAsPhysical: true;
     cryptoSimNeverCountsAsPhysical: true;
     protocolVerifierNeverCountsAsPhysical: true;
+    headlessProtocolContractNeverCountsAsPhysical: true;
+    headlessProtocolContractNeverCountsAsInteractiveGui: true;
     unverifiedEqualsUnachieved: true;
     reject4KnLogicalSectors: true;
     rejectRetiredLinuxVm: true;
@@ -233,6 +248,7 @@ export interface OwnerPhysicalHandoffSchema {
     verifyManifest: string;
     verifySecureBootEvidence: string;
     verifyGapClosureEvidence: string;
+    verifyUiShellContractsEvidence: string;
   };
 }
 
@@ -266,6 +282,8 @@ export interface ReadinessSuitePayload {
     secureBootEvidenceSha256: string;
     gapClosureEvidencePath: string;
     gapClosureEvidenceSha256: string;
+    uiShellContractsEvidencePath: string;
+    uiShellContractsEvidenceSha256: string;
   };
   childReceipts: {
     manifest: ChildReceiptRecord;
@@ -278,6 +296,8 @@ export interface ReadinessSuitePayload {
     p5AcceptCuttlefishDiff: ChildReceiptRecord;
     lineage24GapClosureDryRun: ChildReceiptRecord;
     lineage24GapClosureCommitted: ChildReceiptRecord;
+    uiShellContractsDryRun: ChildReceiptRecord;
+    uiShellContractsCommitted: ChildReceiptRecord;
   };
   gates: {
     gateA_manifest: {
@@ -342,6 +362,8 @@ export interface ReadinessSuitePayload {
       implementedInOracleOrQemuCount: number;
       remainingPreHardwareEngineeringGapCount: number;
       requiresPhysical7735hsOrThirdPartyReadbackCount: number;
+      headlessProtocolContractVerifiedCount: number;
+      interactiveCuttlefishGuiVerifiedCount: 0;
       physicalScorePct: 0;
       strictHardwareVerified: false;
       requiresOwnerPhysicalGate: true;
@@ -376,12 +398,30 @@ export interface ReadinessSuitePayload {
       strictHardwareVerified: false;
       requiresOwnerPhysicalGate: true;
     };
+    gateG_uiShellHeadlessContracts: {
+      passed: true;
+      dryRunReceiptCid: string;
+      committedReceiptCid: string;
+      evidenceLevel: "headless-protocol-contract";
+      verifiedHeadlessSurfaceIds: string[];
+      headlessProtocolContractVerifiedCount: number;
+      interactiveCuttlefishGuiVerifiedCount: 0;
+      promotesToImplementedInOracleOrQemu: false;
+      totalPositiveChecks: number;
+      totalNegativeChecks: number;
+      totalChecksPassed: number;
+      totalChecks: number;
+      zeroPrivateKeyMaterialConfirmed: true;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    };
   };
   lineage24ConformanceMatrix: Lineage24ConformanceMatrix;
   ownerPhysicalHandoff: OwnerPhysicalHandoffSchema;
   summary: {
-    allSixGatesPassed: true;
-    verifiedChildReceiptCount: 10;
+    allSevenGatesPassed: true;
+    verifiedChildReceiptCount: 12;
     scorecardRowCount: 55;
     scorecardWeightSum: 100;
     lineage24SurfaceCount: 36;
@@ -391,6 +431,9 @@ export interface ReadinessSuitePayload {
     goldenVectorCaseCount: number;
     gapVerifierClosedSurfaceCount: number;
     gapVerifierCheckCount: number;
+    headlessProtocolContractVerifiedCount: number;
+    interactiveCuttlefishGuiVerifiedCount: 0;
+    uiShellContractCheckCount: number;
     zeroPrivateKeyMaterialConfirmed: true;
     physicalScorePct: 0;
     strictHardwareVerified: false;
@@ -412,6 +455,7 @@ export interface RunReadinessSuiteOptions {
   liveQemuEvidencePath?: string;
   secureBootEvidencePath?: string;
   gapClosureEvidencePath?: string;
+  uiShellContractsEvidencePath?: string;
   detectQemuFn?: () => HostQemuTooling;
   keyring?: EphemeralVerificationKeyring;
   manifestOverride?: P5RamLiveManifestOutput;
@@ -424,6 +468,8 @@ export interface RunReadinessSuiteOptions {
   p5AcceptCuttlefishDiffOverride?: P5AcceptanceOutput;
   gapClosureDryRunOverride?: Lineageos24GapClosureReceiptOutput;
   gapClosureCommittedOverride?: Lineageos24GapClosureReceiptOutput;
+  uiShellContractsDryRunOverride?: UiShellContractsReceiptOutput;
+  uiShellContractsCommittedOverride?: UiShellContractsReceiptOutput;
   surfacesOverride?: readonly Lineage24DifferentialSurface[];
   surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
   logicalSectorBytesOverride?: number;
@@ -619,9 +665,9 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   },
   "L7.2-input-kbd-pointer-ime-jp": {
     category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    evidenceGates: ["gateA_manifest", "gateG_uiShellHeadlessContracts"],
     rationale:
-      "Keyboard, pointer/wheel, touchpad gestures, text editing, and interactive Japanese IME composition pipeline are not yet verified end-to-end in QEMU/Cuttlefish.",
+      "Gate G proves headless protocol contracts (Linux evdev/HID keycode & pointer/touchpad normalizer, bounded RFC 3629 UTF-8 text editor, Japanese IME preedit->candidates->convert->commit/cancel FSM with focus-steal refusal), but live interactive Cuttlefish/QEMU GUI rendering remains unverified (interactiveCuttlefishGuiVerified=false); honestly held in remainingPreHardwareEngineeringGap with zero score inflation (KOTOBA-296).",
   },
   "L7.3-clipboard-dnd-a11y-scaling": {
     category: "implementedInOracleOrQemu",
@@ -659,9 +705,9 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   // L9: Awai Home, Itonami Store, Manimani Bots, Green-Cross & Credential Cards (4 surfaces)
   "L9.1-awai-home-meiji-shell": {
     category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    evidenceGates: ["gateA_manifest", "gateG_uiShellHeadlessContracts"],
     rationale:
-      "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell UI runtime are not yet verified end-to-end in QEMU/Cuttlefish.",
+      "Gate G proves Awai Home (network.awai.home) headless Meiji launcher/dock/notification/settings intent-dispatch contracts under 5-way capability grant intersection with spoofed elevation and ambient settings write refusal, but live interactive Cuttlefish/QEMU GUI shell rendering remains unverified (interactiveCuttlefishGuiVerified=false); honestly held in remainingPreHardwareEngineeringGap with zero score inflation (KOTOBA-296).",
   },
   "L9.2-itonami-store-signed-cid": {
     category: "implementedInOracleOrQemu",
@@ -677,9 +723,9 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   },
   "L9.4-browser-cssom-dapp-launch": {
     category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    evidenceGates: ["gateA_manifest", "gateG_uiShellHeadlessContracts"],
     rationale:
-      "Shared Browser/CSSOM HTTPS, JavaScript execution, tabs/bookmarks, file picker, media playback, and dapp launch (E1-E7, 20% scorecard weight) are not yet verified in QEMU/Cuttlefish.",
+      "Gate G proves shared Browser/WebView 157 headless protocol contracts (strict HTTPS-only origin policy, strict CSP parser refusing unsafe-eval/unsafe-inline, sandboxed file-picker explicit-grant contract, VP9/AV1/Opus codec header bounds, Green-Cross egress-off dApp launch with ADR-0093 zero Credential Card leakage), but live interactive Cuttlefish/QEMU GUI/CSSOM/JS rendering remains unverified (interactiveCuttlefishGuiVerified=false); honestly held in remainingPreHardwareEngineeringGap with zero score inflation (KOTOBA-296).",
   },
 };
 
@@ -1142,6 +1188,76 @@ export function verifyGapClosureChildReceipt(
   };
 }
 
+export function verifyUiShellContractsChildReceipt(
+  receipt: UiShellContractsReceiptOutput,
+  options: { repoRoot: string; context: string; expectedManifestCid: string },
+): {
+  verified: true;
+  receiptCid: string;
+  dagCborSha256: string;
+  dagCborByteLength: number;
+  verifiedHeadlessSurfaceIds: ReadonlySet<string>;
+} {
+  const { repoRoot, context, expectedManifestCid } = options;
+  assertStrictPreHardwarePhysicalGate(receipt, context);
+  assertStrictAndroidVmKind(receipt.vmKind, receipt.noLinuxVmPremise, context);
+
+  try {
+    assertNoSecretMaterialInReceipt(receipt);
+    verifyLineageos24UiShellContractsReceipt(receipt, { repoRoot });
+  } catch (err) {
+    const errCode = (err as { code?: string })?.code ?? "ERR_CHILD_RECEIPT_INVALID";
+    const msg = err instanceof Error ? err.message : String(err);
+    if (errCode === "ERR_RECEIPT_CID_MISMATCH") {
+      throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_CID_MISMATCH", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_PHYSICAL_GATE_VIOLATION") {
+      throw new P5ReadinessSuiteError("ERR_PHYSICAL_GATE_VIOLATION", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_ANTI_INFLATION_GUI_UNVERIFIED") {
+      throw new P5ReadinessSuiteError("ERR_ANTI_INFLATION_GUI_UNVERIFIED", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_RECEIPT_SECRET_LEAK") {
+      throw new P5ReadinessSuiteError("ERR_RECEIPT_SECRET_LEAK", `${context}: ${msg}`);
+    }
+    throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_INVALID", `${context}: ${msg}`);
+  }
+
+  if (receipt.crossVerification.manifestCid !== expectedManifestCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      `${context}: Gate G UI/Shell contracts manifestCid mismatch (${receipt.crossVerification.manifestCid} !== ${expectedManifestCid}).`,
+    );
+  }
+  if (receipt.summary?.zeroPrivateKeyMaterialConfirmed !== true) {
+    throw new P5ReadinessSuiteError(
+      "ERR_RECEIPT_SECRET_LEAK",
+      `${context}: Gate G receipt did not confirm zeroPrivateKeyMaterialConfirmed=true.`,
+    );
+  }
+
+  const verifiedHeadlessSurfaceIds = new Set<string>(
+    receipt.surfaceResults
+      .filter(
+        (s) =>
+          s.passed &&
+          s.headlessProtocolContractVerified === true &&
+          s.interactiveCuttlefishGuiVerified === false &&
+          s.gapVerifierChecksPassed === true &&
+          s.promotesToImplementedInOracleOrQemu === false,
+      )
+      .map((s) => s.surfaceId),
+  );
+
+  return {
+    verified: true,
+    receiptCid: receipt.receiptCid,
+    dagCborSha256: receipt.dagCborSha256,
+    dagCborByteLength: receipt.dagCborByteLength,
+    verifiedHeadlessSurfaceIds,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // 36-Surface LineageOS 24 Conformance Matrix Builder & Fail-Closed Validator
 // ---------------------------------------------------------------------------
@@ -1152,6 +1268,7 @@ const VALID_CONFORMANCE_CATEGORIES = new Set<Lineage24ConformanceCategory>([
   "requiresPhysical7735hsOrThirdPartyReadback",
 ]);
 const CANONICAL_PHYSICAL_ONLY_SURFACE_SET = new Set<string>(PHYSICAL_ONLY_SURFACE_IDS);
+const CANONICAL_UI_SHELL_HEADLESS_SURFACE_SET = new Set<string>(UI_SHELL_HEADLESS_SURFACE_IDS);
 
 export function buildAndValidateLineage24ConformanceMatrix(
   bundle: LoadedProfileBundle,
@@ -1159,6 +1276,7 @@ export function buildAndValidateLineage24ConformanceMatrix(
   goldenFamilies: readonly VectorFamilyResult[],
   classifications: Readonly<Record<string, SurfaceClassificationRule>> = CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
   verifiedGapSurfaceIds: ReadonlySet<string> = new Set(CLOSED_LINEAGE24_GAP_SURFACE_IDS),
+  verifiedHeadlessUiShellSurfaceIds: ReadonlySet<string> = new Set(UI_SHELL_HEADLESS_SURFACE_IDS),
 ): Lineage24ConformanceMatrix {
   if (!Array.isArray(surfaces) || surfaces.length !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
     throw new P5ReadinessSuiteError(
@@ -1227,6 +1345,29 @@ export function buildAndValidateLineage24ConformanceMatrix(
       );
     }
 
+    // Fail-closed KOTOBA-296 anti-inflation guard: the 3 interactive UI/Shell/WebView surfaces
+    // (L7.2, L9.1, L9.4) CANNOT be promoted into implementedInOracleOrQemu without live interactive Cuttlefish/QEMU GUI rendering
+    if (
+      CANONICAL_UI_SHELL_HEADLESS_SURFACE_SET.has(s.id) &&
+      rule.category !== "remainingPreHardwareEngineeringGap"
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_ANTI_INFLATION_GUI_UNVERIFIED",
+        `KOTOBA-296 anti-inflation: interactive UI/Shell/WebView surface '${s.id}' cannot be promoted to '${rule.category}' without live interactive Cuttlefish/QEMU GUI verification (interactiveCuttlefishGuiVerified=false).`,
+      );
+    }
+
+    // Fail-closed Gate G backing guard: any surface claiming Gate G headless contract verification MUST have an executed passing receipt
+    if (
+      rule.evidenceGates.includes("gateG_uiShellHeadlessContracts") &&
+      !verifiedHeadlessUiShellSurfaceIds.has(s.id)
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_GAP_VERIFIER_MISSING_RECEIPT",
+        `Surface '${s.id}' claims Gate G headless protocol contract verification without an executed passing verifier receipt.`,
+      );
+    }
+
     let oracleVectorFamilyPassed: boolean | null = null;
     if (s.oracleVectorFamily !== null) {
       const passed = familyStatusById.get(s.oracleVectorFamily);
@@ -1238,6 +1379,14 @@ export function buildAndValidateLineage24ConformanceMatrix(
       }
       oracleVectorFamilyPassed = true;
     }
+
+    const headlessProtocolContractVerified =
+      rule.evidenceGates.includes("gateG_uiShellHeadlessContracts") &&
+      verifiedHeadlessUiShellSurfaceIds.has(s.id);
+    const gapVerifierChecksPassed =
+      (rule.evidenceGates.includes("gateF_lineage24GapSurfaceVerifiers") &&
+        verifiedGapSurfaceIds.has(s.id)) ||
+      headlessProtocolContractVerified;
 
     byCategory[rule.category].push(s.id);
     entries.push({
@@ -1252,6 +1401,9 @@ export function buildAndValidateLineage24ConformanceMatrix(
       evidenceGates: [...rule.evidenceGates],
       mappedScorecardRows: [...s.mappedScorecardRows],
       rationale: rule.rationale,
+      headlessProtocolContractVerified,
+      interactiveCuttlefishGuiVerified: false,
+      gapVerifierChecksPassed,
       countsTowardPhysicalP5Score: false,
       physicalScorePct: 0,
       strictHardwareVerified: false,
@@ -1306,6 +1458,10 @@ export function buildAndValidateLineage24ConformanceMatrix(
     );
   }
 
+  const headlessProtocolContractVerifiedCount = entries.filter(
+    (e) => e.headlessProtocolContractVerified,
+  ).length;
+
   return {
     schema: "aiueos.lineage24-36surface-conformance-matrix.v1",
     otehonRepository: bundle.profile.otehonOracle.repository,
@@ -1319,6 +1475,8 @@ export function buildAndValidateLineage24ConformanceMatrix(
       requiresPhysical7735hsOrThirdPartyReadback:
         byCategory.requiresPhysical7735hsOrThirdPartyReadback.length,
     },
+    headlessProtocolContractVerifiedCount,
+    interactiveCuttlefishGuiVerifiedCount: 0,
     byCategory,
     byLayer,
     zeroScoreInflationConfirmed: true,
@@ -1353,6 +1511,8 @@ export function buildOwnerPhysicalHandoffSchema(
       cuttlefishNeverCountsAsPhysical: true,
       cryptoSimNeverCountsAsPhysical: true,
       protocolVerifierNeverCountsAsPhysical: true,
+      headlessProtocolContractNeverCountsAsPhysical: true,
+      headlessProtocolContractNeverCountsAsInteractiveGui: true,
       unverifiedEqualsUnachieved: true,
       reject4KnLogicalSectors: true,
       rejectRetiredLinuxVm: true,
@@ -1468,6 +1628,8 @@ export function buildOwnerPhysicalHandoffSchema(
         "node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json",
       verifyGapClosureEvidence:
         "node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json",
+      verifyUiShellContractsEvidence:
+        "node tools/verify-lineageos24-ui-shell-contracts.mts --verify docs/evidence/7735hs-ui-shell-contracts-20261215.json",
     },
   };
 }
@@ -1684,6 +1846,42 @@ export async function run7735hsP5ReadinessSuite(
   );
 
   // -------------------------------------------------------------------------
+  // Gate G: tools/verify-lineageos24-ui-shell-contracts.mts --dry-run + committed JSON
+  // (verifies headless protocol contracts for L7.2, L9.1, L9.4 without promoting them)
+  // -------------------------------------------------------------------------
+  const uiShellContractsDryRun =
+    options.uiShellContractsDryRunOverride ??
+    runLineageos24UiShellContractsVerification({ repoRoot, dryRun: true });
+
+  const verifiedUiShellDryRun = verifyUiShellContractsChildReceipt(uiShellContractsDryRun, {
+    repoRoot,
+    context: "gateG_uiShellHeadlessContracts.dryRun",
+    expectedManifestCid: manifest.manifestCid,
+  });
+
+  const uiShellContractsEvidenceRel =
+    options.uiShellContractsEvidencePath ?? DEFAULT_UI_SHELL_CONTRACTS_EVIDENCE_REL;
+  const uiShellContractsEvidenceAbs = resolve(repoRoot, uiShellContractsEvidenceRel);
+  const uiShellContractsCommittedRaw = readFileSync(uiShellContractsEvidenceAbs, "utf8");
+  assertNoSecretMaterialInReceipt(uiShellContractsCommittedRaw);
+  const uiShellContractsEvidenceSha256 = sha256Utf8(uiShellContractsCommittedRaw);
+  const uiShellContractsCommitted =
+    options.uiShellContractsCommittedOverride ??
+    (JSON.parse(uiShellContractsCommittedRaw) as UiShellContractsReceiptOutput);
+
+  const verifiedUiShellCommitted = verifyUiShellContractsChildReceipt(uiShellContractsCommitted, {
+    repoRoot,
+    context: "gateG_uiShellHeadlessContracts.committed",
+    expectedManifestCid: manifest.manifestCid,
+  });
+
+  const verifiedHeadlessUiShellSurfaceIds = new Set<string>(
+    [...verifiedUiShellDryRun.verifiedHeadlessSurfaceIds].filter((id) =>
+      verifiedUiShellCommitted.verifiedHeadlessSurfaceIds.has(id),
+    ),
+  );
+
+  // -------------------------------------------------------------------------
   // Gate D: tools/aosp-oracle-harness.mts + 36-Surface Conformance Matrix
   // -------------------------------------------------------------------------
   const aospOracle =
@@ -1697,6 +1895,7 @@ export async function run7735hsP5ReadinessSuite(
     aospOracle.payload.goldenVectors.families,
     options.surfaceClassificationsOverride ?? CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
     verifiedGapSurfaceIds,
+    verifiedHeadlessUiShellSurfaceIds,
   );
 
   // -------------------------------------------------------------------------
@@ -1864,6 +2063,34 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
+    uiShellContractsDryRun: {
+      gate: "G",
+      role: "ui-shell-webview-headless-contracts-dry-run",
+      toolOrArtifact: "tools/verify-lineageos24-ui-shell-contracts.mts --dry-run",
+      receiptCid: uiShellContractsDryRun.receiptCid,
+      receiptCidType: uiShellContractsDryRun.receiptCidType,
+      dagCborSha256: uiShellContractsDryRun.dagCborSha256,
+      dagCborByteLength: uiShellContractsDryRun.dagCborByteLength,
+      evidenceLevel: uiShellContractsDryRun.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    uiShellContractsCommitted: {
+      gate: "G",
+      role: "ui-shell-webview-headless-contracts-committed-evidence",
+      toolOrArtifact: uiShellContractsEvidenceRel,
+      receiptCid: uiShellContractsCommitted.receiptCid,
+      receiptCidType: uiShellContractsCommitted.receiptCidType,
+      dagCborSha256: uiShellContractsCommitted.dagCborSha256,
+      dagCborByteLength: uiShellContractsCommitted.dagCborByteLength,
+      evidenceLevel: uiShellContractsCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
   };
 
   const payload: ReadinessSuitePayload = {
@@ -1896,6 +2123,8 @@ export async function run7735hsP5ReadinessSuite(
       secureBootEvidenceSha256,
       gapClosureEvidencePath: gapClosureEvidenceRel,
       gapClosureEvidenceSha256,
+      uiShellContractsEvidencePath: uiShellContractsEvidenceRel,
+      uiShellContractsEvidenceSha256,
     },
     childReceipts,
     gates: {
@@ -1964,6 +2193,9 @@ export async function run7735hsP5ReadinessSuite(
           lineage24ConformanceMatrix.counts.remainingPreHardwareEngineeringGap,
         requiresPhysical7735hsOrThirdPartyReadbackCount:
           lineage24ConformanceMatrix.counts.requiresPhysical7735hsOrThirdPartyReadback,
+        headlessProtocolContractVerifiedCount:
+          lineage24ConformanceMatrix.headlessProtocolContractVerifiedCount,
+        interactiveCuttlefishGuiVerifiedCount: 0,
         physicalScorePct: 0,
         strictHardwareVerified: false,
         requiresOwnerPhysicalGate: true,
@@ -1998,12 +2230,31 @@ export async function run7735hsP5ReadinessSuite(
         strictHardwareVerified: false,
         requiresOwnerPhysicalGate: true,
       },
+      gateG_uiShellHeadlessContracts: {
+        passed: true,
+        dryRunReceiptCid: uiShellContractsDryRun.receiptCid,
+        committedReceiptCid: uiShellContractsCommitted.receiptCid,
+        evidenceLevel: "headless-protocol-contract",
+        verifiedHeadlessSurfaceIds: [...uiShellContractsCommitted.verifiedHeadlessSurfaceIds],
+        headlessProtocolContractVerifiedCount:
+          uiShellContractsCommitted.summary.headlessProtocolContractVerifiedCount,
+        interactiveCuttlefishGuiVerifiedCount: 0,
+        promotesToImplementedInOracleOrQemu: false,
+        totalPositiveChecks: uiShellContractsCommitted.summary.totalPositiveChecks,
+        totalNegativeChecks: uiShellContractsCommitted.summary.totalNegativeChecks,
+        totalChecksPassed: uiShellContractsCommitted.summary.totalChecksPassed,
+        totalChecks: uiShellContractsCommitted.summary.totalChecks,
+        zeroPrivateKeyMaterialConfirmed: true,
+        physicalScorePct: 0,
+        strictHardwareVerified: false,
+        requiresOwnerPhysicalGate: true,
+      },
     },
     lineage24ConformanceMatrix,
     ownerPhysicalHandoff,
     summary: {
-      allSixGatesPassed: true,
-      verifiedChildReceiptCount: 10,
+      allSevenGatesPassed: true,
+      verifiedChildReceiptCount: 12,
       scorecardRowCount: 55,
       scorecardWeightSum: 100,
       lineage24SurfaceCount: 36,
@@ -2013,12 +2264,16 @@ export async function run7735hsP5ReadinessSuite(
       goldenVectorCaseCount: aospOracle.payload.goldenVectors.caseCount,
       gapVerifierClosedSurfaceCount: gapClosureCommitted.summary.closedGapSurfaceCount,
       gapVerifierCheckCount: gapClosureCommitted.summary.totalChecks,
+      headlessProtocolContractVerifiedCount:
+        lineage24ConformanceMatrix.headlessProtocolContractVerifiedCount,
+      interactiveCuttlefishGuiVerifiedCount: 0,
+      uiShellContractCheckCount: uiShellContractsCommitted.summary.totalChecks,
       zeroPrivateKeyMaterialConfirmed: true,
       physicalScorePct: 0,
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
-    note: "Composite pre-hardware P5 readiness receipt orchestrating all 6 7735HS x LineageOS 24 sub-gates (manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, and LineageOS 24 byte-level/structural/cryptographic gap-surface verifiers closing 11/14 pre-hardware gaps). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036).",
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 7 7735HS x LineageOS 24 sub-gates (Gates A-G: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers closing 11/14 pre-hardware gaps, and Gate G headless UI/Shell/WebView protocol contracts verifying 3/3 headless contracts for L7.2/L9.1/L9.4 while keeping interactiveCuttlefishGuiVerified=false and the 36-surface breakdown honestly at 28/3/5). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036).",
   };
 
   assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
@@ -2153,6 +2408,8 @@ export function verify7735hsP5ReadinessReceipt(
     ["p5AcceptCuttlefishDiff", cr.p5AcceptCuttlefishDiff],
     ["lineage24GapClosureDryRun", cr.lineage24GapClosureDryRun],
     ["lineage24GapClosureCommitted", cr.lineage24GapClosureCommitted],
+    ["uiShellContractsDryRun", cr.uiShellContractsDryRun],
+    ["uiShellContractsCommitted", cr.uiShellContractsCommitted],
   ];
   for (const [name, child] of allChildEntries) {
     assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
@@ -2278,6 +2535,41 @@ export function verify7735hsP5ReadinessReceipt(
     );
   }
 
+  // Deterministic Gate G dry-run + committed UI/Shell/WebView headless contracts CID cross-checks
+  const canonicalUiShellDryRun = runLineageos24UiShellContractsVerification({
+    repoRoot,
+    dryRun: true,
+  });
+  if (
+    cr.uiShellContractsDryRun.receiptCid !== canonicalUiShellDryRun.receiptCid ||
+    receipt.gates.gateG_uiShellHeadlessContracts.dryRunReceiptCid !==
+      canonicalUiShellDryRun.receiptCid
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Gate G UI/Shell contracts dry-run CID mismatch: receipt=${cr.uiShellContractsDryRun.receiptCid}, canonical=${canonicalUiShellDryRun.receiptCid}.`,
+    );
+  }
+  const uiShellRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.uiShellContractsEvidencePath),
+    "utf8",
+  );
+  const uiShellParsed = JSON.parse(uiShellRaw) as UiShellContractsReceiptOutput;
+  verifyUiShellContractsChildReceipt(uiShellParsed, {
+    repoRoot,
+    context: "verify.uiShellContractsCommitted",
+    expectedManifestCid: canonicalManifest.manifestCid,
+  });
+  if (
+    cr.uiShellContractsCommitted.receiptCid !== uiShellParsed.receiptCid ||
+    receipt.sourceBindings.uiShellContractsEvidenceSha256 !== sha256Utf8(uiShellRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Gate G UI/Shell contracts evidence CID/SHA mismatch: receipt=${cr.uiShellContractsCommitted.receiptCid}, disk=${uiShellParsed.receiptCid}.`,
+    );
+  }
+
   // 6. Validate all 36 LineageOS 24 surfaces in conformance matrix
   const matrix = receipt.lineage24ConformanceMatrix;
   if (
@@ -2288,7 +2580,9 @@ export function verify7735hsP5ReadinessReceipt(
     matrix.zeroScoreInflationConfirmed !== true ||
     matrix.physicalScorePct !== 0 ||
     matrix.strictHardwareVerified !== false ||
-    matrix.requiresOwnerPhysicalGate !== true
+    matrix.requiresOwnerPhysicalGate !== true ||
+    matrix.headlessProtocolContractVerifiedCount !== UI_SHELL_HEADLESS_SURFACE_IDS.length ||
+    matrix.interactiveCuttlefishGuiVerifiedCount !== 0
   ) {
     throw new P5ReadinessSuiteError(
       "ERR_LINEAGE24_SURFACE_MISSING",
@@ -2310,7 +2604,8 @@ export function verify7735hsP5ReadinessReceipt(
       entry.countsTowardPhysicalP5Score !== false ||
       entry.physicalScorePct !== 0 ||
       entry.strictHardwareVerified !== false ||
-      entry.requiresOwnerPhysicalGate !== true
+      entry.requiresOwnerPhysicalGate !== true ||
+      entry.interactiveCuttlefishGuiVerified !== false
     ) {
       throw new P5ReadinessSuiteError(
         "ERR_PHYSICAL_GATE_VIOLATION",
@@ -2325,6 +2620,24 @@ export function verify7735hsP5ReadinessReceipt(
         "ERR_PHYSICAL_GATE_VIOLATION",
         `Composite receipt illegally promoted physical-only surface '${entry.id}' to '${entry.category}'.`,
       );
+    }
+    if (CANONICAL_UI_SHELL_HEADLESS_SURFACE_SET.has(entry.id)) {
+      if (entry.category !== "remainingPreHardwareEngineeringGap") {
+        throw new P5ReadinessSuiteError(
+          "ERR_ANTI_INFLATION_GUI_UNVERIFIED",
+          `Composite receipt illegally promoted interactive UI/Shell/WebView surface '${entry.id}' to '${entry.category}' without live Cuttlefish/QEMU GUI rendering.`,
+        );
+      }
+      if (
+        entry.headlessProtocolContractVerified !== true ||
+        entry.interactiveCuttlefishGuiVerified !== false ||
+        entry.gapVerifierChecksPassed !== true
+      ) {
+        throw new P5ReadinessSuiteError(
+          "ERR_ANTI_INFLATION_GUI_UNVERIFIED",
+          `Composite receipt UI/Shell surface '${entry.id}' missing honest Gate G headless/GUI sub-flags.`,
+        );
+      }
     }
   }
   if (seenMatrixIds.size !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
