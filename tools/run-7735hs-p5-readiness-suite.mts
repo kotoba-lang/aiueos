@@ -50,6 +50,13 @@ import {
   type EphemeralVerificationKeyring,
   type SecureBootAvbReceiptOutput,
 } from "./verify-7735hs-secure-boot-avb.mts";
+import {
+  CLOSED_LINEAGE24_GAP_SURFACE_IDS,
+  PHYSICAL_ONLY_SURFACE_IDS,
+  runLineageos24GapSurfaceVerification,
+  verifyLineageos24GapClosureReceipt,
+  type Lineageos24GapClosureReceiptOutput,
+} from "./verify-lineageos24-gap-surfaces.mts";
 
 // ---------------------------------------------------------------------------
 // Constants & Fail-Closed Error Class
@@ -60,6 +67,7 @@ export const READINESS_RECEIPT_CID_TYPE = ":cid/p5-7735hs-readiness-suite-receip
 export const PHYSICAL_HANDOFF_SCHEMA = "aiueos.7735hs-p5-physical-handoff.v1" as const;
 export const DEFAULT_LIVE_QEMU_EVIDENCE_REL = "docs/evidence/7735hs-live-qemu-20261215.json";
 export const DEFAULT_SECURE_BOOT_EVIDENCE_REL = "docs/evidence/7735hs-secureboot-avb2-20261215.json";
+export const DEFAULT_GAP_CLOSURE_EVIDENCE_REL = "docs/evidence/7735hs-lineageos24-gap-closure-20261215.json";
 export const EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT = 6;
 
 const RETIRED_LINUX_VM_TOKENS = ["awai-vm-linux", "lima-linux", "linux-vm", "linux-guest"];
@@ -145,7 +153,7 @@ export interface Lineage24ConformanceMatrix {
 }
 
 export interface ChildReceiptRecord {
-  gate: "A" | "B" | "C" | "D" | "E";
+  gate: "A" | "B" | "C" | "D" | "E" | "F";
   role: string;
   toolOrArtifact: string;
   receiptCid: string;
@@ -174,6 +182,7 @@ export interface OwnerPhysicalHandoffSchema {
     qemuNeverCountsAsPhysical: true;
     cuttlefishNeverCountsAsPhysical: true;
     cryptoSimNeverCountsAsPhysical: true;
+    protocolVerifierNeverCountsAsPhysical: true;
     unverifiedEqualsUnachieved: true;
     reject4KnLogicalSectors: true;
     rejectRetiredLinuxVm: true;
@@ -223,6 +232,7 @@ export interface OwnerPhysicalHandoffSchema {
     verifyReadinessComposite: string;
     verifyManifest: string;
     verifySecureBootEvidence: string;
+    verifyGapClosureEvidence: string;
   };
 }
 
@@ -254,6 +264,8 @@ export interface ReadinessSuitePayload {
     liveQemuEvidenceSha256: string;
     secureBootEvidencePath: string;
     secureBootEvidenceSha256: string;
+    gapClosureEvidencePath: string;
+    gapClosureEvidenceSha256: string;
   };
   childReceipts: {
     manifest: ChildReceiptRecord;
@@ -264,6 +276,8 @@ export interface ReadinessSuitePayload {
     aospOracle: ChildReceiptRecord;
     p5AcceptQemuMimic: ChildReceiptRecord;
     p5AcceptCuttlefishDiff: ChildReceiptRecord;
+    lineage24GapClosureDryRun: ChildReceiptRecord;
+    lineage24GapClosureCommitted: ChildReceiptRecord;
   };
   gates: {
     gateA_manifest: {
@@ -344,12 +358,30 @@ export interface ReadinessSuitePayload {
       strictHardwareVerified: false;
       requiresOwnerPhysicalGate: true;
     };
+    gateF_lineage24GapSurfaceVerifiers: {
+      passed: true;
+      dryRunReceiptCid: string;
+      committedReceiptCid: string;
+      evidenceLevel: "protocol-verifier";
+      closedGapSurfaceCount: number;
+      remainingPreHardwareGapCount: number;
+      preservedPhysicalOnlyCount: number;
+      closedSurfaceIds: string[];
+      totalPositiveChecks: number;
+      totalNegativeChecks: number;
+      totalChecksPassed: number;
+      totalChecks: number;
+      zeroPrivateKeyMaterialConfirmed: true;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    };
   };
   lineage24ConformanceMatrix: Lineage24ConformanceMatrix;
   ownerPhysicalHandoff: OwnerPhysicalHandoffSchema;
   summary: {
-    allFiveGatesPassed: true;
-    verifiedChildReceiptCount: 8;
+    allSixGatesPassed: true;
+    verifiedChildReceiptCount: 10;
     scorecardRowCount: 55;
     scorecardWeightSum: 100;
     lineage24SurfaceCount: 36;
@@ -357,6 +389,8 @@ export interface ReadinessSuitePayload {
     gptPartitionCount: 14;
     goldenVectorFamilyCount: 6;
     goldenVectorCaseCount: number;
+    gapVerifierClosedSurfaceCount: number;
+    gapVerifierCheckCount: number;
     zeroPrivateKeyMaterialConfirmed: true;
     physicalScorePct: 0;
     strictHardwareVerified: false;
@@ -377,6 +411,7 @@ export interface RunReadinessSuiteOptions {
   dryRun?: boolean;
   liveQemuEvidencePath?: string;
   secureBootEvidencePath?: string;
+  gapClosureEvidencePath?: string;
   detectQemuFn?: () => HostQemuTooling;
   keyring?: EphemeralVerificationKeyring;
   manifestOverride?: P5RamLiveManifestOutput;
@@ -387,6 +422,8 @@ export interface RunReadinessSuiteOptions {
   aospOracleOverride?: HarnessOutput;
   p5AcceptQemuMimicOverride?: P5AcceptanceOutput;
   p5AcceptCuttlefishDiffOverride?: P5AcceptanceOutput;
+  gapClosureDryRunOverride?: Lineageos24GapClosureReceiptOutput;
+  gapClosureCommittedOverride?: Lineageos24GapClosureReceiptOutput;
   surfacesOverride?: readonly Lineage24DifferentialSurface[];
   surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
   logicalSectorBytesOverride?: number;
@@ -429,10 +466,10 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
       "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim.",
   },
   "L0.4-ram-live-initramfs-boot": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateB_liveQemu"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateB_liveQemu", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "Live QEMU/OVMF enumerates the 512e NVMe controller (AIUEOS7735HS) at UEFI BDS, but booting a selfhost Kotoba/Amu RAM-live EFI stage1/initramfs image and USB second-install refusal remains an engineering gap.",
+      "Live QEMU/OVMF enumerates 512e NVMe (AIUEOS7735HS) and Gate F proves SVR4 newc CPIO initramfs framing, Bionic ELF64 ET_DYN linker64 W^X/RELRO/RUNPATH contracts, USB second-install refusal, and recovery userdata isolation; physical 7735HS boot still requires owner gate.",
   },
 
   // L1: GKI x86_64/aarch64 syscall W^X (-EACCES) & capability gating (4 surfaces)
@@ -475,16 +512,16 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
       "Exact 256,060,514,304 B 14-partition A/B GPT image with protective MBR, primary/backup CRC32 headers, and FAT32 EFI partition built and verified live in QEMU/OVMF.",
   },
   "L2.3-dm-verity-super-ro": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "super partition geometry is bound in the 14-part GPT, but dynamic super partition assembly and dm-verity Merkle tree verification are not yet exercised in QEMU/oracle.",
+      "Gate F proves Android super lp_metadata RO binary geometry, dm-verity v1 superblock + multi-level SHA-256 Merkle root integrity (bitflip refusal), and Treble VINTF AIDL/binder compatibility matrix enforcement; physical 7735HS mount still requires owner gate.",
   },
   "L2.4-userdata-fscrypt-awai-wnfs": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "userdata partition bounds are pinned, but userdata fscrypt at-rest encryption, USB storage mount, and Awai FS (WNFS) durability are not yet verified in QEMU/oracle.",
+      "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate.",
   },
 
   // L3: UEFI GOP & Radeon 680M Yellow Carp RDNA2 KMS/Vulkan display stack (3 surfaces)
@@ -567,38 +604,38 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
       "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus corruption refusal proven in aosp-oracle-harness Family 6.",
   },
   "L6.3-art-kotoba-isolation-boundary": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest", "gateD_aospOracleAndLineage24Matrix"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateD_aospOracleAndLineage24Matrix", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "Non-fallback invariants (AWAI-160 / ADR-0026 D18) are enforced fail-closed across all harnesses, but live guest execution of selfhost Kotoba/Amu runtime isolation for dapp launch (E7) remains an engineering gap.",
+      "Gate F proves ART OAT/VDEX/DEX 041 magic, version, and Adler-32 checksum alignment, sealed Ashmem/memfd/DMA-BUF W^X region transfer, and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation with zero Otehon runtime fallback.",
   },
 
   // L7: SurfaceFlinger / Wayland-HWC compositor & input pipeline (3 surfaces)
   "L7.1-surfaceflinger-wayland-hwc": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "Wayland-HWC / SurfaceFlinger compositor window lifecycle (move, resize, focus, maximize, minimize) is not yet differentially verified in QEMU/Cuttlefish.",
+      "Gate F proves SurfaceFlinger BufferQueue slot FSM, 64B-aligned sealed DMA-BUF W^X framebuffers, HWComposer viewport-clipped damage rects, cross-UID isolation, and monotonic Wayland wl_surface commit serials; physical RDNA2 display output stays gated at L3.3.",
   },
   "L7.2-input-kbd-pointer-ime-jp": {
     category: "remainingPreHardwareEngineeringGap",
     evidenceGates: ["gateA_manifest"],
     rationale:
-      "Keyboard, pointer/wheel, touchpad gestures, text editing, and Japanese IME input pipeline is not yet verified in QEMU/Cuttlefish.",
+      "Keyboard, pointer/wheel, touchpad gestures, text editing, and interactive Japanese IME composition pipeline are not yet verified end-to-end in QEMU/Cuttlefish.",
   },
   "L7.3-clipboard-dnd-a11y-scaling": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "Permissioned clipboard, drag-and-drop, high-contrast mode, screen reader, low-vision scaling, and keyboard-only navigation are not yet verified in QEMU/Cuttlefish.",
+      "Gate F proves permissioned focused clipboard & ADR-0093 MIME filtering, narrowed DnD URI grants, WCAG 2.1 contrast/a11y tree acyclicity, and AudioFlinger/TinyALSA/MediaCodec bounded ring-buffer zero-C sandbox invariants.",
   },
 
   // L8: SystemServer (AMS/WMS/PMS/IMS/Power/Connectivity) & LineageOS 24 extensions (4 surfaces)
   "L8.1-ams-wms-window-lifecycle": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "ActivityManagerService and WindowManagerService process/window lifecycle parity vectors are not yet implemented against the LineageOS 24 Cuttlefish oracle.",
+      "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement.",
   },
   "L8.2-pms-ims-power-connectivity": {
     category: "requiresPhysical7735hsOrThirdPartyReadback",
@@ -607,16 +644,16 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
       "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback.",
   },
   "L8.3-lineage-sdk-trust-privacy": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "LineageOS 24 lineage-sdk and Trust / Privacy Guard differential semantics are not yet covered by automated oracle vectors.",
+      "Gate F proves LineageOS 24 Trust GREEN & Privacy Guard default-deny semantics plus Netd DNS-over-TLS (RFC 7858 TLS 1.3 SPKI pin) and eBPF default-DROP egress-off bytecode verification (ADR-2608130100).",
   },
   "L8.4-seedvault-lineage-updater": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest", "gateC_secureBootAvb2"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateC_secureBootAvb2", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "A/B slot failover is proven at L0.3, but Seedvault user-data backup/restore (H4) and end-to-end signed OTA updater apply/rollback (H1/H2) remain pre-hardware engineering gaps.",
+      "Gate F proves APEX/PackageManager ZIP CRC-32 + Ed25519 signature & anti-downgrade gate, Seedvault AES-256-GCM encrypted backup chunks, and LineageOS CrAU v2 signed A/B OTA payload verification.",
   },
 
   // L9: Awai Home, Itonami Store, Manimani Bots, Green-Cross & Credential Cards (4 surfaces)
@@ -624,19 +661,19 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
     category: "remainingPreHardwareEngineeringGap",
     evidenceGates: ["gateA_manifest"],
     rationale:
-      "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell are not yet verified end-to-end in QEMU/Cuttlefish.",
+      "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell UI runtime are not yet verified end-to-end in QEMU/Cuttlefish.",
   },
   "L9.2-itonami-store-signed-cid": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "Itonami Store (network.awai.store) signed content-addressed application admission is not yet verified end-to-end in QEMU/Cuttlefish.",
+      "Gate F proves Itonami Store (network.awai.store) DAG-CBOR CIDv1 content-addressed admission, Ed25519 publisher trust & CRL revocation, capability budget enforcement, and Green-Cross egress-off checks.",
   },
   "L9.3-manimani-bots-workspace": {
-    category: "remainingPreHardwareEngineeringGap",
-    evidenceGates: ["gateA_manifest"],
+    category: "implementedInOracleOrQemu",
+    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
     rationale:
-      "Manimani Bots (network.itonami.app) front-door workspace and decision receipts are not yet verified end-to-end on the AIUEOS guest stack.",
+      "Gate F proves Manimani Bots (network.itonami.app) OSDK Decision Receipt DAG-CBOR hash-chain continuity, Ed25519 signatures, strict requiresOwner=true isolation, ADR-0093 zero-secret custody, and Green-Cross egress-off.",
   },
   "L9.4-browser-cssom-dapp-launch": {
     category: "remainingPreHardwareEngineeringGap",
@@ -1047,6 +1084,64 @@ export function verifyP5AcceptChildReceipt(
   };
 }
 
+export function verifyGapClosureChildReceipt(
+  receipt: Lineageos24GapClosureReceiptOutput,
+  options: { repoRoot: string; context: string; expectedManifestCid: string },
+): {
+  verified: true;
+  receiptCid: string;
+  dagCborSha256: string;
+  dagCborByteLength: number;
+  verifiedClosedSurfaceIds: ReadonlySet<string>;
+} {
+  const { repoRoot, context, expectedManifestCid } = options;
+  assertStrictPreHardwarePhysicalGate(receipt, context);
+  assertStrictAndroidVmKind(receipt.vmKind, receipt.noLinuxVmPremise, context);
+
+  try {
+    assertNoSecretMaterialInReceipt(receipt);
+    verifyLineageos24GapClosureReceipt(receipt, { repoRoot });
+  } catch (err) {
+    const errCode = (err as { code?: string })?.code ?? "ERR_CHILD_RECEIPT_INVALID";
+    const msg = err instanceof Error ? err.message : String(err);
+    if (errCode === "ERR_RECEIPT_CID_MISMATCH") {
+      throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_CID_MISMATCH", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_PHYSICAL_GATE_VIOLATION") {
+      throw new P5ReadinessSuiteError("ERR_PHYSICAL_GATE_VIOLATION", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_RECEIPT_SECRET_LEAK") {
+      throw new P5ReadinessSuiteError("ERR_RECEIPT_SECRET_LEAK", `${context}: ${msg}`);
+    }
+    throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_INVALID", `${context}: ${msg}`);
+  }
+
+  if (receipt.crossVerification.manifestCid !== expectedManifestCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      `${context}: Gap-closure receipt manifestCid mismatch (${receipt.crossVerification.manifestCid} !== ${expectedManifestCid}).`,
+    );
+  }
+  if (receipt.summary?.zeroPrivateKeyMaterialConfirmed !== true) {
+    throw new P5ReadinessSuiteError(
+      "ERR_RECEIPT_SECRET_LEAK",
+      `${context}: Gap-closure receipt did not confirm zeroPrivateKeyMaterialConfirmed=true.`,
+    );
+  }
+
+  const verifiedClosedSurfaceIds = new Set<string>(
+    receipt.surfaceResults.filter((s) => s.passed).map((s) => s.surfaceId),
+  );
+
+  return {
+    verified: true,
+    receiptCid: receipt.receiptCid,
+    dagCborSha256: receipt.dagCborSha256,
+    dagCborByteLength: receipt.dagCborByteLength,
+    verifiedClosedSurfaceIds,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // 36-Surface LineageOS 24 Conformance Matrix Builder & Fail-Closed Validator
 // ---------------------------------------------------------------------------
@@ -1056,12 +1151,14 @@ const VALID_CONFORMANCE_CATEGORIES = new Set<Lineage24ConformanceCategory>([
   "remainingPreHardwareEngineeringGap",
   "requiresPhysical7735hsOrThirdPartyReadback",
 ]);
+const CANONICAL_PHYSICAL_ONLY_SURFACE_SET = new Set<string>(PHYSICAL_ONLY_SURFACE_IDS);
 
 export function buildAndValidateLineage24ConformanceMatrix(
   bundle: LoadedProfileBundle,
   surfaces: readonly Lineage24DifferentialSurface[],
   goldenFamilies: readonly VectorFamilyResult[],
   classifications: Readonly<Record<string, SurfaceClassificationRule>> = CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+  verifiedGapSurfaceIds: ReadonlySet<string> = new Set(CLOSED_LINEAGE24_GAP_SURFACE_IDS),
 ): Lineage24ConformanceMatrix {
   if (!Array.isArray(surfaces) || surfaces.length !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
     throw new P5ReadinessSuiteError(
@@ -1104,6 +1201,29 @@ export function buildAndValidateLineage24ConformanceMatrix(
       throw new P5ReadinessSuiteError(
         "ERR_LINEAGE24_SURFACE_MISSING",
         `Surface ${s.id} is missing a valid conformance matrix classification.`,
+      );
+    }
+
+    // Fail-closed KOTOBA-296 guard: the 5 physical-7735HS-only surfaces can NEVER be promoted pre-hardware
+    if (
+      CANONICAL_PHYSICAL_ONLY_SURFACE_SET.has(s.id) &&
+      rule.category !== "requiresPhysical7735hsOrThirdPartyReadback"
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_PHYSICAL_GATE_VIOLATION",
+        `KOTOBA-296: physical-hardware-only surface '${s.id}' must remain classified as 'requiresPhysical7735hsOrThirdPartyReadback'; got '${rule.category}'.`,
+      );
+    }
+
+    // Fail-closed Gate F backing guard: any surface claiming Gate F closure MUST have an executed passing receipt
+    if (
+      rule.category === "implementedInOracleOrQemu" &&
+      rule.evidenceGates.includes("gateF_lineage24GapSurfaceVerifiers") &&
+      !verifiedGapSurfaceIds.has(s.id)
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_GAP_VERIFIER_MISSING_RECEIPT",
+        `Surface '${s.id}' claims Gate F gap-surface verification without an executed passing verifier receipt.`,
       );
     }
 
@@ -1232,6 +1352,7 @@ export function buildOwnerPhysicalHandoffSchema(
       qemuNeverCountsAsPhysical: true,
       cuttlefishNeverCountsAsPhysical: true,
       cryptoSimNeverCountsAsPhysical: true,
+      protocolVerifierNeverCountsAsPhysical: true,
       unverifiedEqualsUnachieved: true,
       reject4KnLogicalSectors: true,
       rejectRetiredLinuxVm: true,
@@ -1345,6 +1466,8 @@ export function buildOwnerPhysicalHandoffSchema(
         "node tools/build-7735hs-p5-manifest.mts --dry-run",
       verifySecureBootEvidence:
         "node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json",
+      verifyGapClosureEvidence:
+        "node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json",
     },
   };
 }
@@ -1526,6 +1649,41 @@ export async function run7735hsP5ReadinessSuite(
   });
 
   // -------------------------------------------------------------------------
+  // Gate F: tools/verify-lineageos24-gap-surfaces.mts --dry-run + committed JSON
+  // (executed before matrix classification so closed surfaces require live passing receipts)
+  // -------------------------------------------------------------------------
+  const gapClosureDryRun =
+    options.gapClosureDryRunOverride ??
+    runLineageos24GapSurfaceVerification({ repoRoot, dryRun: true });
+
+  const verifiedGapDryRun = verifyGapClosureChildReceipt(gapClosureDryRun, {
+    repoRoot,
+    context: "gateF_lineage24GapSurfaceVerifiers.dryRun",
+    expectedManifestCid: manifest.manifestCid,
+  });
+
+  const gapClosureEvidenceRel = options.gapClosureEvidencePath ?? DEFAULT_GAP_CLOSURE_EVIDENCE_REL;
+  const gapClosureEvidenceAbs = resolve(repoRoot, gapClosureEvidenceRel);
+  const gapClosureCommittedRaw = readFileSync(gapClosureEvidenceAbs, "utf8");
+  assertNoSecretMaterialInReceipt(gapClosureCommittedRaw);
+  const gapClosureEvidenceSha256 = sha256Utf8(gapClosureCommittedRaw);
+  const gapClosureCommitted =
+    options.gapClosureCommittedOverride ??
+    (JSON.parse(gapClosureCommittedRaw) as Lineageos24GapClosureReceiptOutput);
+
+  const verifiedGapCommitted = verifyGapClosureChildReceipt(gapClosureCommitted, {
+    repoRoot,
+    context: "gateF_lineage24GapSurfaceVerifiers.committed",
+    expectedManifestCid: manifest.manifestCid,
+  });
+
+  const verifiedGapSurfaceIds = new Set<string>(
+    [...verifiedGapDryRun.verifiedClosedSurfaceIds].filter((id) =>
+      verifiedGapCommitted.verifiedClosedSurfaceIds.has(id),
+    ),
+  );
+
+  // -------------------------------------------------------------------------
   // Gate D: tools/aosp-oracle-harness.mts + 36-Surface Conformance Matrix
   // -------------------------------------------------------------------------
   const aospOracle =
@@ -1538,6 +1696,7 @@ export async function run7735hsP5ReadinessSuite(
     options.surfacesOverride ?? manifest.payload.lineage24DifferentialSurfaces.surfaces,
     aospOracle.payload.goldenVectors.families,
     options.surfaceClassificationsOverride ?? CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+    verifiedGapSurfaceIds,
   );
 
   // -------------------------------------------------------------------------
@@ -1677,6 +1836,34 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
+    lineage24GapClosureDryRun: {
+      gate: "F",
+      role: "lineageos24-gap-surface-verifiers-dry-run",
+      toolOrArtifact: "tools/verify-lineageos24-gap-surfaces.mts --dry-run",
+      receiptCid: gapClosureDryRun.receiptCid,
+      receiptCidType: gapClosureDryRun.receiptCidType,
+      dagCborSha256: gapClosureDryRun.dagCborSha256,
+      dagCborByteLength: gapClosureDryRun.dagCborByteLength,
+      evidenceLevel: gapClosureDryRun.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    lineage24GapClosureCommitted: {
+      gate: "F",
+      role: "lineageos24-gap-surface-verifiers-committed-evidence",
+      toolOrArtifact: gapClosureEvidenceRel,
+      receiptCid: gapClosureCommitted.receiptCid,
+      receiptCidType: gapClosureCommitted.receiptCidType,
+      dagCborSha256: gapClosureCommitted.dagCborSha256,
+      dagCborByteLength: gapClosureCommitted.dagCborByteLength,
+      evidenceLevel: gapClosureCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
   };
 
   const payload: ReadinessSuitePayload = {
@@ -1707,6 +1894,8 @@ export async function run7735hsP5ReadinessSuite(
       liveQemuEvidenceSha256,
       secureBootEvidencePath: secureBootEvidenceRel,
       secureBootEvidenceSha256,
+      gapClosureEvidencePath: gapClosureEvidenceRel,
+      gapClosureEvidenceSha256,
     },
     childReceipts,
     gates: {
@@ -1791,12 +1980,30 @@ export async function run7735hsP5ReadinessSuite(
         strictHardwareVerified: false,
         requiresOwnerPhysicalGate: true,
       },
+      gateF_lineage24GapSurfaceVerifiers: {
+        passed: true,
+        dryRunReceiptCid: gapClosureDryRun.receiptCid,
+        committedReceiptCid: gapClosureCommitted.receiptCid,
+        evidenceLevel: "protocol-verifier",
+        closedGapSurfaceCount: gapClosureCommitted.summary.closedGapSurfaceCount,
+        remainingPreHardwareGapCount: gapClosureCommitted.summary.remainingPreHardwareGapCount,
+        preservedPhysicalOnlyCount: gapClosureCommitted.summary.preservedPhysicalOnlyCount,
+        closedSurfaceIds: [...gapClosureCommitted.closedSurfaceIds],
+        totalPositiveChecks: gapClosureCommitted.summary.totalPositiveChecks,
+        totalNegativeChecks: gapClosureCommitted.summary.totalNegativeChecks,
+        totalChecksPassed: gapClosureCommitted.summary.totalChecksPassed,
+        totalChecks: gapClosureCommitted.summary.totalChecks,
+        zeroPrivateKeyMaterialConfirmed: true,
+        physicalScorePct: 0,
+        strictHardwareVerified: false,
+        requiresOwnerPhysicalGate: true,
+      },
     },
     lineage24ConformanceMatrix,
     ownerPhysicalHandoff,
     summary: {
-      allFiveGatesPassed: true,
-      verifiedChildReceiptCount: 8,
+      allSixGatesPassed: true,
+      verifiedChildReceiptCount: 10,
       scorecardRowCount: 55,
       scorecardWeightSum: 100,
       lineage24SurfaceCount: 36,
@@ -1804,12 +2011,14 @@ export async function run7735hsP5ReadinessSuite(
       gptPartitionCount: 14,
       goldenVectorFamilyCount: 6,
       goldenVectorCaseCount: aospOracle.payload.goldenVectors.caseCount,
+      gapVerifierClosedSurfaceCount: gapClosureCommitted.summary.closedGapSurfaceCount,
+      gapVerifierCheckCount: gapClosureCommitted.summary.totalChecks,
       zeroPrivateKeyMaterialConfirmed: true,
       physicalScorePct: 0,
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
-    note: "Composite pre-hardware P5 readiness receipt orchestrating all 5 7735HS x LineageOS 24 sub-gates (manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, and P5 accept + physical handoff schema). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036).",
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 6 7735HS x LineageOS 24 sub-gates (manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, and LineageOS 24 byte-level/structural/cryptographic gap-surface verifiers closing 11/14 pre-hardware gaps). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036).",
   };
 
   assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
@@ -1942,6 +2151,8 @@ export function verify7735hsP5ReadinessReceipt(
     ["aospOracle", cr.aospOracle],
     ["p5AcceptQemuMimic", cr.p5AcceptQemuMimic],
     ["p5AcceptCuttlefishDiff", cr.p5AcceptCuttlefishDiff],
+    ["lineage24GapClosureDryRun", cr.lineage24GapClosureDryRun],
+    ["lineage24GapClosureCommitted", cr.lineage24GapClosureCommitted],
   ];
   for (const [name, child] of allChildEntries) {
     assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
@@ -2036,6 +2247,37 @@ export function verify7735hsP5ReadinessReceipt(
     );
   }
 
+  // Deterministic Gate F dry-run + committed gap-closure evidence CID cross-checks
+  const canonicalGapDryRun = runLineageos24GapSurfaceVerification({ repoRoot, dryRun: true });
+  if (
+    cr.lineage24GapClosureDryRun.receiptCid !== canonicalGapDryRun.receiptCid ||
+    receipt.gates.gateF_lineage24GapSurfaceVerifiers.dryRunReceiptCid !== canonicalGapDryRun.receiptCid
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Gate F gap-closure dry-run CID mismatch: receipt=${cr.lineage24GapClosureDryRun.receiptCid}, canonical=${canonicalGapDryRun.receiptCid}.`,
+    );
+  }
+  const gapClosureRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.gapClosureEvidencePath),
+    "utf8",
+  );
+  const gapClosureParsed = JSON.parse(gapClosureRaw) as Lineageos24GapClosureReceiptOutput;
+  verifyGapClosureChildReceipt(gapClosureParsed, {
+    repoRoot,
+    context: "verify.gapClosureCommitted",
+    expectedManifestCid: canonicalManifest.manifestCid,
+  });
+  if (
+    cr.lineage24GapClosureCommitted.receiptCid !== gapClosureParsed.receiptCid ||
+    receipt.sourceBindings.gapClosureEvidenceSha256 !== sha256Utf8(gapClosureRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Gate F gap-closure evidence CID/SHA mismatch: receipt=${cr.lineage24GapClosureCommitted.receiptCid}, disk=${gapClosureParsed.receiptCid}.`,
+    );
+  }
+
   // 6. Validate all 36 LineageOS 24 surfaces in conformance matrix
   const matrix = receipt.lineage24ConformanceMatrix;
   if (
@@ -2073,6 +2315,15 @@ export function verify7735hsP5ReadinessReceipt(
       throw new P5ReadinessSuiteError(
         "ERR_PHYSICAL_GATE_VIOLATION",
         `Composite receipt surface ${entry.id} violates conformance category or KOTOBA-296 physical gate.`,
+      );
+    }
+    if (
+      CANONICAL_PHYSICAL_ONLY_SURFACE_SET.has(entry.id) &&
+      entry.category !== "requiresPhysical7735hsOrThirdPartyReadback"
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_PHYSICAL_GATE_VIOLATION",
+        `Composite receipt illegally promoted physical-only surface '${entry.id}' to '${entry.category}'.`,
       );
     }
   }

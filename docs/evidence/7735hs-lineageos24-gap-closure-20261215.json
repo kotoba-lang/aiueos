@@ -1,0 +1,980 @@
+{
+  "receiptCid": "bafyreic4m6njsvj5q2tcl54gqg7ddc3avuizubuzh225od27k7zletw57a",
+  "receiptCidType": ":cid/p5-7735hs-lineageos24-gap-closure-receipt",
+  "dagCborSha256": "5c679a99553d86a625f78681be318b60ad119a06993eb5d70f5f57f2b24eddf8",
+  "dagCborByteLength": 26887,
+  "schema": "aiueos.7735hs-lineageos24-gap-closure-receipt.v1",
+  "cidType": ":cid/p5-7735hs-lineageos24-gap-closure-receipt",
+  "mode": "seal",
+  "evidenceLevel": "protocol-verifier",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "logicalSectorBytes": 512,
+  "physicalSectorBytes": 4096,
+  "reject4Kn": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "adrRefs": [
+    "ADR-0026-D18",
+    "ADR-0011",
+    "ADR-2608130100",
+    "ADR-0093"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "closedSurfaceIds": [
+    "L0.4-ram-live-initramfs-boot",
+    "L2.3-dm-verity-super-ro",
+    "L2.4-userdata-fscrypt-awai-wnfs",
+    "L6.3-art-kotoba-isolation-boundary",
+    "L7.1-surfaceflinger-wayland-hwc",
+    "L7.3-clipboard-dnd-a11y-scaling",
+    "L8.1-ams-wms-window-lifecycle",
+    "L8.3-lineage-sdk-trust-privacy",
+    "L8.4-seedvault-lineage-updater",
+    "L9.2-itonami-store-signed-cid",
+    "L9.3-manimani-bots-workspace"
+  ],
+  "remainingPreHardwareGapSurfaceIds": [
+    "L7.2-input-kbd-pointer-ime-jp",
+    "L9.1-awai-home-meiji-shell",
+    "L9.4-browser-cssom-dapp-launch"
+  ],
+  "preservedPhysicalOnlySurfaceIds": [
+    "L3.2-yellow-carp-12-blobs-firmware",
+    "L3.3-rdna2-kms-drm-vulkan-output",
+    "L4.1-realtek-r8169-physical-nic",
+    "L4.2-intel-e1000e-igc-nic",
+    "L8.2-pms-ims-power-connectivity"
+  ],
+  "surfaceResults": [
+    {
+      "surfaceId": "L0.4-ram-live-initramfs-boot",
+      "layer": "L0",
+      "contractFamily": "newc-cpio-initramfs+bionic-elf64-linker64-wx+usb-recovery-guard",
+      "passed": true,
+      "positiveCount": 3,
+      "negativeCount": 7,
+      "passedCount": 10,
+      "totalCount": 10,
+      "artifactDigests": {
+        "initramfsCpioSha256": "b2c5d319b1841712657e182646eb4993b82c0046ad2048e6cd6ab1615fd0eeb4",
+        "linker64ElfSha256": "a685fb616251296dfed50e1f52dab0240120e5c04727e46132300a98d287deb7"
+      },
+      "checks": [
+        {
+          "checkId": "L0.4-pos-newc-cpio-initramfs",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified 3 newc CPIO entries (sha256=b2c5d319b184)"
+        },
+        {
+          "checkId": "L0.4-pos-bionic-elf64-linker64-wx-relro",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified ELF64 ET_DYN x86_64 soname=libawai_stage1_linker64.so relro=true bindNow=true"
+        },
+        {
+          "checkId": "L0.4-pos-usb-install-guard-clean-512e",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "mode=ram-live, 512e=true, installGuard=ok, recoveryIsolation=ok"
+        },
+        {
+          "checkId": "L0.4-neg-cpio-corrupt-magic",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_CPIO_BAD_MAGIC",
+          "detail": "Rejected fail-closed with ERR_CPIO_BAD_MAGIC: Expected SVR4 newc CPIO magic '070701' at offset 0, got '070799'."
+        },
+        {
+          "checkId": "L0.4-neg-cpio-path-traversal",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_CPIO_PATH_TRAVERSAL",
+          "detail": "Rejected fail-closed with ERR_CPIO_PATH_TRAVERSAL: Refused unsafe initramfs path '../etc/shadow'."
+        },
+        {
+          "checkId": "L0.4-neg-elf64-wx-violation",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_ELF_WX_VIOLATION",
+          "detail": "Rejected fail-closed with ERR_ELF_WX_VIOLATION: PT_LOAD segment 0 violates strict W^X (PF_W|PF_X set: 0x7)."
+        },
+        {
+          "checkId": "L0.4-neg-elf64-missing-relro",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_ELF_HARDENING_MISSING",
+          "detail": "Rejected fail-closed with ERR_ELF_HARDENING_MISSING: Missing mandatory Bionic hardening segments (relro=false, gnuStack=true, dynamic=true)."
+        },
+        {
+          "checkId": "L0.4-neg-elf64-insecure-runpath",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_ELF_INSECURE_RUNPATH",
+          "detail": "Rejected fail-closed with ERR_ELF_INSECURE_RUNPATH: Rejected insecure DT_RUNPATH entry '/data/local/tmp'."
+        },
+        {
+          "checkId": "L0.4-neg-usb-second-install-refused",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_USB_SECOND_INSTALL_BLOCKED",
+          "detail": "Rejected fail-closed with ERR_USB_SECOND_INSTALL_BLOCKED: Refused second USB install onto already-provisioned 512e NVMe without verified owner destructive-wipe token."
+        },
+        {
+          "checkId": "L0.4-neg-recovery-userdata-rw-refused",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_RECOVERY_USERDATA_ISOLATION_VIOLATION",
+          "detail": "Rejected fail-closed with ERR_RECOVERY_USERDATA_ISOLATION_VIOLATION: Recovery image refused RW mount of encrypted userdata without verified unlock credential."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L2.3-dm-verity-super-ro",
+      "layer": "L2",
+      "contractFamily": "lp-metadata-super+dm-verity-v1-merkle+treble-vintf-matrix",
+      "passed": true,
+      "positiveCount": 3,
+      "negativeCount": 5,
+      "passedCount": 8,
+      "totalCount": 8,
+      "artifactDigests": {
+        "lpMetadataSha256": "32121181897130bec3f4340bd57f69d930f21754ff13fd63e42722323b1234db",
+        "dmVerityRootDigest": "713025ba8fe83dd6ef64129e103492f20f324fd95c28ee9273a540c3d84e6d9c"
+      },
+      "checks": [
+        {
+          "checkId": "L2.3-pos-lp-metadata-super-ro",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified 3 RO super partitions within 16777216 512e sectors"
+        },
+        {
+          "checkId": "L2.3-pos-dm-verity-merkle-root",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified dm-verity v1 Merkle root 713025ba8fe83dd6 over 16x4096B blocks"
+        },
+        {
+          "checkId": "L2.3-pos-treble-vintf-matrix",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified 3 AIDL binder HALs at FCM target-level 202604"
+        },
+        {
+          "checkId": "L2.3-neg-lp-writable-partition",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_LP_PARTITION_NOT_READONLY",
+          "detail": "Rejected fail-closed with ERR_LP_PARTITION_NOT_READONLY: super dynamic partition 'system_a' missing LP_PARTITION_ATTR_READONLY."
+        },
+        {
+          "checkId": "L2.3-neg-dm-verity-data-bitflip",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_VERITY_MERKLE_MISMATCH",
+          "detail": "Rejected fail-closed with ERR_VERITY_MERKLE_MISMATCH: dm-verity Merkle root mismatch: expected=713025ba8fe83dd6ef64129e103492f20f324fd95c28ee9273a540c3d84e6d9c, actual=0c5fb784b35d5e9aaed1926cf99fd3c81579828e1516774f376732fb754c797c."
+        },
+        {
+          "checkId": "L2.3-neg-dm-verity-bad-magic",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_VERITY_BAD_MAGIC",
+          "detail": "Rejected fail-closed with ERR_VERITY_BAD_MAGIC: Expected dm-verity magic 'verity\\0\\0', got 'corrupt!'."
+        },
+        {
+          "checkId": "L2.3-neg-vintf-version-mismatch",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_VINTF_VERSION_MISMATCH",
+          "detail": "Rejected fail-closed with ERR_VINTF_VERSION_MISMATCH: HAL 'android.hardware.security.keymint' version 1 outside matrix range [3, 4]."
+        },
+        {
+          "checkId": "L2.3-neg-vintf-passthrough-forbidden",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_VINTF_DISALLOWED_TRANSPORT",
+          "detail": "Rejected fail-closed with ERR_VINTF_DISALLOWED_TRANSPORT: AIDL HAL 'android.hardware.boot' must use binder transport; got 'passthrough'."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L2.4-userdata-fscrypt-awai-wnfs",
+      "layer": "L2",
+      "contractFamily": "fscrypt-v2-aes256gcm+keymint-attestation-chain+wnfs-cidv1",
+      "passed": true,
+      "positiveCount": 3,
+      "negativeCount": 6,
+      "passedCount": 9,
+      "totalCount": 9,
+      "artifactDigests": {
+        "wnfsBlockCid": "bafyreibk6rkaf3job2eizmevqbtjjiyloyib4uxufkohgcpvgzrtlnttoa",
+        "keymintRootSpkiSha256": "f906bd3a4d364f63e6b4769f9e41ec22d32b0437f46b4a0b11286ea794b1dd39"
+      },
+      "checks": [
+        {
+          "checkId": "L2.4-pos-fscrypt-v2-aes256gcm",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified fscrypt v2 HKDF keyId=53f18a13fb805c5c3f6fda597642ce0a & AES-256-GCM decrypt"
+        },
+        {
+          "checkId": "L2.4-pos-keymint-attestation-chain",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified 3-tier KeyMint Ed25519 chain (level=STRONGBOX, leaf=b09787d565577f43)"
+        },
+        {
+          "checkId": "L2.4-pos-wnfs-dag-cbor-cidv1",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Sealed WNFS encrypted block CID=bafyreibk6rkaf3job2eizmevqbtjjiyloyib4uxufkohgcpvgzrtlnttoa"
+        },
+        {
+          "checkId": "L2.4-neg-fscrypt-v1-downgrade",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_FSCRYPT_V1_DOWNGRADE",
+          "detail": "Rejected fail-closed with ERR_FSCRYPT_V1_DOWNGRADE: fscrypt policy version must be 2; refused version=1."
+        },
+        {
+          "checkId": "L2.4-neg-fscrypt-ciphertext-tamper",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_FSCRYPT_AUTH_TAG_FAILED",
+          "detail": "Rejected fail-closed with ERR_FSCRYPT_AUTH_TAG_FAILED: AES-256-GCM authentication tag verification failed on userdata ciphertext."
+        },
+        {
+          "checkId": "L2.4-neg-keymint-software-level",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_KEYMINT_SOFTWARE_LEVEL_FORBIDDEN",
+          "detail": "Rejected fail-closed with ERR_KEYMINT_SOFTWARE_LEVEL_FORBIDDEN: Hardware-backed KeyMint attestation refuses SOFTWARE-only securityLevel."
+        },
+        {
+          "checkId": "L2.4-neg-keymint-unlocked-bootloader",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_KEYMINT_BOOT_STATE_UNTRUSTED",
+          "detail": "Rejected fail-closed with ERR_KEYMINT_BOOT_STATE_UNTRUSTED: KeyMint attestation requires deviceLocked=true & VERIFIED boot; got locked=false state=VERIFIED."
+        },
+        {
+          "checkId": "L2.4-neg-keymint-untrusted-root",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_KEYMINT_UNTRUSTED_ROOT",
+          "detail": "Rejected fail-closed with ERR_KEYMINT_UNTRUSTED_ROOT: KeyMint root SPKI digest 0418c370ce6d51a1b55557cf977ee0897ccac5ea1b9c3dd704836b53e02a1827 does not match pinned trust root."
+        },
+        {
+          "checkId": "L2.4-neg-adr0093-exportable-key",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_ADR0093_KEY_EXPORT_FORBIDDEN",
+          "detail": "Rejected fail-closed with ERR_ADR0093_KEY_EXPORT_FORBIDDEN: ADR-0093 strictly forbids exportable hardware-backed KeyMint/Credential-Card private keys."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L6.3-art-kotoba-isolation-boundary",
+      "layer": "L6",
+      "contractFamily": "art-oat-vdex-dex-checksum+memfd-dmabuf-wx+awai160-selfhost-isolation",
+      "passed": true,
+      "positiveCount": 3,
+      "negativeCount": 5,
+      "passedCount": 8,
+      "totalCount": 8,
+      "artifactDigests": {
+        "oatSha256": "520c237923f46b1e57285c742310fbe5b98d84b994873043a0607a1f26dbcc93",
+        "vdexSha256": "3bdf550a4153012d9d32f87177a08ba13942095ab1a587d16da0d76953f89fb4",
+        "dexSha256": "dc157a5cc9e82eeab07d007c5cb715eca7085e7ecc0e17f3d49cc77d640af65e"
+      },
+      "checks": [
+        {
+          "checkId": "L6.3-pos-art-oat-vdex-dex-alignment",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified OAT v245 + VDEX 027 + DEX 041 Adler-32=0x22431a50"
+        },
+        {
+          "checkId": "L6.3-pos-memfd-dmabuf-sealed-wx",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified sealed W^X memfd transfer (seals=0xf)"
+        },
+        {
+          "checkId": "L6.3-pos-kotoba-selfhost-boundary",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified AWAI-160 isolation boundary (kotoba-amu-selfhost)"
+        },
+        {
+          "checkId": "L6.3-neg-oat-bad-magic",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_OAT_BAD_MAGIC",
+          "detail": "Rejected fail-closed with ERR_OAT_BAD_MAGIC: Invalid ART OAT magic (expected 'oat\\n')."
+        },
+        {
+          "checkId": "L6.3-neg-vdex-dex-checksum-drift",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_OAT_VDEX_DEX_CHECKSUM_DRIFT",
+          "detail": "Rejected fail-closed with ERR_OAT_VDEX_DEX_CHECKSUM_DRIFT: OAT/VDEX/DEX checksum drift: oat=0x22431a50 vdex=0xdeadbeef dex=0x22431a50."
+        },
+        {
+          "checkId": "L6.3-neg-memfd-wx-violation",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEMFD_WX_VIOLATION",
+          "detail": "Rejected fail-closed with ERR_MEMFD_WX_VIOLATION: Shared memory transfer (dmabuf) violates strict W^X (PROT_WRITE|PROT_EXEC)."
+        },
+        {
+          "checkId": "L6.3-neg-memfd-unsealed",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEMFD_UNSEALED_REGION",
+          "detail": "Rejected fail-closed with ERR_MEMFD_UNSEALED_REGION: Shared memory transfer (ashmem) missing mandatory seals 0x0F; got 0x2."
+        },
+        {
+          "checkId": "L6.3-neg-otehon-fallback",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_OTEHON_RUNTIME_FALLBACK",
+          "detail": "Rejected fail-closed with ERR_OTEHON_RUNTIME_FALLBACK: ADR-0026 D18 forbids Otehon/ART runtime fallback in AIUEOS execution routes."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L7.1-surfaceflinger-wayland-hwc",
+      "layer": "L7",
+      "contractFamily": "surfaceflinger-bufferqueue+hwc-damage-rect+wayland-commit-wx",
+      "passed": true,
+      "positiveCount": 1,
+      "negativeCount": 4,
+      "passedCount": 5,
+      "totalCount": 5,
+      "artifactDigests": {
+        "frameSpecSha256": "cdda968f5b30c4ab70cb2788f333e7be137eaca61793656436037712372426b6"
+      },
+      "checks": [
+        {
+          "checkId": "L7.1-pos-sf-bq-hwc-wayland-frame",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified 2 HWC layers & 8294400B sealed DMA-BUF BufferQueue frame"
+        },
+        {
+          "checkId": "L7.1-neg-illegal-bq-transition",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_SF_ILLEGAL_BQ_TRANSITION",
+          "detail": "Rejected fail-closed with ERR_SF_ILLEGAL_BQ_TRANSITION: Illegal BufferQueue slot transition FREE->ACQUIRED."
+        },
+        {
+          "checkId": "L7.1-neg-framebuffer-wx-violation",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_SF_BUFFER_WX_VIOLATION",
+          "detail": "Rejected fail-closed with ERR_SF_BUFFER_WX_VIOLATION: GraphicBuffer/DMA-BUF framebuffer must never carry executable flag (W^X)."
+        },
+        {
+          "checkId": "L7.1-neg-damage-rect-out-of-bounds",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_HWC_DAMAGE_RECT_OUT_OF_BOUNDS",
+          "detail": "Rejected fail-closed with ERR_HWC_DAMAGE_RECT_OUT_OF_BOUNDS: meiji-wallpaper.damageRect [0,0,2048,1080] outside [0..1920, 0..1080]."
+        },
+        {
+          "checkId": "L7.1-neg-cross-uid-surface-hijack",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_SF_CROSS_UID_HIJACK",
+          "detail": "Rejected fail-closed with ERR_SF_CROSS_UID_HIJACK: Layer 'manimani-workspace' ownerUid=10120 !== callingUid=10999."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L7.3-clipboard-dnd-a11y-scaling",
+      "layer": "L7",
+      "contractFamily": "clipboard-dnd-wcag-a11y+audioflinger-tinyalsa-mediacodec-zero-c-sandbox",
+      "passed": true,
+      "positiveCount": 2,
+      "negativeCount": 5,
+      "passedCount": 7,
+      "totalCount": 7,
+      "artifactDigests": {
+        "codecPacketSha256": "26493072ced93e7dac880cf52645aab6025def365bd3cba8bfa4d25e85673781"
+      },
+      "checks": [
+        {
+          "checkId": "L7.3-pos-clipboard-dnd-wcag-a11y",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified permissioned clipboard/DnD + WCAG contrast=19.04:1 + 1 a11y nodes"
+        },
+        {
+          "checkId": "L7.3-pos-audioflinger-mediacodec-zero-c-sandbox",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified TinyALSA ring=16384B + MediaCodec Annex-B 8B zero-C sandbox"
+        },
+        {
+          "checkId": "L7.3-neg-background-clipboard-read",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_CLIPBOARD_PERMISSION_DENIED",
+          "detail": "Rejected fail-closed with ERR_CLIPBOARD_PERMISSION_DENIED: Clipboard access denied (focused=false, grant=true)."
+        },
+        {
+          "checkId": "L7.3-neg-credential-mime-blocked",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_CLIPBOARD_SENSITIVE_MIME_BLOCKED",
+          "detail": "Rejected fail-closed with ERR_CLIPBOARD_SENSITIVE_MIME_BLOCKED: ADR-0093 blocked sensitive MIME 'application/x-awai-credential' on clipboard."
+        },
+        {
+          "checkId": "L7.3-neg-wcag-low-contrast",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_A11Y_CONTRAST_TOO_LOW",
+          "detail": "Rejected fail-closed with ERR_A11Y_CONTRAST_TOO_LOW: WCAG 2.1 contrast ratio 1.34 < required 7.0."
+        },
+        {
+          "checkId": "L7.3-neg-mediacodec-overflow",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEDIACODEC_BUFFER_OVERFLOW",
+          "detail": "Rejected fail-closed with ERR_MEDIACODEC_BUFFER_OVERFLOW: MediaCodec packet size 8 outside [5, 4]."
+        },
+        {
+          "checkId": "L7.3-neg-audio-zero-c-sandbox-breach",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MEDIA_SANDBOX_VIOLATION",
+          "detail": "Rejected fail-closed with ERR_MEDIA_SANDBOX_VIOLATION: AudioFlinger/MediaCodec sandbox requires seccompStrict=true and unsafeCRuntimeAllowed=false."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L8.1-ams-wms-window-lifecycle",
+      "layer": "L8",
+      "contractFamily": "systemserver-init-rc-five-way-grant+ams-wms-lifecycle",
+      "passed": true,
+      "positiveCount": 2,
+      "negativeCount": 5,
+      "passedCount": 7,
+      "totalCount": 7,
+      "artifactDigests": {
+        "initRcSha256": "1792f1bfecba9439cf6e3dbd87288830f512d0450c413f22e343dcde316ff176"
+      },
+      "checks": [
+        {
+          "checkId": "L8.1-pos-init-rc-five-way-grant",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified init.rc 'awai_system_broker' (u:r:awai_system_broker:s0) intersected=[CAP_IPC_LOCK]"
+        },
+        {
+          "checkId": "L8.1-pos-ams-wms-lifecycle",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified 5 AMS transitions & WMS anti-tapjacking"
+        },
+        {
+          "checkId": "L8.1-neg-init-rc-cap-sys-admin",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_INIT_RC_CAPABILITY_ESCALATION",
+          "detail": "Rejected fail-closed with ERR_INIT_RC_CAPABILITY_ESCALATION: init.rc service 'awai_system_broker' requested prohibited capability 'CAP_SYS_ADMIN'."
+        },
+        {
+          "checkId": "L8.1-neg-init-rc-root-user",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_INIT_RC_ROOT_FORBIDDEN",
+          "detail": "Rejected fail-closed with ERR_INIT_RC_ROOT_FORBIDDEN: init.rc service 'awai_system_broker' must run as non-root user; got 'root'."
+        },
+        {
+          "checkId": "L8.1-neg-five-way-grant-narrowed",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_FIVE_WAY_GRANT_DENIED",
+          "detail": "Rejected fail-closed with ERR_FIVE_WAY_GRANT_DENIED: Capability 'CAP_WAKE_ALARM' denied by five-way grant intersection."
+        },
+        {
+          "checkId": "L8.1-neg-ams-illegal-transition",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_AMS_ILLEGAL_TRANSITION",
+          "detail": "Rejected fail-closed with ERR_AMS_ILLEGAL_TRANSITION: Illegal AMS Activity lifecycle transition DESTROYED->RESUMED."
+        },
+        {
+          "checkId": "L8.1-neg-wms-tapjacking-overlay",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_WMS_TAPJACKING_OVERLAY_DENIED",
+          "detail": "Rejected fail-closed with ERR_WMS_TAPJACKING_OVERLAY_DENIED: WMS refused TYPE_APPLICATION_OVERLAY without explicit kotoba.grant overlay approval."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L8.3-lineage-sdk-trust-privacy",
+      "layer": "L8",
+      "contractFamily": "lineage-trust-privacy-guard+netd-dot-tls13+ebpf-greencross-egress-off",
+      "passed": true,
+      "positiveCount": 1,
+      "negativeCount": 5,
+      "passedCount": 6,
+      "totalCount": 6,
+      "artifactDigests": {
+        "ebpfDropBytecodeSha256": "59f4a931744dcdc62944a018ed3990e666ec6444616418d3b09a82dc5c753d52"
+      },
+      "checks": [
+        {
+          "checkId": "L8.3-pos-trust-dot-ebpf-egress-off",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified Trust=GREEN + DoT TLS 1.3:853 + 2-insn eBPF verdict=DROP"
+        },
+        {
+          "checkId": "L8.3-neg-plaintext-dns53-fallback",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_NETD_DOT_POLICY_VIOLATION",
+          "detail": "Rejected fail-closed with ERR_NETD_DOT_POLICY_VIOLATION: Netd requires DNS-over-TLS RFC 7858 port 853 TLS 1.3 with 64-hex SPKI pin; got proto=plaintext-udp53 port=53 tls=1.3."
+        },
+        {
+          "checkId": "L8.3-neg-ebpf-default-allow-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_EBPF_NOT_DEFAULT_DROP",
+          "detail": "Rejected fail-closed with ERR_EBPF_NOT_DEFAULT_DROP: Green-Cross egress-off eBPF filter must return 0 (DROP); got r0=1."
+        },
+        {
+          "checkId": "L8.3-neg-ebpf-backward-loop-rejected",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_EBPF_UNSAFE_JUMP",
+          "detail": "Rejected fail-closed with ERR_EBPF_UNSAFE_JUMP: eBPF backward or out-of-bounds jump at insn 0."
+        },
+        {
+          "checkId": "L8.3-neg-trust-selinux-permissive",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_LINEAGE_TRUST_DEGRADED",
+          "detail": "Rejected fail-closed with ERR_LINEAGE_TRUST_DEGRADED: LineageOS 24 Trust/Privacy Guard check failed (selinux=false, boot=GREEN, privacyGuard=true)."
+        },
+        {
+          "checkId": "L8.3-neg-unreviewed-provider",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_GREEN_CROSS_UNREVIEWED_PROVIDER",
+          "detail": "Rejected fail-closed with ERR_GREEN_CROSS_UNREVIEWED_PROVIDER: ADR-2608130100 refuses unreviewed egress/DNS provider fallback."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L8.4-seedvault-lineage-updater",
+      "layer": "L8",
+      "contractFamily": "apex-zip-crc32-signature-gate+seedvault-aes256gcm+crau-ab-ota",
+      "passed": true,
+      "positiveCount": 2,
+      "negativeCount": 5,
+      "passedCount": 7,
+      "totalCount": 7,
+      "artifactDigests": {
+        "apexZipSha256": "bfc044f5f347017649df27cc1d505606a5cc3d0d178d9d645dc7a124d98d64dc",
+        "otaHeaderSha256": "622ab1fb47d6c6dbea35f75b583f037939f83f198b05ded966e9bc235bf4c624"
+      },
+      "checks": [
+        {
+          "checkId": "L8.4-pos-apex-zip-signature-gate",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified APEX com.android.runtime@360000100 (2 ZIP entries, CRC-32 + Ed25519)"
+        },
+        {
+          "checkId": "L8.4-pos-seedvault-and-crau-ab-ota",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified Seedvault AES-256-GCM + CrAU v2 A/B OTA -> slot b"
+        },
+        {
+          "checkId": "L8.4-neg-apex-zip-crc-tamper",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_APEX_ZIP_CRC_MISMATCH",
+          "detail": "Rejected fail-closed with ERR_APEX_ZIP_CRC_MISMATCH: CRC-32 mismatch on APEX entry 'apex_payload.img'."
+        },
+        {
+          "checkId": "L8.4-neg-apex-zip-path-traversal",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_APEX_ZIP_PATH_TRAVERSAL",
+          "detail": "Rejected fail-closed with ERR_APEX_ZIP_PATH_TRAVERSAL: APEX ZIP refused unsafe path '../system/evil.so'."
+        },
+        {
+          "checkId": "L8.4-neg-apex-version-downgrade",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_APEX_VERSION_DOWNGRADE",
+          "detail": "Rejected fail-closed with ERR_APEX_VERSION_DOWNGRADE: APEX 'com.android.runtime' version 360000100 < minimum 370000000."
+        },
+        {
+          "checkId": "L8.4-neg-apex-untrusted-signer",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_APEX_UNTRUSTED_SIGNER",
+          "detail": "Rejected fail-closed with ERR_APEX_UNTRUSTED_SIGNER: APEX signer SPKI does not match pinned trust root."
+        },
+        {
+          "checkId": "L8.4-neg-ota-timestamp-rollback",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_OTA_TIMESTAMP_ROLLBACK",
+          "detail": "Rejected fail-closed with ERR_OTA_TIMESTAMP_ROLLBACK: OTA buildTimestamp 1797292800 < floor 1800000000."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L9.2-itonami-store-signed-cid",
+      "layer": "L9",
+      "contractFamily": "itonami-store-dag-cbor-cidv1+ed25519-publisher-crl+capability-budget",
+      "passed": true,
+      "positiveCount": 1,
+      "negativeCount": 4,
+      "passedCount": 5,
+      "totalCount": 5,
+      "artifactDigests": {
+        "storeManifestCid": "bafyreigg3p2pn6n7yfuwqwe2zmwx6gjlhrqxj7srw2wc7aedsjkdavlzju"
+      },
+      "checks": [
+        {
+          "checkId": "L9.2-pos-signed-cid-store-admission",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Admitted network.awai.notes@204 CID=bafyreigg3p2pn6n7yfuwqwe2zmwx6gjlhrqxj7srw2wc7aedsjkdavlzju"
+        },
+        {
+          "checkId": "L9.2-neg-payload-tamper",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_STORE_PAYLOAD_TAMPER",
+          "detail": "Rejected fail-closed with ERR_STORE_PAYLOAD_TAMPER: Application payload SHA-256 mismatch."
+        },
+        {
+          "checkId": "L9.2-neg-revoked-publisher",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_STORE_PUBLISHER_REVOKED",
+          "detail": "Rejected fail-closed with ERR_STORE_PUBLISHER_REVOKED: Publisher signing key is revoked in CRL."
+        },
+        {
+          "checkId": "L9.2-neg-capability-escalation",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_STORE_CAPABILITY_ESCALATION",
+          "detail": "Rejected fail-closed with ERR_STORE_CAPABILITY_ESCALATION: Store package declared capability 'root.raw_disk' outside allowed budget."
+        },
+        {
+          "checkId": "L9.2-neg-forged-signature",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_STORE_BAD_SIGNATURE",
+          "detail": "Rejected fail-closed with ERR_STORE_BAD_SIGNATURE: Store manifest Ed25519 signature invalid."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "surfaceId": "L9.3-manimani-bots-workspace",
+      "layer": "L9",
+      "contractFamily": "manimani-bots-osdk-decision-ledger+requires-owner-isolation+adr0093",
+      "passed": true,
+      "positiveCount": 1,
+      "negativeCount": 3,
+      "passedCount": 4,
+      "totalCount": 4,
+      "artifactDigests": {
+        "ledgerHeadCid": "bafyreidk6mednvl4tyb55cnnsifvs2zxygcimba3ja4pzv2xlq3imaoryi",
+        "inlineArtifactCid": "bafyreib3ejundgd7gd27aipumkku7wsqm6yiaydefzote4bodctma4bwta"
+      },
+      "checks": [
+        {
+          "checkId": "L9.3-pos-manimani-decision-ledger-chain",
+          "kind": "positive",
+          "expectedDecision": "admit",
+          "actualDecision": "admit",
+          "passed": true,
+          "errorCode": null,
+          "detail": "Verified 2-step signed Manimani Decision Ledger head=bafyreidk6mednvl4tyb55cnnsifvs2zxygcimba3ja4pzv2xlq3imaoryi"
+        },
+        {
+          "checkId": "L9.3-neg-agent-self-approves-owner-gate",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MANIMANI_OWNER_GATE_BYPASS",
+          "detail": "Rejected fail-closed with ERR_MANIMANI_OWNER_GATE_BYPASS: Agent cannot self-approve requiresOwner=true Manimani decision 'triage-physical-7735hs-gate'."
+        },
+        {
+          "checkId": "L9.3-neg-broken-prev-receipt-chain",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_MANIMANI_CHAIN_BROKEN",
+          "detail": "Rejected fail-closed with ERR_MANIMANI_CHAIN_BROKEN: Manimani receipt 1 prevReceiptCid=bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa !== expected bafyreicdw5yop3wgovoadliugb2ktkksiewqdb7s55zs6pixol62whakay."
+        },
+        {
+          "checkId": "L9.3-neg-secret-leak-in-receipt",
+          "kind": "negative",
+          "expectedDecision": "refuse",
+          "actualDecision": "refuse",
+          "passed": true,
+          "errorCode": "ERR_RECEIPT_SECRET_LEAK",
+          "detail": "Rejected fail-closed with ERR_RECEIPT_SECRET_LEAK: Secret material leaked into Manimani receipt 0."
+        }
+      ],
+      "countsTowardPhysicalP5Score": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    }
+  ],
+  "summary": {
+    "allClosedSurfacesPassed": true,
+    "closedGapSurfaceCount": 11,
+    "remainingPreHardwareGapCount": 3,
+    "preservedPhysicalOnlyCount": 5,
+    "totalPositiveChecks": 22,
+    "totalNegativeChecks": 54,
+    "totalChecksPassed": 76,
+    "totalChecks": 76,
+    "zeroPrivateKeyMaterialConfirmed": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "Deterministic byte-level, structural, and cryptographic LineageOS 24 gap-surface verifiers closing 11/14 pre-hardware engineering gaps (preserving 3 interactive GUI/browser gaps and all 5 physical-7735HS-only surfaces untouched). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296)."
+}

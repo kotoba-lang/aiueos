@@ -2,37 +2,40 @@
 
 - **Scope / スコープ**: `codex:KOTOBA-1045`, `KOTOBA-1036`, `KOTOBA-1051`, `KOTOBA-1052`, `KOTOBA-296`, `AWAI-160`
 - **Composite Readiness Evidence / 統合レディネス証跡**: [`docs/evidence/7735hs-p5-readiness-20261215.json`](./evidence/7735hs-p5-readiness-20261215.json)
-- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreibvrgs67zs66uhd3biwyvvzwjlik6kabwwk4ffcu5vbmfx7injmky`
-- **DAG-CBOR SHA-256**: `3589a5efe65ef50e3d8516c56b9b2568579400dacae14a2a76a1616ff4352c56` (`40,607` bytes)
+- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreiac3c6nljzzbadmofv7bjdzbflb7frefmxxgzvyctnf7vs6vsjpai`
+- **DAG-CBOR SHA-256**: `02d8bcd5a7390806c716bf0a47909561f96242b2f7366b814da5fd65eac92f02` (`44,060` bytes)
 - **Current Physical Status / 現在の実機状態 (`KOTOBA-296`)**: `physicalScorePct: 0` | `strictHardwareVerified: false` | `physicalAcceptanceClaimed: false` | `requiresOwnerPhysicalGate: true`
 
 > **Anti-Conflation Notice / 非混同原則 (`KOTOBA-296` / `KOTOBA-1036`)**:
-> Pre-hardware verification (QEMU/OVMF, Android 17 Cuttlefish `awai-vm-android`, crypto-sim, golden differential vectors) **never** counts toward physical 7735HS acceptance (`physicalScorePct` MUST remain `0` until real AMD Ryzen 7 7735HS execution + independent third-party readback).
-> 実機前検証（QEMU/OVMF・Cuttlefish・暗号検証・ゴールデンベクタ）は実機受入スコアに一切算入されません。実機 AMD Ryzen 7 7735HS での実行および独立した第三者リードバック（`verifierId !== executorId`）完了まで `physicalScorePct: 0`・`strictHardwareVerified: false`・`requiresOwnerPhysicalGate: true` を維持します。
+> Pre-hardware verification (QEMU/OVMF, Android 17 Cuttlefish `awai-vm-android`, crypto-sim, golden differential vectors, protocol verifiers) **never** counts toward physical 7735HS acceptance (`physicalScorePct` MUST remain `0` until real AMD Ryzen 7 7735HS execution + independent third-party readback).
+> 実機前検証（QEMU/OVMF・Cuttlefish・暗号検証・ゴールデンベクタ・プロトコル検証）は実機受入スコアに一切算入されません。実機 AMD Ryzen 7 7735HS での実行および独立した第三者リードバック（`verifierId !== executorId`）完了まで `physicalScorePct: 0`・`strictHardwareVerified: false`・`requiresOwnerPhysicalGate: true` を維持します。
 
 ---
 
 ## 1. Verified Child Receipt CIDs / 検証済み子レシート CID 一覧
 
-All 5 sub-gates are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
+All 6 sub-gates are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
 
 | Gate | Role | Tool / Committed Artifact | CIDv1 (`bafyrei...`) | Evidence Level | `physicalScorePct` |
 |---|---|---|---|---|---:|
-| **Composite** | 5-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261215.json` | `bafyreibvrgs67zs66uhd3biwyvvzwjlik6kabwwk4ffcu5vbmfx7injmky` | `pre-hardware-composite` | `0` |
+| **Composite** | 6-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261215.json` | `bafyreiac3c6nljzzbadmofv7bjdzbflb7frefmxxgzvyctnf7vs6vsjpai` | `pre-hardware-composite` | `0` |
 | **Gate A** | P5 RAM-Live Manifest | `tools/build-7735hs-p5-manifest.mts` | `bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem` | `design` | `0` |
 | **Gate B (dry-run)** | Live QEMU/OVMF Dry-Run | `tools/run-7735hs-live-qemu.mts --dry-run` | `bafyreigcsql2n3fovfa6er7wljj244pqm3tfxs66thglxttugoitd3sdxe` | `qemu` | `0` |
 | **Gate B (live)** | Live QEMU/OVMF Evidence | `docs/evidence/7735hs-live-qemu-20261215.json` | `bafyreidpu7m6qwq7zuhfytekow7bwprfrvn767of7fwohkh7zvwoonvnya` | `qemu` | `0` |
-| **Gate C (dry-run)** | Secure Boot/AVB2 Dry-Run | `tools/verify-7735hs-secure-boot-avb.mts --dry-run` | `bafyreidrh6i6maj3l5yms4ryup63tgrrurmjjekt3uiunweo7n5zishrsy` | `crypto-sim` | `0` |
+| **Gate C (dry-run)** | Secure Boot/AVB2 Dry-Run | `tools/verify-7735hs-secure-boot-avb.mts --dry-run` | `bafyreigttsrq6jjoxdogzhjgcufuwtof7vpe7jpdkffaaxetyf5k2b2lii` | `crypto-sim` | `0` |
 | **Gate C (committed)** | Secure Boot/AVB2 Evidence | `docs/evidence/7735hs-secureboot-avb2-20261215.json` | `bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e` | `crypto-sim` | `0` |
 | **Gate D** | AOSP Golden Oracle (6 families, 23 cases) | `tools/aosp-oracle-harness.mts --mode validate-only` | `bafyreie3m5n55xxgfvmfhy7aqfa7iir2kmm7ogz7mylbuq3gah37taygbq` | `cuttlefish-oracle` | `0` |
 | **Gate E (qemu)** | P5 Accept QEMU Mimic | `tools/p5-7735hs-accept.mts --mode qemu-mimic --dry-run` | `bafyreiehpqxj6fvhuip6wk5t4uq7mtxlpr6dp6npwiqcni3wbod5f2gqmm` | `qemu` | `0` |
 | **Gate E (diff)** | P5 Accept Cuttlefish Diff | `tools/p5-7735hs-accept.mts --mode cuttlefish-diff --dry-run` | `bafyreid7zpzfjklpcu5fxzbe37gbeicxq5txhtomtrqsnkkc54tk74woty` | `cuttlefish-oracle` | `0` |
+| **Gate F (dry-run)** | LineageOS 24 Gap Verifiers (11 surfaces, 76 checks) | `tools/verify-lineageos24-gap-surfaces.mts --dry-run` | `bafyreid6onbt3u6jqhbz3e25sdtfzxn6q2alkbu5jbwxg53kfmxelpmph4` | `protocol-verifier` | `0` |
+| **Gate F (committed)** | LineageOS 24 Gap Closure Evidence | `docs/evidence/7735hs-lineageos24-gap-closure-20261215.json` | `bafyreic4m6njsvj5q2tcl54gqg7ddc3avuizubuzh225od27k7zletw57a` | `protocol-verifier` | `0` |
 
 **Canonical Source SHA-256 Bindings**:
 - `distributions/7735hs-lineageos24/profile.json`: `a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1`
 - `distributions/7735hs-lineageos24/hardware-7735hs.json`: `b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252`
 - `docs/evidence/7735hs-live-qemu-20261215.json`: `0354d74c565120528333988cc2663f8226793458b46bc7f744a535e3a1b49da5`
 - `docs/evidence/7735hs-secureboot-avb2-20261215.json`: `763d6bcf7ce44d4a148f997653613f6cf97b8711e129e06aa002a57d2035aee8`
+- `docs/evidence/7735hs-lineageos24-gap-closure-20261215.json`: `fa59802f2d8491708cf8146df46656295a7fc030b4da7f0ffa265d78809299ff`
 
 ---
 
@@ -42,8 +45,8 @@ Zero score inflation (`physicalScorePct: 0` for all 36 surfaces; `network-awai/a
 
 | Category / 分類 | Count | Meaning / 意味 |
 |---|---:|---|
-| `implementedInOracleOrQemu` | **17 / 36** | Verified in golden differential oracle, live QEMU/OVMF, or Secure Boot/AVB2/Green-Cross crypto-sim (`L0.1-L0.3`, `L1.1-L1.4`, `L2.1-L2.2`, `L3.1`, `L4.3`, `L5.1-L5.4`, `L6.1-L6.2`). Still `0%` physical score. |
-| `remainingPreHardwareEngineeringGap` | **14 / 36** | Engineering work remaining before full desktop P5 readiness (`L0.4`, `L2.3-L2.4`, `L6.3`, `L7.1-L7.3`, `L8.1`, `L8.3-L8.4`, `L9.1-L9.4`). |
+| `implementedInOracleOrQemu` | **28 / 36** | Verified in golden differential oracle, live QEMU/OVMF, Secure Boot/AVB2/Green-Cross crypto-sim, or Gate F byte-level/structural/cryptographic protocol verifiers (`L0.1-L0.4`, `L1.1-L1.4`, `L2.1-L2.4`, `L3.1`, `L4.3`, `L5.1-L5.4`, `L6.1-L6.3`, `L7.1`, `L7.3`, `L8.1`, `L8.3-L8.4`, `L9.2-L9.3`). Still `0%` physical score. |
+| `remainingPreHardwareEngineeringGap` | **3 / 36** | Interactive GUI/browser engineering work remaining before full desktop P5 readiness (`L7.2` Japanese IME & touchpad input, `L9.1` Awai Home Meiji shell UI runtime, `L9.4` shared Browser/CSSOM HTTPS/JS/dapp launch). |
 | `requiresPhysical7735hsOrThirdPartyReadback` | **5 / 36** | Strictly requires physical AMD Ryzen 7 7735HS silicon/peripherals & third-party readback (`L3.2` Yellow Carp 12-blob amdgpu, `L3.3` RDNA2 KMS/hotplug/audio, `L4.1` Realtek `r8169`, `L4.2` Wi-Fi/BT/Intel `igc`, `L8.2` ACPI suspend/resume & power). |
 
 ---
@@ -71,12 +74,13 @@ Perform these **read-only** checks on the physical reference machine (`7735hs-sh
 # Verify committed composite readiness receipt and all child CIDs (exit 0)
 node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261215.json
 
-# Run full readiness suite dry-run across all 5 sub-gates (zero files written)
+# Run full readiness suite dry-run across all 6 sub-gates (zero files written)
 node tools/run-7735hs-p5-readiness-suite.mts --dry-run
 
 # Verify individual committed evidence files and manifest
 node tools/build-7735hs-p5-manifest.mts --dry-run
 node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json
+node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json
 node --test tools/*.test.mts
 ```
 
