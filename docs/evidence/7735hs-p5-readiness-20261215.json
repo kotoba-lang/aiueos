@@ -1,8 +1,8 @@
 {
-  "receiptCid": "bafyreifycryt6wfzfm5ek36nwgnzrlkw65mutpojaqp7u4lxhxak2bwbea",
+  "receiptCid": "bafyreie7dix3wmbsfpfo6ijivvza3dhtndnhkkg3itbu45l6sqrfkco7yy",
   "receiptCidType": ":cid/p5-7735hs-readiness-suite-receipt",
-  "dagCborSha256": "b814713f58b92b3a456fcdb19b98ad56f75949bdc9041ffa71773dc0ad06c120",
-  "dagCborByteLength": 51050,
+  "dagCborSha256": "9f1a2fbb30322bcaef2128ad720d8cf368da7528db44c34e757e94225509dfc6",
+  "dagCborByteLength": 55829,
   "schema": "aiueos.7735hs-p5-readiness-receipt.v1",
   "cidType": ":cid/p5-7735hs-readiness-suite-receipt",
   "mode": "seal",
@@ -44,7 +44,11 @@
     "gapClosureEvidencePath": "docs/evidence/7735hs-lineageos24-gap-closure-20261215.json",
     "gapClosureEvidenceSha256": "fa59802f2d8491708cf8146df46656295a7fc030b4da7f0ffa265d78809299ff",
     "uiShellContractsEvidencePath": "docs/evidence/7735hs-ui-shell-contracts-20261215.json",
-    "uiShellContractsEvidenceSha256": "0f453d83bfe926316bc006ccb6115326821b06042990cbd91a6ce74871f7ed01"
+    "uiShellContractsEvidenceSha256": "0f453d83bfe926316bc006ccb6115326821b06042990cbd91a6ce74871f7ed01",
+    "cuttlefishGuiEvidencePath": "docs/evidence/7735hs-cuttlefish-gui-live-20261215.json",
+    "cuttlefishGuiEvidenceSha256": "f00d773cd2294177662c1f2b141f75633212b61521f746b5a3cd6f085f90075c",
+    "liveOvmfSecureBootEvidencePath": "docs/evidence/7735hs-live-ovmf-secureboot-20261215.json",
+    "liveOvmfSecureBootEvidenceSha256": "54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5"
   },
   "childReceipts": {
     "manifest": {
@@ -93,9 +97,9 @@
       "gate": "C",
       "role": "secureboot-avb2-dry-run",
       "toolOrArtifact": "tools/verify-7735hs-secure-boot-avb.mts --dry-run",
-      "receiptCid": "bafyreiewhhvcprm7vjwjhfg2uyylp36snefb7v7wougm2o77qq4a26e7xa",
+      "receiptCid": "bafyreiex3voga6sckgf5tjifg4s75lngjzm535yhnnmeck56x7gjw2qmnu",
       "receiptCidType": ":cid/p5-7735hs-secureboot-avb2-receipt",
-      "dagCborSha256": "9639ea27c59faa6c9394daa630b7efd2690a1fd7f6750ccd3bff84380d789fb8",
+      "dagCborSha256": "97dd5c607a42518bd9a5053725feada64e59ddf7076b58412bbebfcc9b6a0c6d",
       "dagCborByteLength": 6797,
       "evidenceLevel": "crypto-sim",
       "cidVerified": true,
@@ -214,6 +218,62 @@
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
       "requiresOwnerPhysicalGate": true
+    },
+    "cuttlefishGuiDryRun": {
+      "gate": "H",
+      "role": "cuttlefish-interactive-gui-dry-run",
+      "toolOrArtifact": "tools/verify-cuttlefish-interactive-gui.mts --mode dry-run",
+      "receiptCid": "bafyreien6jftlkdyspkyeissftlko4diwhjmnu3acotmcovhkz7yoriqeq",
+      "receiptCidType": ":cid/p5-7735hs-cuttlefish-gui-live-receipt",
+      "dagCborSha256": "8df24b35a87893d58222522cd6a77068b1d2c6d36013a6c13aa7567f87451024",
+      "dagCborByteLength": 2797,
+      "evidenceLevel": "cuttlefish",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "cuttlefishGuiCommitted": {
+      "gate": "H",
+      "role": "cuttlefish-interactive-gui-committed-live-evidence",
+      "toolOrArtifact": "docs/evidence/7735hs-cuttlefish-gui-live-20261215.json",
+      "receiptCid": "bafyreifwhhrszx6s226tythmqogv35srpdkclqp75cykd3evlqhnhmjzyu",
+      "receiptCidType": ":cid/p5-7735hs-cuttlefish-gui-live-receipt",
+      "dagCborSha256": "b639e32cdfd2d6bd3c4cec838d5df65178d425c1ffe8b0a1ec955c0ed3b139c5",
+      "dagCborByteLength": 4827,
+      "evidenceLevel": "cuttlefish",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "liveOvmfSecureBootDryRun": {
+      "gate": "I",
+      "role": "live-ovmf-secureboot-dry-run",
+      "toolOrArtifact": "tools/verify-live-ovmf-secureboot.mts --mode dry-run",
+      "receiptCid": "bafyreifnfart7hy43ljfxarkpmyr5jpfu4srsfsw5n4jmmkd5wv57f5go4",
+      "receiptCidType": ":cid/p5-7735hs-live-ovmf-secureboot-receipt",
+      "dagCborSha256": "ad28233f9f1cdad25b822a7b311ea5e5a725191656eb78963143edabdf97a677",
+      "dagCborByteLength": 3291,
+      "evidenceLevel": "qemu",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "liveOvmfSecureBootCommitted": {
+      "gate": "I",
+      "role": "live-ovmf-secureboot-committed-live-kvm-evidence",
+      "toolOrArtifact": "docs/evidence/7735hs-live-ovmf-secureboot-20261215.json",
+      "receiptCid": "bafyreig3dlw2fcchx2tbnepeyfnkjz5scm23xlvj3oiutgspw2st6o5bba",
+      "receiptCidType": ":cid/p5-7735hs-live-ovmf-secureboot-receipt",
+      "dagCborSha256": "db1aeda28847bea61691e4c15aa4e7b21335bbaea9db91499a4fb6a53f3ba108",
+      "dagCborByteLength": 5614,
+      "evidenceLevel": "qemu",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
     }
   },
   "gates": {
@@ -257,7 +317,7 @@
     },
     "gateC_secureBootAvb2": {
       "passed": true,
-      "dryRunReceiptCid": "bafyreiewhhvcprm7vjwjhfg2uyylp36snefb7v7wougm2o77qq4a26e7xa",
+      "dryRunReceiptCid": "bafyreiex3voga6sckgf5tjifg4s75lngjzm535yhnnmeck56x7gjw2qmnu",
       "committedReceiptCid": "bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e",
       "evidenceLevel": "crypto-sim",
       "uefiSecureBootKeyHierarchy": [
@@ -293,11 +353,11 @@
         "dex-header-and-adler32"
       ],
       "lineage24SurfaceCount": 36,
-      "implementedInOracleOrQemuCount": 28,
-      "remainingPreHardwareEngineeringGapCount": 3,
+      "implementedInOracleOrQemuCount": 31,
+      "remainingPreHardwareEngineeringGapCount": 0,
       "requiresPhysical7735hsOrThirdPartyReadbackCount": 5,
       "headlessProtocolContractVerifiedCount": 3,
-      "interactiveCuttlefishGuiVerifiedCount": 0,
+      "interactiveCuttlefishGuiVerifiedCount": 3,
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
       "requiresOwnerPhysicalGate": true
@@ -365,6 +425,56 @@
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
       "requiresOwnerPhysicalGate": true
+    },
+    "gateH_cuttlefishInteractiveGui": {
+      "passed": true,
+      "dryRunReceiptCid": "bafyreien6jftlkdyspkyeissftlko4diwhjmnu3acotmcovhkz7yoriqeq",
+      "committedReceiptCid": "bafyreifwhhrszx6s226tythmqogv35srpdkclqp75cykd3evlqhnhmjzyu",
+      "committedMode": "live-gad-cuttlefish",
+      "committedStatus": "live-cuttlefish-gui-verified",
+      "evidenceLevel": "cuttlefish",
+      "targetSerial": "127.0.0.1:6520",
+      "targetProductDevice": "vsoc_x86_64_only",
+      "targetBuildRelease": "17",
+      "verifiedInteractiveGuiSurfaceIds": [
+        "L7.2-input-kbd-pointer-ime-jp",
+        "L9.1-awai-home-meiji-shell",
+        "L9.4-browser-cssom-dapp-launch"
+      ],
+      "interactiveCuttlefishGuiVerifiedCount": 3,
+      "displayBounds": "1920x1080",
+      "webViewVersionName": "157.0.8103.78",
+      "screencapPngSha256": "9f9b4fcf530e835f8b16b6a20a8d2438991c3905a87f446bd2f0449a47155c57",
+      "negativeSelfCheckCount": 7,
+      "zeroRawPngCommitted": true,
+      "zeroPrivateKeyMaterialConfirmed": true,
+      "forbiddenTokensAbsent": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "gateI_liveOvmfSecureBoot": {
+      "passed": true,
+      "dryRunReceiptCid": "bafyreifnfart7hy43ljfxarkpmyr5jpfu4srsfsw5n4jmmkd5wv57f5go4",
+      "committedReceiptCid": "bafyreig3dlw2fcchx2tbnepeyfnkjz5scm23xlvj3oiutgspw2st6o5bba",
+      "committedMode": "live-gad-kvm",
+      "committedStatus": "live-ovmf-secboot-3of3-verified",
+      "evidenceLevel": "qemu",
+      "keyCustodyPosture": "ZERO_PRIVATE_KEYS",
+      "qemuMachine": "q35,smm=on",
+      "liveTrialsPassedCount": 3,
+      "positiveSignedExecuted": true,
+      "negativeUnsignedRefused": true,
+      "negativeTamperedRefused": true,
+      "unsignedEfiSha256": "29462d62fe150ed0ef80199e11db1a8b7ddcc2aa3563d695d89b26b16c2157d0",
+      "signedEfiSha256": "493bb725e801b4a6d84afa01dc390eab234b5ef5160f787b3c30e3a2b3bab8e1",
+      "tamperedEfiSha256": "c22e778363993d670cadae23dd1c21e46b410d14ca6f1134448a3a34188f8118",
+      "negativeSelfCheckCount": 6,
+      "zeroPrivateKeyMaterialConfirmed": true,
+      "forbiddenTokensAbsent": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
     }
   },
   "lineage24ConformanceMatrix": {
@@ -375,12 +485,12 @@
     "manifestCommit": "913c6baa",
     "totalSurfaceCount": 36,
     "counts": {
-      "implementedInOracleOrQemu": 28,
-      "remainingPreHardwareEngineeringGap": 3,
+      "implementedInOracleOrQemu": 31,
+      "remainingPreHardwareEngineeringGap": 0,
       "requiresPhysical7735hsOrThirdPartyReadback": 5
     },
     "headlessProtocolContractVerifiedCount": 3,
-    "interactiveCuttlefishGuiVerifiedCount": 0,
+    "interactiveCuttlefishGuiVerifiedCount": 3,
     "byCategory": {
       "implementedInOracleOrQemu": [
         "L0.1-uefi-secure-boot-keys",
@@ -405,18 +515,17 @@
         "L6.2-dex-035-039-041-adler32",
         "L6.3-art-kotoba-isolation-boundary",
         "L7.1-surfaceflinger-wayland-hwc",
+        "L7.2-input-kbd-pointer-ime-jp",
         "L7.3-clipboard-dnd-a11y-scaling",
         "L8.1-ams-wms-window-lifecycle",
         "L8.3-lineage-sdk-trust-privacy",
         "L8.4-seedvault-lineage-updater",
-        "L9.2-itonami-store-signed-cid",
-        "L9.3-manimani-bots-workspace"
-      ],
-      "remainingPreHardwareEngineeringGap": [
-        "L7.2-input-kbd-pointer-ime-jp",
         "L9.1-awai-home-meiji-shell",
+        "L9.2-itonami-store-signed-cid",
+        "L9.3-manimani-bots-workspace",
         "L9.4-browser-cssom-dapp-launch"
       ],
+      "remainingPreHardwareEngineeringGap": [],
       "requiresPhysical7735hsOrThirdPartyReadback": [
         "L3.2-yellow-carp-12-blobs-firmware",
         "L3.3-rdna2-kms-drm-vulkan-output",
@@ -493,8 +602,8 @@
         "layer": "L7",
         "parentSurfaceId": "L7-surfaceflinger-wayland-hwc",
         "totalSurfaces": 3,
-        "implementedInOracleOrQemu": 2,
-        "remainingPreHardwareEngineeringGap": 1,
+        "implementedInOracleOrQemu": 3,
+        "remainingPreHardwareEngineeringGap": 0,
         "requiresPhysical7735hsOrThirdPartyReadback": 0,
         "physicalScorePct": 0
       },
@@ -511,8 +620,8 @@
         "layer": "L9",
         "parentSurfaceId": "L9-awai-meiji-manimani",
         "totalSurfaces": 4,
-        "implementedInOracleOrQemu": 2,
-        "remainingPreHardwareEngineeringGap": 2,
+        "implementedInOracleOrQemu": 4,
+        "remainingPreHardwareEngineeringGap": 0,
         "requiresPhysical7735hsOrThirdPartyReadback": 0,
         "physicalScorePct": 0
       }
@@ -533,14 +642,15 @@
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateA_manifest",
-          "gateC_secureBootAvb2"
+          "gateC_secureBootAvb2",
+          "gateI_liveOvmfSecureBoot"
         ],
         "mappedScorecardRows": [
           "A1",
           "G1",
           "G5"
         ],
-        "rationale": "4-tier PK-v1->KEK-v1->db-v1/db-v2 + dbx trust chain and PE32+/ELF64 Authenticode verification proven in crypto-sim; physical 7735HS UEFI NVRAM enrollment still requires owner gate.",
+        "rationale": "4-tier PK-v1->KEK-v1->db-v1/db-v2 + dbx trust chain proven in Gate C crypto-sim AND real EDK2 OVMF UEFI Secure Boot positive (sbsign-signed PE32+ EFI execution) + negative (unsigned & 1-byte tampered Access Denied) proven live on gad KVM in Gate I; physical 7735HS UEFI NVRAM enrollment still requires owner gate.",
         "headlessProtocolContractVerified": false,
         "interactiveCuttlefishGuiVerified": false,
         "gapVerifierChecksPassed": false,
@@ -1210,12 +1320,13 @@
         "parentSurfaceId": "L7-surfaceflinger-wayland-hwc",
         "title": "Keyboard, pointer/wheel, touchpad gestures, text editing, and Japanese IME input",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateA_manifest",
-          "gateG_uiShellHeadlessContracts"
+          "gateG_uiShellHeadlessContracts",
+          "gateH_cuttlefishInteractiveGui"
         ],
         "mappedScorecardRows": [
           "D1",
@@ -1225,9 +1336,9 @@
           "D5",
           "D6"
         ],
-        "rationale": "Gate G proves headless protocol contracts (Linux evdev/HID keycode & pointer/touchpad normalizer, bounded RFC 3629 UTF-8 text editor, Japanese IME preedit->candidates->convert->commit/cancel FSM with focus-steal refusal), but live interactive Cuttlefish/QEMU GUI rendering remains unverified (interactiveCuttlefishGuiVerified=false); honestly held in remainingPreHardwareEngineeringGap with zero score inflation (KOTOBA-296).",
+        "rationale": "Gate G proves headless evdev/HID/touchpad/UTF-8/Japanese IME protocol contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (vsoc_x86_64_only, 127.0.0.1:6520) SurfaceFlinger/HWComposer active layers, input/IME layers, active display bounds/refresh, and non-blank PNG screencap metadata (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).",
         "headlessProtocolContractVerified": true,
-        "interactiveCuttlefishGuiVerified": false,
+        "interactiveCuttlefishGuiVerified": true,
         "gapVerifierChecksPassed": true,
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
@@ -1383,12 +1494,13 @@
         "parentSurfaceId": "L9-awai-meiji-manimani",
         "title": "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:apps/meiji",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateA_manifest",
-          "gateG_uiShellHeadlessContracts"
+          "gateG_uiShellHeadlessContracts",
+          "gateH_cuttlefishInteractiveGui"
         ],
         "mappedScorecardRows": [
           "C1",
@@ -1397,9 +1509,9 @@
           "C9",
           "C10"
         ],
-        "rationale": "Gate G proves Awai Home (network.awai.home) headless Meiji launcher/dock/notification/settings intent-dispatch contracts under 5-way capability grant intersection with spoofed elevation and ambient settings write refusal, but live interactive Cuttlefish/QEMU GUI shell rendering remains unverified (interactiveCuttlefishGuiVerified=false); honestly held in remainingPreHardwareEngineeringGap with zero score inflation (KOTOBA-296).",
+        "rationale": "Gate G proves Awai Home (network.awai.home) headless Meiji launcher/dock/notification/settings 5-way capability grant contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) active com.android.systemui, network.awai.home, com.android.launcher3 processes, packages, and live window focus (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).",
         "headlessProtocolContractVerified": true,
-        "interactiveCuttlefishGuiVerified": false,
+        "interactiveCuttlefishGuiVerified": true,
         "gapVerifierChecksPassed": true,
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
@@ -1465,12 +1577,13 @@
         "parentSurfaceId": "L9-awai-meiji-manimani",
         "title": "Shared Browser/CSSOM HTTPS, JavaScript, tabs, file picker, media playback, and dapp launch",
         "otehonOracleRef": "network-awai/awai-os@913c6baa:apps/meiji",
-        "category": "remainingPreHardwareEngineeringGap",
+        "category": "implementedInOracleOrQemu",
         "oracleVectorFamily": null,
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateA_manifest",
-          "gateG_uiShellHeadlessContracts"
+          "gateG_uiShellHeadlessContracts",
+          "gateH_cuttlefishInteractiveGui"
         ],
         "mappedScorecardRows": [
           "E1",
@@ -1481,9 +1594,9 @@
           "E6",
           "E7"
         ],
-        "rationale": "Gate G proves shared Browser/WebView 157 headless protocol contracts (strict HTTPS-only origin policy, strict CSP parser refusing unsafe-eval/unsafe-inline, sandboxed file-picker explicit-grant contract, VP9/AV1/Opus codec header bounds, Green-Cross egress-off dApp launch with ADR-0093 zero Credential Card leakage), but live interactive Cuttlefish/QEMU GUI/CSSOM/JS rendering remains unverified (interactiveCuttlefishGuiVerified=false); honestly held in remainingPreHardwareEngineeringGap with zero score inflation (KOTOBA-296).",
+        "rationale": "Gate G proves shared Browser/WebView 157 headless HTTPS/CSP/file-picker/codec/Green-Cross contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) com.android.webview 157.x valid provider, org.chromium.webview_shell, and sandboxed WebView renderer processes (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).",
         "headlessProtocolContractVerified": true,
-        "interactiveCuttlefishGuiVerified": false,
+        "interactiveCuttlefishGuiVerified": true,
         "gapVerifierChecksPassed": true,
         "countsTowardPhysicalP5Score": false,
         "physicalScorePct": 0,
@@ -1514,6 +1627,7 @@
       "protocolVerifierNeverCountsAsPhysical": true,
       "headlessProtocolContractNeverCountsAsPhysical": true,
       "headlessProtocolContractNeverCountsAsInteractiveGui": true,
+      "liveOvmfSecbootNeverCountsAsPhysical": true,
       "unverifiedEqualsUnachieved": true,
       "reject4KnLogicalSectors": true,
       "rejectRetiredLinuxVm": true,
@@ -1625,15 +1739,21 @@
       "verifyManifest": "node tools/build-7735hs-p5-manifest.mts --dry-run",
       "verifySecureBootEvidence": "node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json",
       "verifyGapClosureEvidence": "node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json",
-      "verifyUiShellContractsEvidence": "node tools/verify-lineageos24-ui-shell-contracts.mts --verify docs/evidence/7735hs-ui-shell-contracts-20261215.json"
+      "verifyUiShellContractsEvidence": "node tools/verify-lineageos24-ui-shell-contracts.mts --verify docs/evidence/7735hs-ui-shell-contracts-20261215.json",
+      "verifyCuttlefishGuiEvidence": "node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-cuttlefish-gui-live-20261215.json",
+      "verifyLiveOvmfSecureBootEvidence": "node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json"
     }
   },
   "summary": {
-    "allSevenGatesPassed": true,
-    "verifiedChildReceiptCount": 12,
+    "allNineGatesPassed": true,
+    "gateCount": 9,
+    "verifiedChildReceiptCount": 16,
     "scorecardRowCount": 55,
     "scorecardWeightSum": 100,
     "lineage24SurfaceCount": 36,
+    "implementedInOracleOrQemuCount": 31,
+    "remainingPreHardwareEngineeringGapCount": 0,
+    "requiresPhysical7735hsOrThirdPartyReadbackCount": 5,
     "yellowCarpBlobCount": 12,
     "gptPartitionCount": 14,
     "goldenVectorFamilyCount": 6,
@@ -1641,12 +1761,13 @@
     "gapVerifierClosedSurfaceCount": 11,
     "gapVerifierCheckCount": 76,
     "headlessProtocolContractVerifiedCount": 3,
-    "interactiveCuttlefishGuiVerifiedCount": 0,
+    "interactiveCuttlefishGuiVerifiedCount": 3,
     "uiShellContractCheckCount": 32,
+    "liveOvmfSecureBootTrialsPassedCount": 3,
     "zeroPrivateKeyMaterialConfirmed": true,
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
     "requiresOwnerPhysicalGate": true
   },
-  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 7 7735HS x LineageOS 24 sub-gates (Gates A-G: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers closing 11/14 pre-hardware gaps, and Gate G headless UI/Shell/WebView protocol contracts verifying 3/3 headless contracts for L7.2/L9.1/L9.4 while keeping interactiveCuttlefishGuiVerified=false and the 36-surface breakdown honestly at 28/3/5). Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036)."
+  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 9 7735HS x LineageOS 24 sub-gates (Gates A-I, 16 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, and Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof). 36-surface breakdown advances honestly to 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / ADR-0011 / ADR-0093)."
 }

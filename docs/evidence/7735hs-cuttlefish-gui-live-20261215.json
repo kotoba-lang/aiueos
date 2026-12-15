@@ -1,0 +1,198 @@
+{
+  "receiptCid": "bafyreifwhhrszx6s226tythmqogv35srpdkclqp75cykd3evlqhnhmjzyu",
+  "receiptCidType": ":cid/p5-7735hs-cuttlefish-gui-live-receipt",
+  "dagCborSha256": "b639e32cdfd2d6bd3c4cec838d5df65178d425c1ffe8b0a1ec955c0ed3b139c5",
+  "dagCborByteLength": 4827,
+  "schema": "aiueos.7735hs-cuttlefish-gui-live-receipt.v1",
+  "cidType": ":cid/p5-7735hs-cuttlefish-gui-live-receipt",
+  "mode": "live-gad-cuttlefish",
+  "evidenceLevel": "cuttlefish",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "interactiveCuttlefishGuiVerifiedCount": 3,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "logicalSectorBytes": 512,
+  "physicalSectorBytes": 4096,
+  "reject4Kn": true,
+  "noMacOsGuiVerification": true,
+  "zeroRawPngCommitted": true,
+  "zeroPrivateKeyMaterialConfirmed": true,
+  "forbiddenTokensAbsent": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "adrRefs": [
+    "ADR-0026-D18",
+    "ADR-0011",
+    "ADR-2608130100",
+    "ADR-0093"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "adbTargetGuard": {
+    "allowedSerial": "127.0.0.1:6520",
+    "requiredProductDevice": "vsoc_x86_64_only",
+    "requiredBuildRelease": "17",
+    "nonDestructiveReadOnly": true,
+    "strictRefusalOnOtherSerials": true
+  },
+  "liveExecution": {
+    "executed": true,
+    "status": "live-cuttlefish-gui-verified",
+    "targetIdentity": {
+      "sshHost": "gad",
+      "serial": "127.0.0.1:6520",
+      "productDevice": "vsoc_x86_64_only",
+      "buildRelease": "17",
+      "buildFingerprint": "generic/aosp_cf_x86_64_only_phone/vsoc_x86_64_only:17/CP4A.261205.010/eng:userdebug/test-keys"
+    },
+    "l72SurfaceFlinger": {
+      "surfaceId": "L7.2-input-kbd-pointer-ime-jp",
+      "passed": true,
+      "totalLayerCount": 93,
+      "hasStatusBarLayer": true,
+      "hasNotificationShadeLayer": true,
+      "hasDisplayLayer": true,
+      "hasInputOrImeLayer": true,
+      "displayName": "CrosvmDisplay",
+      "hwcDisplayLine": "Display 4619827353912518656 (HWC display 0): port=0 pnpId=GGL screenPartStatus=UNSUPPORTED displayName=\"CrosvmDisplay\"",
+      "displayWidth": 1920,
+      "displayHeight": 1080,
+      "densityDpi": 160,
+      "refreshRateHz": 60,
+      "displayState": "ON",
+      "screencap": {
+        "validPngMagic": true,
+        "ihdrCrcValid": true,
+        "iendPresent": true,
+        "byteLength": 445671,
+        "width": 1920,
+        "height": 1080,
+        "bitDepth": 8,
+        "colorType": 6,
+        "idatByteLength": 444937,
+        "shannonEntropyBitsPerByte": 7.9846,
+        "distinctSampledColors": 240,
+        "nonBlankConfirmed": true,
+        "pngSha256": "9f9b4fcf530e835f8b16b6a20a8d2438991c3905a87f446bd2f0449a47155c57"
+      }
+    },
+    "l91SystemUiLauncher": {
+      "surfaceId": "L9.1-awai-home-meiji-shell",
+      "passed": true,
+      "requiredPackagesInstalled": {
+        "systemUi": true,
+        "awaiHome": true,
+        "launcher3": true
+      },
+      "requiredProcessesRunning": {
+        "surfaceFlinger": true,
+        "systemUi": true,
+        "awaiHome": true,
+        "launcher3": true
+      },
+      "displayId": 0,
+      "displayAwake": true,
+      "currentFocus": "Window{2b265ee u0 org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity}",
+      "focusedApp": "ActivityRecord{153703057 u0 org.chromium.webview_shell/.WebViewBrowserActivity t26}",
+      "imeWindowPresent": true
+    },
+    "l94WebView157": {
+      "surfaceId": "L9.4-browser-cssom-dapp-launch",
+      "passed": true,
+      "webViewPackageName": "com.android.webview",
+      "webViewVersionName": "157.0.8103.78",
+      "webViewMajorVersion": 157,
+      "webViewVersionCode": 810307807,
+      "webViewPackageInstalled": true,
+      "webViewProviderValid": true,
+      "webViewPackageDirty": false,
+      "relrosFinished": 1,
+      "webViewShellInstalled": true,
+      "webViewShellRunning": true,
+      "sandboxedRendererProcessRunning": true
+    },
+    "verifiedSurfaceIds": [
+      "L7.2-input-kbd-pointer-ime-jp",
+      "L9.1-awai-home-meiji-shell",
+      "L9.4-browser-cssom-dapp-launch"
+    ]
+  },
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 7,
+    "checks": [
+      {
+        "checkId": "neg-01-reject-physical-adb-serial",
+        "expectedErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "actualErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "passed": true
+      },
+      {
+        "checkId": "neg-02-reject-non-vsoc-device",
+        "expectedErrorCode": "ERR_CUTTLEFISH_DEVICE_MISMATCH",
+        "actualErrorCode": "ERR_CUTTLEFISH_DEVICE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-03-reject-non-android-17",
+        "expectedErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "actualErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-04-reject-corrupt-png-magic",
+        "expectedErrorCode": "ERR_SCREENCAP_INVALID_PNG",
+        "actualErrorCode": "ERR_SCREENCAP_INVALID_PNG",
+        "passed": true
+      },
+      {
+        "checkId": "neg-05-reject-blank-screencap",
+        "expectedErrorCode": "ERR_SCREENCAP_BLANK_OR_LOW_ENTROPY",
+        "actualErrorCode": "ERR_SCREENCAP_BLANK_OR_LOW_ENTROPY",
+        "passed": true
+      },
+      {
+        "checkId": "neg-06-reject-webview-below-157",
+        "expectedErrorCode": "ERR_WEBVIEW_VERSION_TOO_OLD",
+        "actualErrorCode": "ERR_WEBVIEW_VERSION_TOO_OLD",
+        "passed": true
+      },
+      {
+        "checkId": "neg-07-reject-physical-score-nonzero",
+        "expectedErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "actualErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "passed": true
+      }
+    ]
+  },
+  "summary": {
+    "gateId": "H",
+    "passed": true,
+    "interactiveCuttlefishGuiVerifiedCount": 3,
+    "verifiedSurfaceIds": [
+      "L7.2-input-kbd-pointer-ime-jp",
+      "L9.1-awai-home-meiji-shell",
+      "L9.4-browser-cssom-dapp-launch"
+    ],
+    "negativeSelfCheckCount": 7,
+    "zeroRawPngCommitted": true,
+    "zeroPrivateKeyMaterialConfirmed": true,
+    "forbiddenTokensAbsent": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "Gate H live Android 17 Awai OS Cuttlefish (vsoc_x86_64_only, 127.0.0.1:6520 on gad) interactive GUI verification passed 3/3 surfaces (L7.2 SurfaceFlinger/HWComposer + non-blank PNG screencap metadata, L9.1 SystemUI/Launcher3/Awai Home + live window focus, L9.4 WebView 157 + webview_shell). Strictly pre-hardware: evidenceLevel='cuttlefish', physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / ADR-0011)."
+}

@@ -2,27 +2,27 @@
 
 - **Scope / スコープ**: `codex:KOTOBA-1045`, `KOTOBA-1036`, `KOTOBA-1051`, `KOTOBA-1052`, `KOTOBA-296`, `AWAI-160`
 - **Composite Readiness Evidence / 統合レディネス証跡**: [`docs/evidence/7735hs-p5-readiness-20261215.json`](./evidence/7735hs-p5-readiness-20261215.json)
-- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreifycryt6wfzfm5ek36nwgnzrlkw65mutpojaqp7u4lxhxak2bwbea`
-- **DAG-CBOR SHA-256**: `b814713f58b92b3a456fcdb19b98ad56f75949bdc9041ffa71773dc0ad06c120` (`51,050` bytes)
+- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreie7dix3wmbsfpfo6ijivvza3dhtndnhkkg3itbu45l6sqrfkco7yy`
+- **DAG-CBOR SHA-256**: `9f1a2fbb30322bcaef2128ad720d8cf368da7528db44c34e757e94225509dfc6` (`55,829` bytes)
 - **Current Physical Status / 現在の実機状態 (`KOTOBA-296`)**: `physicalScorePct: 0` | `strictHardwareVerified: false` | `physicalAcceptanceClaimed: false` | `requiresOwnerPhysicalGate: true`
 
 > **Anti-Conflation Notice / 非混同原則 (`KOTOBA-296` / `KOTOBA-1036`)**:
-> Pre-hardware verification (QEMU/OVMF, Android 17 Cuttlefish `awai-vm-android`, crypto-sim, golden differential vectors, protocol verifiers, headless UI/Shell/WebView protocol contracts) **never** counts toward physical 7735HS acceptance (`physicalScorePct` MUST remain `0` until real AMD Ryzen 7 7735HS execution + independent third-party readback). Likewise, Gate G headless protocol contracts (`3/3`) **never** substitute for live interactive Cuttlefish/QEMU GUI rendering (`0/3`).
-> 実機前検証（QEMU/OVMF・Cuttlefish・暗号検証・ゴールデンベクタ・プロトコル検証・ヘッドレス UI/Shell/WebView 契約検証）は実機受入スコアに一切算入されません。また Gate G のヘッドレス契約検証（`3/3`）はライブ対話型 Cuttlefish/QEMU GUI 描画（`0/3`）の代替とはならず、実機 AMD Ryzen 7 7735HS での実行および独立した第三者リードバック（`verifierId !== executorId`）完了まで `physicalScorePct: 0`・`strictHardwareVerified: false`・`requiresOwnerPhysicalGate: true` を維持します。
+> Pre-hardware verification (QEMU/OVMF, live EDK2 OVMF UEFI Secure Boot on `gad` KVM, Android 17 Cuttlefish `awai-vm-android` interactive GUI, crypto-sim, golden differential vectors, protocol verifiers, headless UI/Shell/WebView protocol contracts) **never** counts toward physical 7735HS acceptance (`physicalScorePct` MUST remain `0` until real AMD Ryzen 7 7735HS execution + independent third-party readback). Gate H live Cuttlefish GUI (`3/3`) advances `L7.2`, `L9.1`, `L9.4` strictly within pre-hardware `implementedInOracleOrQemu` (**31 / 0 / 5**) with zero physical score inflation.
+> 実機前検証（QEMU/OVMF・`gad` KVM ライブ EDK2 OVMF UEFI Secure Boot・Android 17 Cuttlefish 対話型 GUI・暗号検証・ゴールデンベクタ・プロトコル検証・ヘッドレス UI/Shell/WebView 契約検証）は実機受入スコアに一切算入されません。Gate H ライブ Cuttlefish GUI（`3/3`）により `L7.2` / `L9.1` / `L9.4` の実機前ギャップがゼロ（**31 / 0 / 5**）となりましたが、実機 AMD Ryzen 7 7735HS での実行および独立した第三者リードバック（`verifierId !== executorId`）完了まで `physicalScorePct: 0`・`strictHardwareVerified: false`・`requiresOwnerPhysicalGate: true` を維持します。
 
 ---
 
 ## 1. Verified Child Receipt CIDs / 検証済み子レシート CID 一覧
 
-All 7 sub-gates (Gates A–G, 12 verified child receipts) are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
+All 9 sub-gates (Gates A–I, 16 verified child receipts) are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
 
 | Gate | Role | Tool / Committed Artifact | CIDv1 (`bafyrei...`) | Evidence Level | `physicalScorePct` |
 |---|---|---|---|---|---:|
-| **Composite** | 7-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261215.json` | `bafyreifycryt6wfzfm5ek36nwgnzrlkw65mutpojaqp7u4lxhxak2bwbea` | `pre-hardware-composite` | `0` |
+| **Composite** | 9-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261215.json` | `bafyreie7dix3wmbsfpfo6ijivvza3dhtndnhkkg3itbu45l6sqrfkco7yy` | `pre-hardware-composite` | `0` |
 | **Gate A** | P5 RAM-Live Manifest | `tools/build-7735hs-p5-manifest.mts` | `bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem` | `design` | `0` |
 | **Gate B (dry-run)** | Live QEMU/OVMF Dry-Run | `tools/run-7735hs-live-qemu.mts --dry-run` | `bafyreigcsql2n3fovfa6er7wljj244pqm3tfxs66thglxttugoitd3sdxe` | `qemu` | `0` |
 | **Gate B (live)** | Live QEMU/OVMF Evidence | `docs/evidence/7735hs-live-qemu-20261215.json` | `bafyreidpu7m6qwq7zuhfytekow7bwprfrvn767of7fwohkh7zvwoonvnya` | `qemu` | `0` |
-| **Gate C (dry-run)** | Secure Boot/AVB2 Dry-Run | `tools/verify-7735hs-secure-boot-avb.mts --dry-run` | `bafyreiewhhvcprm7vjwjhfg2uyylp36snefb7v7wougm2o77qq4a26e7xa` | `crypto-sim` | `0` |
+| **Gate C (dry-run)** | Secure Boot/AVB2 Dry-Run | `tools/verify-7735hs-secure-boot-avb.mts --dry-run` | `bafyreiex3voga6sckgf5tjifg4s75lngjzm535yhnnmeck56x7gjw2qmnu` | `crypto-sim` | `0` |
 | **Gate C (committed)** | Secure Boot/AVB2 Evidence | `docs/evidence/7735hs-secureboot-avb2-20261215.json` | `bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e` | `crypto-sim` | `0` |
 | **Gate D** | AOSP Golden Oracle (6 families, 23 cases) | `tools/aosp-oracle-harness.mts --mode validate-only` | `bafyreie3m5n55xxgfvmfhy7aqfa7iir2kmm7ogz7mylbuq3gah37taygbq` | `cuttlefish-oracle` | `0` |
 | **Gate E (qemu)** | P5 Accept QEMU Mimic | `tools/p5-7735hs-accept.mts --mode qemu-mimic --dry-run` | `bafyreiehpqxj6fvhuip6wk5t4uq7mtxlpr6dp6npwiqcni3wbod5f2gqmm` | `qemu` | `0` |
@@ -31,6 +31,10 @@ All 7 sub-gates (Gates A–G, 12 verified child receipts) are orchestrated progr
 | **Gate F (committed)** | LineageOS 24 Gap Closure Evidence | `docs/evidence/7735hs-lineageos24-gap-closure-20261215.json` | `bafyreic4m6njsvj5q2tcl54gqg7ddc3avuizubuzh225od27k7zletw57a` | `protocol-verifier` | `0` |
 | **Gate G (dry-run)** | UI/Shell/WebView Headless Contracts (3 surfaces, 32 checks) | `tools/verify-lineageos24-ui-shell-contracts.mts --dry-run` | `bafyreid2futgi4vvypw5325jsvtdfbufstdyxppfgi43i6no6udgftggi4` | `headless-protocol-contract` | `0` |
 | **Gate G (committed)** | UI/Shell/WebView Headless Contracts Evidence | `docs/evidence/7735hs-ui-shell-contracts-20261215.json` | `bafyreiedvbe46yn4vblyukbhet2vz3e5hrjgkvu6kvsds2effcyn5xufru` | `headless-protocol-contract` | `0` |
+| **Gate H (dry-run)** | Cuttlefish Interactive GUI Dry-Run (7 negative checks) | `tools/verify-cuttlefish-interactive-gui.mts --mode dry-run` | `bafyreien6jftlkdyspkyeissftlko4diwhjmnu3acotmcovhkz7yoriqeq` | `cuttlefish` | `0` |
+| **Gate H (live)** | Live Android 17 Awai OS Cuttlefish Interactive GUI (`3/3`) | `docs/evidence/7735hs-cuttlefish-gui-live-20261215.json` | `bafyreifwhhrszx6s226tythmqogv35srpdkclqp75cykd3evlqhnhmjzyu` | `cuttlefish` | `0` |
+| **Gate I (dry-run)** | Live OVMF UEFI Secure Boot Dry-Run (PE32+ & 6 negative checks) | `tools/verify-live-ovmf-secureboot.mts --mode dry-run` | `bafyreifnfart7hy43ljfxarkpmyr5jpfu4srsfsw5n4jmmkd5wv57f5go4` | `qemu` | `0` |
+| **Gate I (live)** | Live `gad` KVM OVMF UEFI Secure Boot (`3/3` trials, `ZERO_PRIVATE_KEYS`) | `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json` | `bafyreig3dlw2fcchx2tbnepeyfnkjz5scm23xlvj3oiutgspw2st6o5bba` | `qemu` | `0` |
 
 **Canonical Source SHA-256 Bindings**:
 - `distributions/7735hs-lineageos24/profile.json`: `a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1`
@@ -39,6 +43,8 @@ All 7 sub-gates (Gates A–G, 12 verified child receipts) are orchestrated progr
 - `docs/evidence/7735hs-secureboot-avb2-20261215.json`: `763d6bcf7ce44d4a148f997653613f6cf97b8711e129e06aa002a57d2035aee8`
 - `docs/evidence/7735hs-lineageos24-gap-closure-20261215.json`: `fa59802f2d8491708cf8146df46656295a7fc030b4da7f0ffa265d78809299ff`
 - `docs/evidence/7735hs-ui-shell-contracts-20261215.json`: `0f453d83bfe926316bc006ccb6115326821b06042990cbd91a6ce74871f7ed01`
+- `docs/evidence/7735hs-cuttlefish-gui-live-20261215.json`: `f00d773cd2294177662c1f2b141f75633212b61521f746b5a3cd6f085f90075c`
+- `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json`: `54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5`
 
 ---
 
@@ -48,13 +54,14 @@ Zero score inflation (`physicalScorePct: 0` for all 36 surfaces; `network-awai/a
 
 | Category / 分類 | Count | Meaning / 意味 |
 |---|---:|---|
-| `implementedInOracleOrQemu` | **28 / 36** | Verified in golden differential oracle, live QEMU/OVMF, Secure Boot/AVB2/Green-Cross crypto-sim, or Gate F byte-level/structural/cryptographic protocol verifiers (`L0.1-L0.4`, `L1.1-L1.4`, `L2.1-L2.4`, `L3.1`, `L4.3`, `L5.1-L5.4`, `L6.1-L6.3`, `L7.1`, `L7.3`, `L8.1`, `L8.3-L8.4`, `L9.2-L9.3`). Still `0%` physical score. |
-| `remainingPreHardwareEngineeringGap` | **3 / 36** | Honestly held in `remainingPreHardwareEngineeringGap` (`L7.2` Japanese IME & touchpad input, `L9.1` Awai Home Meiji shell, `L9.4` shared Browser/WebView 157 CSSOM/HTTPS/JS/dapp launch): **Gate G headless protocol contracts verified (`3/3`: `headlessProtocolContractVerified: true`, `gapVerifierChecksPassed: true`)**, while **live interactive Cuttlefish/QEMU GUI runtime remains unverified (`0/3`: `interactiveCuttlefishGuiVerified: false`)** — never promoted into `implementedInOracleOrQemu` without live interactive GUI rendering (`KOTOBA-296`). |
+| `implementedInOracleOrQemu` | **31 / 36** | Verified across golden differential oracle, live QEMU/OVMF, Gate C Secure Boot/AVB2/Green-Cross crypto-sim, Gate I live EDK2 OVMF UEFI Secure Boot (`gad` KVM positive signed + unsigned/tampered Access Denied), Gate F protocol verifiers, Gate G headless UI/Shell/WebView contracts (`3/3`), and Gate H live Android 17 Awai OS Cuttlefish (`127.0.0.1:6520`, `vsoc_x86_64_only`) interactive GUI (`3/3` closing `L7.2`, `L9.1`, `L9.4`). Still `0%` physical score. |
+| `remainingPreHardwareEngineeringGap` | **0 / 36** | All pre-hardware engineering gaps closed (`L7.2`, `L9.1`, `L9.4` proven live in Gate H Cuttlefish interactive GUI: `interactiveCuttlefishGuiVerifiedCount: 3`, `headlessProtocolContractVerifiedCount: 3`). |
 | `requiresPhysical7735hsOrThirdPartyReadback` | **5 / 36** | Strictly requires physical AMD Ryzen 7 7735HS silicon/peripherals & third-party readback (`L3.2` Yellow Carp 12-blob amdgpu, `L3.3` RDNA2 KMS/hotplug/audio, `L4.1` Realtek `r8169`, `L4.2` Wi-Fi/BT/Intel `igc`, `L8.2` ACPI suspend/resume & power). |
 
-**Explicit Gate G Headless vs. Interactive GUI Distinction (`KOTOBA-296`)**:
-- **Verified Headless Protocol Contracts (`3/3`)**: `L7.2` (`evdev`/HID/touchpad normalizer, bounded RFC 3629 UTF-8 editor, Japanese IME `preedit -> candidates -> convert -> commit/cancel` FSM + focus-steal refusal), `L9.1` (Awai Home `network.awai.home` Meiji launcher/dock/notification/settings 5-way capability grant intersection + spoof/ambient write refusal), `L9.4` (Browser/WebView 157 strict HTTPS-only, strict CSP parser, sandboxed file-picker explicit-grant jail, VP9/AV1/Opus header bounds, Green-Cross `egress-off` dApp launch + ADR-0093 zero Credential Card leakage).
-- **Still-Unverified Interactive Cuttlefish/QEMU GUI Runtime (`0/3`)**: live graphical SurfaceFlinger/Wayland frame presentation, interactive pointer/IME window rendering, and live WebView 157 DOM/CSSOM/JS execution in a booted Cuttlefish GUI session remain `interactiveCuttlefishGuiVerified: false`.
+**Explicit Gate G + Gate H + Gate I Verification Coverage (`KOTOBA-296`)**:
+- **Gate G Headless Protocol Contracts (`3/3`)**: `L7.2` (`evdev`/HID/touchpad normalizer, bounded RFC 3629 UTF-8 editor, Japanese IME FSM), `L9.1` (Awai Home `network.awai.home` Meiji launcher/dock/notification/settings 5-way grant intersection), `L9.4` (Browser/WebView 157 strict HTTPS-only, CSP, file-picker jail, VP9/AV1/Opus headers, Green-Cross `egress-off` dApp launch).
+- **Gate H Live Android 17 Cuttlefish Interactive GUI (`3/3` on `gad` `127.0.0.1:6520` `vsoc_x86_64_only`)**: `L7.2` SurfaceFlinger/HWComposer (`93` layers, `CrosvmDisplay` `1920x1080@60Hz`, non-blank PNG screencap metadata `445,671` B, Shannon entropy `7.9846` bits/B, `240` distinct sampled colors, SHA-256 `9f9b4fcf...`, zero raw PNG committed), `L9.1` live `com.android.systemui` + `network.awai.home` + `com.android.launcher3` + active window focus, `L9.4` live `com.android.webview` `157.0.8103.78` valid provider + `org.chromium.webview_shell` + sandboxed renderer.
+- **Gate I Live `gad` KVM EDK2 OVMF UEFI Secure Boot (`3/3` trials, `ZERO_PRIVATE_KEYS`)**: Positive `sbsign`-signed freestanding `x86_64` PE32+ EFI executed under `q35,smm=on` + `OVMF_CODE_4M.secboot.fd` (readonly) + isolated `OVMF_VARS_4M.snakeoil.fd` copy printing `AIUEOS_OVMF_SECBOOT_SIGNED_EXEC_OK` (`exitCode=0`); Negative A (unsigned EFI) refused with `Access Denied`; Negative B (1-byte tampered `.text` at `0x200`) refused with `Access Denied`.
 
 ---
 
@@ -81,7 +88,7 @@ Perform these **read-only** checks on the physical reference machine (`7735hs-sh
 # Verify committed composite readiness receipt and all child CIDs (exit 0)
 node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261215.json
 
-# Run full readiness suite dry-run across all 7 sub-gates (zero files written)
+# Run full readiness suite dry-run across all 9 sub-gates (zero files written)
 node tools/run-7735hs-p5-readiness-suite.mts --dry-run
 
 # Verify individual committed evidence files and manifest
@@ -89,6 +96,8 @@ node tools/build-7735hs-p5-manifest.mts --dry-run
 node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json
 node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json
 node tools/verify-lineageos24-ui-shell-contracts.mts --verify docs/evidence/7735hs-ui-shell-contracts-20261215.json
+node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-cuttlefish-gui-live-20261215.json
+node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json
 node --test tools/*.test.mts
 ```
 

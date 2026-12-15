@@ -1,0 +1,196 @@
+{
+  "receiptCid": "bafyreig3dlw2fcchx2tbnepeyfnkjz5scm23xlvj3oiutgspw2st6o5bba",
+  "receiptCidType": ":cid/p5-7735hs-live-ovmf-secureboot-receipt",
+  "dagCborSha256": "db1aeda28847bea61691e4c15aa4e7b21335bbaea9db91499a4fb6a53f3ba108",
+  "dagCborByteLength": 5614,
+  "schema": "aiueos.7735hs-live-ovmf-secureboot-receipt.v1",
+  "cidType": ":cid/p5-7735hs-live-ovmf-secureboot-receipt",
+  "mode": "live-gad-kvm",
+  "evidenceLevel": "qemu",
+  "keyCustodyPosture": "ZERO_PRIVATE_KEYS",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "logicalSectorBytes": 512,
+  "physicalSectorBytes": 4096,
+  "reject4Kn": true,
+  "zeroPrivateKeyMaterialConfirmed": true,
+  "forbiddenTokensAbsent": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "adrRefs": [
+    "ADR-0026-D18",
+    "ADR-0011",
+    "ADR-2608130100",
+    "ADR-0093"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "deterministicEfiArtifact": {
+    "execMarker": "AIUEOS_OVMF_SECBOOT_SIGNED_EXEC_OK",
+    "unsignedPe32Plus": {
+      "validPe32Plus": true,
+      "machineHex": "0x8664",
+      "optionalHeaderMagicHex": "0x020b",
+      "subsystem": 10,
+      "subsystemName": "IMAGE_SUBSYSTEM_EFI_APPLICATION",
+      "sectionNames": [
+        ".text",
+        ".reloc"
+      ],
+      "hasSecurityDirectory": false,
+      "securityDirectoryOffset": 0,
+      "securityDirectorySize": 0,
+      "byteLength": 1536,
+      "sha256": "29462d62fe150ed0ef80199e11db1a8b7ddcc2aa3563d695d89b26b16c2157d0"
+    },
+    "tamperOffsetHex": "0x200",
+    "tamperedUnsignedDiffByteCount": 1,
+    "tamperedUnsignedSha256": "8dc28baf5af3876cb453e686e9590e794f289dc4db00bf6db394064d82703581"
+  },
+  "liveExecution": {
+    "executed": true,
+    "status": "live-ovmf-secboot-3of3-verified",
+    "sshHost": "gad",
+    "qemuMachine": "q35,smm=on",
+    "kvmEnabled": true,
+    "ovmfCodePath": "/usr/share/OVMF/OVMF_CODE_4M.secboot.fd",
+    "ovmfCodeReadOnly": true,
+    "ovmfVarsTemplatePath": "/usr/share/OVMF/OVMF_VARS_4M.snakeoil.fd",
+    "isolatedTempDirCleanedUp": true,
+    "signerCertSubject": "C = US, ST = Colorado, L = Fort Collins, O = SnakeOil, CN = SnakeOil Test Key for EFI Secure Boot",
+    "signerCertSha256": "5e2a886d7d56dc918f16806366d4c2e1c0de23a6f1026ba5df14f0370f0e19a0",
+    "trials": {
+      "positiveSigned": {
+        "trialId": "positive-signed",
+        "kind": "positive",
+        "expectedExecution": "execute-and-emit-marker",
+        "binarySha256": "493bb725e801b4a6d84afa01dc390eab234b5ef5160f787b3c30e3a2b3bab8e1",
+        "binaryByteLength": 3384,
+        "sbverifyPassed": true,
+        "qemuExitCode": 0,
+        "bdsLoadingObserved": true,
+        "bdsStartingObserved": true,
+        "markerObserved": true,
+        "accessDeniedOrSecurityViolationObserved": false,
+        "sanitizedSerialLines": [
+          "BdsDxe: loading Boot0001 \"UEFI Misc Device\" from PciRoot(0x0)/Pci(0x2,0x0)",
+          "BdsDxe: starting Boot0001 \"UEFI Misc Device\" from PciRoot(0x0)/Pci(0x2,0x0)",
+          "AIUEOS_OVMF_SECBOOT_SIGNED_EXEC_OK",
+          "AIUEOS_OVMF_SECBOOT_SIGNED_EXEC_OK"
+        ],
+        "passed": true
+      },
+      "negativeUnsigned": {
+        "trialId": "negative-unsigned",
+        "kind": "negative",
+        "expectedExecution": "refuse-secure-boot",
+        "binarySha256": "29462d62fe150ed0ef80199e11db1a8b7ddcc2aa3563d695d89b26b16c2157d0",
+        "binaryByteLength": 1536,
+        "sbverifyPassed": false,
+        "qemuExitCode": 124,
+        "bdsLoadingObserved": true,
+        "bdsStartingObserved": false,
+        "markerObserved": false,
+        "accessDeniedOrSecurityViolationObserved": true,
+        "sanitizedSerialLines": [
+          "BdsDxe: loading Boot0001 \"UEFI Misc Device\" from PciRoot(0x0)/Pci(0x2,0x0)",
+          "BdsDxe: failed to load Boot0001 \"UEFI Misc Device\" from PciRoot(0x0)/Pci(0x2,0x0): Access Denied",
+          "BdsDxe: No bootable option or device was found.",
+          "BdsDxe: Press any key to enter the Boot Manager Menu."
+        ],
+        "passed": true
+      },
+      "negativeTampered1Byte": {
+        "trialId": "negative-tampered-1byte",
+        "kind": "negative",
+        "expectedExecution": "refuse-secure-boot",
+        "binarySha256": "c22e778363993d670cadae23dd1c21e46b410d14ca6f1134448a3a34188f8118",
+        "binaryByteLength": 3384,
+        "sbverifyPassed": false,
+        "qemuExitCode": 124,
+        "bdsLoadingObserved": true,
+        "bdsStartingObserved": false,
+        "markerObserved": false,
+        "accessDeniedOrSecurityViolationObserved": true,
+        "sanitizedSerialLines": [
+          "BdsDxe: loading Boot0001 \"UEFI Misc Device\" from PciRoot(0x0)/Pci(0x2,0x0)",
+          "BdsDxe: failed to load Boot0001 \"UEFI Misc Device\" from PciRoot(0x0)/Pci(0x2,0x0): Access Denied",
+          "BdsDxe: No bootable option or device was found.",
+          "BdsDxe: Press any key to enter the Boot Manager Menu."
+        ],
+        "passed": true
+      }
+    }
+  },
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 6,
+    "checks": [
+      {
+        "checkId": "neg-01-reject-corrupt-mz-pe32plus",
+        "expectedErrorCode": "ERR_INVALID_PE32PLUS_IMAGE",
+        "actualErrorCode": "ERR_INVALID_PE32PLUS_IMAGE",
+        "passed": true
+      },
+      {
+        "checkId": "neg-02-reject-non-efi-subsystem",
+        "expectedErrorCode": "ERR_INVALID_PE32PLUS_IMAGE",
+        "actualErrorCode": "ERR_INVALID_PE32PLUS_IMAGE",
+        "passed": true
+      },
+      {
+        "checkId": "neg-03-reject-unsigned-if-marker-printed",
+        "expectedErrorCode": "ERR_NEGATIVE_TRIAL_EXECUTED_UNEXPECTEDLY",
+        "actualErrorCode": "ERR_NEGATIVE_TRIAL_EXECUTED_UNEXPECTEDLY",
+        "passed": true
+      },
+      {
+        "checkId": "neg-04-reject-tampered-if-access-denied-absent",
+        "expectedErrorCode": "ERR_NEGATIVE_TRIAL_MISSING_REFUSAL_EVIDENCE",
+        "actualErrorCode": "ERR_NEGATIVE_TRIAL_MISSING_REFUSAL_EVIDENCE",
+        "passed": true
+      },
+      {
+        "checkId": "neg-05-reject-positive-if-access-denied",
+        "expectedErrorCode": "ERR_POSITIVE_SIGNED_TRIAL_FAILED",
+        "actualErrorCode": "ERR_POSITIVE_SIGNED_TRIAL_FAILED",
+        "passed": true
+      },
+      {
+        "checkId": "neg-06-reject-physical-score-nonzero",
+        "expectedErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "actualErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "passed": true
+      }
+    ]
+  },
+  "summary": {
+    "gateId": "I",
+    "passed": true,
+    "liveTrialsPassedCount": 3,
+    "positiveSignedExecuted": true,
+    "negativeUnsignedRefused": true,
+    "negativeTamperedRefused": true,
+    "negativeSelfCheckCount": 6,
+    "keyCustodyPosture": "ZERO_PRIVATE_KEYS",
+    "zeroPrivateKeyMaterialConfirmed": true,
+    "forbiddenTokensAbsent": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "Gate I live EDK2 OVMF UEFI Secure Boot verification on gad KVM (q35,smm=on, OVMF_CODE_4M.secboot.fd readonly + isolated copy of OVMF_VARS_4M.snakeoil.fd) passed 3/3 trials: sbsign-signed PE32+ EFI executed and printed AIUEOS_OVMF_SECBOOT_SIGNED_EXEC_OK, unsigned EFI refused with Access Denied, and 1-byte tampered signed EFI refused with Access Denied. ZERO_PRIVATE_KEYS custody; strictly pre-hardware: evidenceLevel='qemu', physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / ADR-0093)."
+}

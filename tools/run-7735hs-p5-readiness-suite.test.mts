@@ -27,8 +27,18 @@ import {
   type UiShellContractsReceiptOutput,
 } from "./verify-lineageos24-ui-shell-contracts.mts";
 import {
+  runCuttlefishInteractiveGuiVerification,
+  type CuttlefishGuiReceiptOutput,
+} from "./verify-cuttlefish-interactive-gui.mts";
+import {
+  runLiveOvmfSecureBootVerification,
+  type LiveOvmfSecureBootReceiptOutput,
+} from "./verify-live-ovmf-secureboot.mts";
+import {
   CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+  DEFAULT_CUTTLEFISH_GUI_EVIDENCE_REL,
   DEFAULT_GAP_CLOSURE_EVIDENCE_REL,
+  DEFAULT_LIVE_OVMF_SECBOOT_EVIDENCE_REL,
   DEFAULT_LIVE_QEMU_EVIDENCE_REL,
   DEFAULT_SECURE_BOOT_EVIDENCE_REL,
   DEFAULT_UI_SHELL_CONTRACTS_EVIDENCE_REL,
@@ -75,7 +85,7 @@ async function assertAsyncSuiteErrorCode(
   });
 }
 
-test("full 7-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
+test("full 9-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const run1 = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -166,10 +176,34 @@ test("full 7-gate 7735HS P5 readiness suite produces reproducible verifiable DAG
   assert.equal(run1.gates.gateG_uiShellHeadlessContracts.physicalScorePct, 0);
   assert.equal(run1.gates.gateG_uiShellHeadlessContracts.strictHardwareVerified, false);
   assert.equal(run1.gates.gateG_uiShellHeadlessContracts.requiresOwnerPhysicalGate, true);
-  assert.equal(run1.summary.allSevenGatesPassed, true);
-  assert.equal(run1.summary.verifiedChildReceiptCount, 12);
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.passed, true);
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.evidenceLevel, "cuttlefish");
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.interactiveCuttlefishGuiVerifiedCount, 3);
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.targetSerial, "127.0.0.1:6520");
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.targetProductDevice, "vsoc_x86_64_only");
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.targetBuildRelease, "17");
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.physicalScorePct, 0);
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.strictHardwareVerified, false);
+  assert.equal(run1.gates.gateH_cuttlefishInteractiveGui.requiresOwnerPhysicalGate, true);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.passed, true);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.evidenceLevel, "qemu");
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.keyCustodyPosture, "ZERO_PRIVATE_KEYS");
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.liveTrialsPassedCount, 3);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.positiveSignedExecuted, true);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.negativeUnsignedRefused, true);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.negativeTamperedRefused, true);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.physicalScorePct, 0);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.strictHardwareVerified, false);
+  assert.equal(run1.gates.gateI_liveOvmfSecureBoot.requiresOwnerPhysicalGate, true);
+  assert.equal(run1.summary.allNineGatesPassed, true);
+  assert.equal(run1.summary.gateCount, 9);
+  assert.equal(run1.summary.verifiedChildReceiptCount, 16);
+  assert.equal(run1.summary.implementedInOracleOrQemuCount, 31);
+  assert.equal(run1.summary.remainingPreHardwareEngineeringGapCount, 0);
+  assert.equal(run1.summary.requiresPhysical7735hsOrThirdPartyReadbackCount, 5);
   assert.equal(run1.summary.headlessProtocolContractVerifiedCount, 3);
-  assert.equal(run1.summary.interactiveCuttlefishGuiVerifiedCount, 0);
+  assert.equal(run1.summary.interactiveCuttlefishGuiVerifiedCount, 3);
+  assert.equal(run1.summary.liveOvmfSecureBootTrialsPassedCount, 3);
   assert.equal(run1.ownerPhysicalHandoff.physicalScorePct, 0);
   assert.equal(run1.ownerPhysicalHandoff.strictHardwareVerified, false);
   assert.equal(run1.ownerPhysicalHandoff.requiresOwnerPhysicalGate, true);
@@ -204,11 +238,11 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
       matrix.counts.requiresPhysical7735hsOrThirdPartyReadback,
     36,
   );
-  assert.equal(matrix.counts.implementedInOracleOrQemu, 28);
-  assert.equal(matrix.counts.remainingPreHardwareEngineeringGap, 3);
+  assert.equal(matrix.counts.implementedInOracleOrQemu, 31);
+  assert.equal(matrix.counts.remainingPreHardwareEngineeringGap, 0);
   assert.equal(matrix.counts.requiresPhysical7735hsOrThirdPartyReadback, 5);
   assert.equal(matrix.headlessProtocolContractVerifiedCount, 3);
-  assert.equal(matrix.interactiveCuttlefishGuiVerifiedCount, 0);
+  assert.equal(matrix.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(matrix.zeroScoreInflationConfirmed, true);
   assert.equal(matrix.physicalScorePct, 0);
   assert.equal(matrix.strictHardwareVerified, false);
@@ -220,13 +254,14 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
     assert.equal(s.physicalScorePct, 0);
     assert.equal(s.strictHardwareVerified, false);
     assert.equal(s.requiresOwnerPhysicalGate, true);
-    assert.equal(s.interactiveCuttlefishGuiVerified, false);
     if (headlessSet.has(s.id)) {
-      assert.equal(s.category, "remainingPreHardwareEngineeringGap");
+      assert.equal(s.category, "implementedInOracleOrQemu");
       assert.equal(s.headlessProtocolContractVerified, true);
+      assert.equal(s.interactiveCuttlefishGuiVerified, true);
       assert.equal(s.gapVerifierChecksPassed, true);
     } else {
       assert.equal(s.headlessProtocolContractVerified, false);
+      assert.equal(s.interactiveCuttlefishGuiVerified, false);
     }
   }
 
@@ -322,7 +357,7 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
   );
 });
 
-test("fail-closed: rejects tampered child receipt CIDs across all 7 sub-gates and tampered composite receipt", async () => {
+test("fail-closed: rejects tampered child receipt CIDs across all 9 sub-gates and tampered composite receipt", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const tamperedCid = "bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
@@ -515,6 +550,74 @@ test("fail-closed: rejects tampered child receipt CIDs across all 7 sub-gates an
     "ERR_CHILD_RECEIPT_CID_MISMATCH",
   );
 
+  // Gate H (dry-run): tampered Cuttlefish GUI dry-run CID
+  const badCuttlefishDryRun = structuredClone(
+    runCuttlefishInteractiveGuiVerification({ repoRoot: REPO_ROOT, mode: "dry-run" }),
+  );
+  badCuttlefishDryRun.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        cuttlefishGuiDryRunOverride: badCuttlefishDryRun,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate H (committed): tampered committed Cuttlefish GUI live CID
+  const badCuttlefishCommitted = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, DEFAULT_CUTTLEFISH_GUI_EVIDENCE_REL), "utf8"),
+  ) as CuttlefishGuiReceiptOutput;
+  badCuttlefishCommitted.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        cuttlefishGuiCommittedOverride: badCuttlefishCommitted,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate I (dry-run): tampered live OVMF Secure Boot dry-run CID
+  const badOvmfSecbootDryRun = structuredClone(
+    runLiveOvmfSecureBootVerification({ repoRoot: REPO_ROOT, mode: "dry-run" }),
+  );
+  badOvmfSecbootDryRun.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        liveOvmfSecureBootDryRunOverride: badOvmfSecbootDryRun,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate I (committed): tampered committed live OVMF Secure Boot CID
+  const badOvmfSecbootCommitted = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, DEFAULT_LIVE_OVMF_SECBOOT_EVIDENCE_REL), "utf8"),
+  ) as LiveOvmfSecureBootReceiptOutput;
+  badOvmfSecbootCommitted.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        liveOvmfSecureBootCommittedOverride: badOvmfSecbootCommitted,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
   // Post-seal composite receipt tamper
   const validReceipt = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -658,10 +761,12 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(dryJson.physicalScorePct, 0);
   assert.equal(dryJson.strictHardwareVerified, false);
   assert.equal(dryJson.requiresOwnerPhysicalGate, true);
-  assert.equal(dryJson.summary.allSevenGatesPassed, true);
-  assert.equal(dryJson.summary.verifiedChildReceiptCount, 12);
+  assert.equal(dryJson.summary.allNineGatesPassed, true);
+  assert.equal(dryJson.summary.gateCount, 9);
+  assert.equal(dryJson.summary.verifiedChildReceiptCount, 16);
   assert.equal(dryJson.summary.headlessProtocolContractVerifiedCount, 3);
-  assert.equal(dryJson.summary.interactiveCuttlefishGuiVerifiedCount, 0);
+  assert.equal(dryJson.summary.interactiveCuttlefishGuiVerifiedCount, 3);
+  assert.equal(dryJson.summary.liveOvmfSecureBootTrialsPassedCount, 3);
 
   const tmpDir = mkdtempSync(join(tmpdir(), "aiueos-readiness-suite-test-"));
   try {
@@ -722,21 +827,32 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261215.json
   assert.equal(receipt.logicalSectorBytes, 512);
   assert.equal(receipt.reject4Kn, true);
   assert.equal(receipt.vmKind, "awai-vm-android");
-  assert.equal(receipt.summary.allSevenGatesPassed, true);
-  assert.equal(receipt.summary.verifiedChildReceiptCount, 12);
+  assert.equal(receipt.summary.allNineGatesPassed, true);
+  assert.equal(receipt.summary.gateCount, 9);
+  assert.equal(receipt.summary.verifiedChildReceiptCount, 16);
+  assert.equal(receipt.summary.implementedInOracleOrQemuCount, 31);
+  assert.equal(receipt.summary.remainingPreHardwareEngineeringGapCount, 0);
+  assert.equal(receipt.summary.requiresPhysical7735hsOrThirdPartyReadbackCount, 5);
   assert.equal(receipt.summary.headlessProtocolContractVerifiedCount, 3);
-  assert.equal(receipt.summary.interactiveCuttlefishGuiVerifiedCount, 0);
-  assert.equal(receipt.lineage24ConformanceMatrix.counts.implementedInOracleOrQemu, 28);
-  assert.equal(receipt.lineage24ConformanceMatrix.counts.remainingPreHardwareEngineeringGap, 3);
+  assert.equal(receipt.summary.interactiveCuttlefishGuiVerifiedCount, 3);
+  assert.equal(receipt.summary.liveOvmfSecureBootTrialsPassedCount, 3);
+  assert.equal(receipt.lineage24ConformanceMatrix.counts.implementedInOracleOrQemu, 31);
+  assert.equal(receipt.lineage24ConformanceMatrix.counts.remainingPreHardwareEngineeringGap, 0);
   assert.equal(receipt.lineage24ConformanceMatrix.counts.requiresPhysical7735hsOrThirdPartyReadback, 5);
   assert.equal(receipt.lineage24ConformanceMatrix.headlessProtocolContractVerifiedCount, 3);
-  assert.equal(receipt.lineage24ConformanceMatrix.interactiveCuttlefishGuiVerifiedCount, 0);
+  assert.equal(receipt.lineage24ConformanceMatrix.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(receipt.gates.gateF_lineage24GapSurfaceVerifiers.passed, true);
   assert.equal(receipt.gates.gateF_lineage24GapSurfaceVerifiers.closedGapSurfaceCount, 11);
   assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.passed, true);
   assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.headlessProtocolContractVerifiedCount, 3);
   assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.interactiveCuttlefishGuiVerifiedCount, 0);
   assert.equal(receipt.gates.gateG_uiShellHeadlessContracts.promotesToImplementedInOracleOrQemu, false);
+  assert.equal(receipt.gates.gateH_cuttlefishInteractiveGui.passed, true);
+  assert.equal(receipt.gates.gateH_cuttlefishInteractiveGui.interactiveCuttlefishGuiVerifiedCount, 3);
+  assert.equal(receipt.gates.gateH_cuttlefishInteractiveGui.evidenceLevel, "cuttlefish");
+  assert.equal(receipt.gates.gateI_liveOvmfSecureBoot.passed, true);
+  assert.equal(receipt.gates.gateI_liveOvmfSecureBoot.liveTrialsPassedCount, 3);
+  assert.equal(receipt.gates.gateI_liveOvmfSecureBoot.keyCustodyPosture, "ZERO_PRIVATE_KEYS");
   assert.equal(receipt.summary.scorecardRowCount, 55);
   assert.equal(receipt.summary.scorecardWeightSum, 100);
   assert.equal(receipt.summary.lineage24SurfaceCount, 36);
