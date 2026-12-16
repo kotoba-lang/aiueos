@@ -1,0 +1,414 @@
+{
+  "receiptCid": "bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u",
+  "receiptCidType": ":cid/p5-7735hs-zygote-art-oracle-receipt",
+  "dagCborSha256": "fd9d04cf13e6d57eb8c226eb022fcf9464d17abfbc3a46b382b122b2ca3cafed",
+  "dagCborByteLength": 11459,
+  "schema": "aiueos.7735hs-zygote-art-oracle-receipt.v1",
+  "cidType": ":cid/p5-7735hs-zygote-art-oracle-receipt",
+  "mode": "live-gad-cuttlefish",
+  "evidenceLevel": "cuttlefish",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "logicalSectorBytes": 512,
+  "physicalSectorBytes": 4096,
+  "reject4Kn": true,
+  "noMacOsGuiVerification": true,
+  "zeroPrivateKeyMaterialConfirmed": true,
+  "forbiddenTokensAbsent": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1050",
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "adrRefs": [
+    "ADR-0026-D18",
+    "ADR-0011",
+    "ADR-2608130100",
+    "ADR-0093"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "adbTargetGuard": {
+    "allowedSerial": "127.0.0.1:6520",
+    "requiredProductDevice": "vsoc_x86_64_only",
+    "requiredBuildRelease": "17",
+    "strictRefusalOnOtherSerials": true
+  },
+  "aospDexVmBaseline": {
+    "opcodeCount": 16,
+    "opcodes": [
+      "0x01:move",
+      "0x0e:return-void",
+      "0x12:const/4",
+      "0x13:const/16",
+      "0x14:const",
+      "0x1a:const-string",
+      "0x28:goto",
+      "0x34:if-lt",
+      "0x35:if-ge",
+      "0x62:sget-object",
+      "0x6e:invoke-virtual",
+      "0xb0:add-int/2addr",
+      "0xb2:mul-int/2addr",
+      "0xb7:xor-int/2addr",
+      "0xb8:shl-int/2addr",
+      "0xba:ushr-int/2addr"
+    ],
+    "dryRunPositiveCaseCount": 5,
+    "dryRunNegativeCaseCount": 4,
+    "allDryRunParityVerified": true,
+    "dryRunPositiveCaseDigests": [
+      {
+        "caseId": "dex-pos-01-const16-mul-xor",
+        "expectedResult": 32901,
+        "dexSha256": "2fbd25ef5a87270f647c44cb6e318a624078c99d40635f800cf033fdadef8a30",
+        "dexAdler32Hex": "0xaea85ee4"
+      },
+      {
+        "caseId": "dex-pos-02-shift-bitwise-checksum",
+        "expectedResult": 1359931024,
+        "dexSha256": "c3a2c8ed65a82b25cc2cfcdcb0aab9987dbd2a2c42c162a09d21f988413d3488",
+        "dexAdler32Hex": "0x03e66371"
+      },
+      {
+        "caseId": "dex-pos-03-conditional-branches",
+        "expectedResult": 4413,
+        "dexSha256": "d2acb908b397e5e93edda04ef8cd98757919a73832ce220821e4eb3da01f6d3b",
+        "dexAdler32Hex": "0x3d985ee4"
+      },
+      {
+        "caseId": "dex-pos-04-loop-accumulator",
+        "expectedResult": -462807503,
+        "dexSha256": "1a3ac011d3646f3bfb05ef33eae80f4f3b48e63378e84733f9ef8b72218bd821",
+        "dexAdler32Hex": "0xcc1c60bd"
+      },
+      {
+        "caseId": "dex-pos-05-int32-wraparound",
+        "expectedResult": 2085552276,
+        "dexSha256": "2b110f315d04d9a1649bed33c1f32dda2e91bdab22cb318d8892dc5eb15aa4e9",
+        "dexAdler32Hex": "0x63166618"
+      }
+    ]
+  },
+  "liveExecution": {
+    "executed": true,
+    "status": "live-cuttlefish-zygote-art-dex-verified",
+    "targetIdentity": {
+      "sshHost": "gad",
+      "serial": "127.0.0.1:6520",
+      "productDevice": "vsoc_x86_64_only",
+      "buildRelease": "17",
+      "buildFingerprint": "generic/aosp_cf_x86_64_only_phone/vsoc_x86_64_only:17/CP4A.261205.010/eng:userdebug/test-keys"
+    },
+    "j1ZygoteTopology": {
+      "passed": true,
+      "zygote64Pid": 612,
+      "zygote64Ppid": 1,
+      "zygote64User": "root",
+      "systemServerPid": 862,
+      "systemServerPpid": 612,
+      "systemServerUser": "system",
+      "webviewZygotePresent": true,
+      "appProcess64Path": "/system/bin/app_process64",
+      "appProcess64ByteLength": 51616,
+      "appProcess64Sha256": "513eed82fa2abd5489ec7caefa3505085243cca902365f5dc5fd18cd69b4d050",
+      "appProcess64ElfClass": 2,
+      "appProcess64ElfData": 1,
+      "appProcess64ElfType": 3,
+      "appProcess64ElfMachine": 62,
+      "cowForkPrivilegeDropVerified": true
+    },
+    "j2DalvikVmDifferential": {
+      "passed": true,
+      "dalvikvm64Path": "/apex/com.android.art/bin/dalvikvm64",
+      "dalvikvmVersionOutput": "ART version 2.1.0 x86_64",
+      "remoteTmpDir": "/data/local/tmp/aiueos-art-oracle",
+      "cleanupVerifiedAbsent": true,
+      "aospDexVmOpcodeCount": 16,
+      "positiveCaseCount": 5,
+      "negativeCaseCount": 4,
+      "positiveResults": [
+        {
+          "caseId": "dex-pos-01-const16-mul-xor",
+          "description": "const/16 + mul-int/2addr + xor-int/2addr + add-int/2addr printing AIUEOS_DEX_RES=32901",
+          "dexSha256": "2fbd25ef5a87270f647c44cb6e318a624078c99d40635f800cf033fdadef8a30",
+          "dexByteLength": 732,
+          "dexAdler32Hex": "0xaea85ee4",
+          "aospVmStdout": "AIUEOS_DEX_RES=32901",
+          "aospVmResultValue": 32901,
+          "aospVmStepsExecuted": 12,
+          "dalvikvmStdout": "AIUEOS_DEX_RES=32901",
+          "dalvikvmExitCode": 0,
+          "bitExactParity": true
+        },
+        {
+          "caseId": "dex-pos-02-shift-bitwise-checksum",
+          "description": "2-round 32-bit xorshift/mix checksum from negative seed 0x9e3779b9",
+          "dexSha256": "c3a2c8ed65a82b25cc2cfcdcb0aab9987dbd2a2c42c162a09d21f988413d3488",
+          "dexByteLength": 748,
+          "dexAdler32Hex": "0x03e66371",
+          "aospVmStdout": "AIUEOS_DEX_RES=1359931024",
+          "aospVmResultValue": 1359931024,
+          "aospVmStepsExecuted": 20,
+          "dalvikvmStdout": "AIUEOS_DEX_RES=1359931024",
+          "dalvikvmExitCode": 0,
+          "bitExactParity": true
+        },
+        {
+          "caseId": "dex-pos-03-conditional-branches",
+          "description": "Signed conditional branches if-lt, if-ge, and goto across negative/positive operands",
+          "dexSha256": "d2acb908b397e5e93edda04ef8cd98757919a73832ce220821e4eb3da01f6d3b",
+          "dexByteLength": 752,
+          "dexAdler32Hex": "0x3d985ee4",
+          "aospVmStdout": "AIUEOS_DEX_RES=4413",
+          "aospVmResultValue": 4413,
+          "aospVmStepsExecuted": 15,
+          "dalvikvmStdout": "AIUEOS_DEX_RES=4413",
+          "dalvikvmExitCode": 0,
+          "bitExactParity": true
+        },
+        {
+          "caseId": "dex-pos-04-loop-accumulator",
+          "description": "64-iteration loop accumulator with backward goto, ushr, mul, xor, and add",
+          "dexSha256": "1a3ac011d3646f3bfb05ef33eae80f4f3b48e63378e84733f9ef8b72218bd821",
+          "dexByteLength": 744,
+          "dexAdler32Hex": "0xcc1c60bd",
+          "aospVmStdout": "AIUEOS_DEX_RES=-462807503",
+          "aospVmResultValue": -462807503,
+          "aospVmStepsExecuted": 713,
+          "dalvikvmStdout": "AIUEOS_DEX_RES=-462807503",
+          "dalvikvmExitCode": 0,
+          "bitExactParity": true
+        },
+        {
+          "caseId": "dex-pos-05-int32-wraparound",
+          "description": "32-bit two's-complement MAX_INT+1 wraparound, signed mul overflow, and unsigned/left shift",
+          "dexSha256": "2b110f315d04d9a1649bed33c1f32dda2e91bdab22cb318d8892dc5eb15aa4e9",
+          "dexByteLength": 740,
+          "dexAdler32Hex": "0x63166618",
+          "aospVmStdout": "AIUEOS_DEX_RES=2085552276",
+          "aospVmResultValue": 2085552276,
+          "aospVmStepsExecuted": 16,
+          "dalvikvmStdout": "AIUEOS_DEX_RES=2085552276",
+          "dalvikvmExitCode": 0,
+          "bitExactParity": true
+        }
+      ],
+      "negativeResults": [
+        {
+          "caseId": "dex-neg-01-corrupt-adler32",
+          "description": "Valid DEX 035 with corrupted 4-byte Adler-32 checksum header",
+          "dexSha256": "26aa42fa327bb99637f7fe7e2fda44fde7f4cca8e8281005d94168f749fd3a22",
+          "dexByteLength": 732,
+          "expectedAospErrorCode": "ERR_DEX_ADLER32_MISMATCH",
+          "aospVmErrorCode": "ERR_DEX_ADLER32_MISMATCH",
+          "aospVmRejected": true,
+          "dalvikvmExitCode": 1,
+          "dalvikvmStdout": "",
+          "dalvikvmStderrSnippet": "e to verify dex file '/data/local/tmp/aiueos-art-oracle/dex-neg-01-corrupt-adler32.dex': Bad checksum (aea85ee4, expected aea85e1b) | java.lang.ClassNotFoundException: Main | Exception in thread \"main\" java.lang.ClassNotFoundException: Main",
+          "bothRefusedFailClosed": true
+        },
+        {
+          "caseId": "dex-neg-02-invalid-magic",
+          "description": "DEX payload with invalid magic 'dex\\n000\\0' and valid SHA-1/Adler-32",
+          "dexSha256": "1a5bcfe2139b533b38018896d8f6d0d276681d8a5f9c3f67f620aa68f2112edc",
+          "dexByteLength": 732,
+          "expectedAospErrorCode": "ERR_DEX_INVALID_MAGIC",
+          "aospVmErrorCode": "ERR_DEX_INVALID_MAGIC",
+          "aospVmRejected": true,
+          "dalvikvmExitCode": 1,
+          "dalvikvmStdout": "",
+          "dalvikvmStderrSnippet": "-02-invalid-magic.dex because: Unrecognized version number in /data/local/tmp/aiueos-art-oracle/dex-neg-02-invalid-magic.dex: 0 0 0 | java.lang.ClassNotFoundException: Main | Exception in thread \"main\" java.lang.ClassNotFoundException: Main",
+          "bothRefusedFailClosed": true
+        },
+        {
+          "caseId": "dex-neg-03-truncated-code-item",
+          "description": "Valid DEX 035 container with truncated 3-unit const opcode (insns_size=1)",
+          "dexSha256": "7fc9b53387b9db9947a7cd48cde1caceee82b135211d09a3bcedcbcdeb172057",
+          "dexByteLength": 688,
+          "expectedAospErrorCode": "ERR_DEX_TRUNCATED_CODE_ITEM",
+          "aospVmErrorCode": "ERR_DEX_TRUNCATED_CODE_ITEM",
+          "aospVmRejected": true,
+          "dalvikvmExitCode": 1,
+          "dalvikvmStdout": "",
+          "dalvikvmStderrSnippet": "ng.VerifyError: Verifier rejected class Main: void Main.main(java.lang.String[]): [0xFFFFFFFF] code did not end where expected (0 vs. 1) (declaration of 'Main' appears in /data/local/tmp/aiueos-art-oracle/dex-neg-03-truncated-code-item.dex)",
+          "bothRefusedFailClosed": true
+        },
+        {
+          "caseId": "dex-neg-04-illegal-opcode",
+          "description": "Valid DEX 035 container with illegal Dalvik opcode 0xff",
+          "dexSha256": "e0600b2e8db5c24263a6168244bd1652ca3d9f4d60e74e01e6da948d4fd88ef9",
+          "dexByteLength": 692,
+          "expectedAospErrorCode": "ERR_DEX_ILLEGAL_OPCODE",
+          "aospVmErrorCode": "ERR_DEX_ILLEGAL_OPCODE",
+          "aospVmRejected": true,
+          "dalvikvmExitCode": 1,
+          "dalvikvmStdout": "",
+          "dalvikvmStderrSnippet": "d \"main\" java.lang.VerifyError: Verifier rejected class Main: void Main.main(java.lang.String[]): [0xFFFFFFFF] bad prototype index 14 (max 3) (declaration of 'Main' appears in /data/local/tmp/aiueos-art-oracle/dex-neg-04-illegal-opcode.dex)",
+          "bothRefusedFailClosed": true
+        }
+      ]
+    },
+    "j3PmAndApkSigning": {
+      "passed": true,
+      "pmPackageCount": 156,
+      "sampleRequiredPackagesPresent": {
+        "systemui": true,
+        "webview": true,
+        "bookmarkprovider": true
+      },
+      "liveSystemApk": {
+        "apkPath": "/system/app/BookmarkProvider/BookmarkProvider.apk",
+        "apkByteLength": 21041,
+        "apkSha256": "0834633a76a2b9b9dc7298a95b575d865491bb1d7c214cc71355ac08c2b83a9a",
+        "zipLocalMagicValid": true,
+        "eocdOffset": 21019,
+        "centralDirOffset": 20480,
+        "centralDirSize": 539,
+        "sigBlockMagic": "APK Sig Block 42",
+        "leadingSize": "4088",
+        "trailingSize": "4088",
+        "sizePairMatch": true,
+        "schemeIdsHex": [
+          "0x7109871a",
+          "0xf05368c0",
+          "0x42726577"
+        ],
+        "hasV2Scheme": true,
+        "hasV3Scheme": true
+      },
+      "policyChecksPassed": {
+        "v2V3Accepted": true,
+        "v1OnlyRefused": true,
+        "sizePairMismatchRefused": true,
+        "signerDowngradeRefused": true
+      }
+    },
+    "verifiedSurfaceIds": [
+      "L6.1-apk-sig-block-v2-framing",
+      "L6.2-dex-035-039-041-adler32",
+      "L6.3-art-kotoba-isolation-boundary"
+    ]
+  },
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 14,
+    "checks": [
+      {
+        "checkId": "neg-01-reject-physical-adb-serial",
+        "expectedErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "actualErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "passed": true
+      },
+      {
+        "checkId": "neg-02-reject-non-vsoc-device",
+        "expectedErrorCode": "ERR_CUTTLEFISH_DEVICE_MISMATCH",
+        "actualErrorCode": "ERR_CUTTLEFISH_DEVICE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-03-reject-non-android-17",
+        "expectedErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "actualErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-04-reject-zygote-app-uid-below-10000",
+        "expectedErrorCode": "ERR_ZYGOTE_APP_UID_PRIVILEGED",
+        "actualErrorCode": "ERR_ZYGOTE_APP_UID_PRIVILEGED",
+        "passed": true
+      },
+      {
+        "checkId": "neg-05-reject-zygote-cap-escalation",
+        "expectedErrorCode": "ERR_ZYGOTE_CAPABILITY_ESCALATION",
+        "actualErrorCode": "ERR_ZYGOTE_CAPABILITY_ESCALATION",
+        "passed": true
+      },
+      {
+        "checkId": "neg-06-reject-zygote-raw-host-handles",
+        "expectedErrorCode": "ERR_ZYGOTE_HOST_HANDLE_LEAK",
+        "actualErrorCode": "ERR_ZYGOTE_HOST_HANDLE_LEAK",
+        "passed": true
+      },
+      {
+        "checkId": "neg-07-reject-dex-corrupt-adler32",
+        "expectedErrorCode": "ERR_DEX_ADLER32_MISMATCH",
+        "actualErrorCode": "ERR_DEX_ADLER32_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-08-reject-dex-invalid-magic",
+        "expectedErrorCode": "ERR_DEX_INVALID_MAGIC",
+        "actualErrorCode": "ERR_DEX_INVALID_MAGIC",
+        "passed": true
+      },
+      {
+        "checkId": "neg-09-reject-dex-truncated-code-item",
+        "expectedErrorCode": "ERR_DEX_TRUNCATED_CODE_ITEM",
+        "actualErrorCode": "ERR_DEX_TRUNCATED_CODE_ITEM",
+        "passed": true
+      },
+      {
+        "checkId": "neg-10-reject-dex-illegal-opcode",
+        "expectedErrorCode": "ERR_DEX_ILLEGAL_OPCODE",
+        "actualErrorCode": "ERR_DEX_ILLEGAL_OPCODE",
+        "passed": true
+      },
+      {
+        "checkId": "neg-11-reject-apk-v1-only",
+        "expectedErrorCode": "ERR_APK_V1_ONLY_REFUSED",
+        "actualErrorCode": "ERR_APK_V1_ONLY_REFUSED",
+        "passed": true
+      },
+      {
+        "checkId": "neg-12-reject-apk-sig-block-size-mismatch",
+        "expectedErrorCode": "ERR_APK_SIG_BLOCK_SIZE_MISMATCH",
+        "actualErrorCode": "ERR_APK_SIG_BLOCK_SIZE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-13-reject-apk-signer-downgrade",
+        "expectedErrorCode": "ERR_APK_SIGNER_DOWNGRADE_REFUSED",
+        "actualErrorCode": "ERR_APK_SIGNER_DOWNGRADE_REFUSED",
+        "passed": true
+      },
+      {
+        "checkId": "neg-14-reject-physical-score-nonzero",
+        "expectedErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "actualErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "passed": true
+      }
+    ]
+  },
+  "summary": {
+    "gateId": "J",
+    "passed": true,
+    "verifiedSurfaceIds": [
+      "L6.1-apk-sig-block-v2-framing",
+      "L6.2-dex-035-039-041-adler32",
+      "L6.3-art-kotoba-isolation-boundary"
+    ],
+    "aospDexVmOpcodeCount": 16,
+    "dalvikVmPositiveParityCount": 5,
+    "dalvikVmNegativeRefusedCount": 4,
+    "negativeSelfCheckCount": 14,
+    "remoteTmpCleanupVerified": true,
+    "zeroPrivateKeyMaterialConfirmed": true,
+    "forbiddenTokensAbsent": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "Gate J live Android 17 Awai OS Cuttlefish (vsoc_x86_64_only, 127.0.0.1:6520 on gad) Zygote64 / ART dalvikvm64 / DEX 035 / APK v2+v3 differential oracle verified: 5/5 bit-exact dalvikvm64 vs aosp_dex_art_vm parity, 4/4 negative DEX cases refused by both, remote tmp cleaned up, and live pm + APK Signing Block v2/v3 verified. Strictly pre-hardware: evidenceLevel='cuttlefish', physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1050)."
+}
