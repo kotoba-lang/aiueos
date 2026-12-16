@@ -74,6 +74,12 @@ import {
   verifyLiveOvmfSecureBootReceipt,
   type LiveOvmfSecureBootReceiptOutput,
 } from "./verify-live-ovmf-secureboot.mts";
+import {
+  ZYGOTE_ART_ORACLE_SURFACE_IDS,
+  runZygoteArtDexOracleVerification,
+  verifyZygoteArtDexOracleReceipt,
+  type ZygoteArtOracleReceiptOutput,
+} from "./verify-zygote-art-dex-oracle.mts";
 
 // ---------------------------------------------------------------------------
 // Constants & Fail-Closed Error Class
@@ -91,6 +97,8 @@ export const DEFAULT_CUTTLEFISH_GUI_EVIDENCE_REL =
   "docs/evidence/7735hs-cuttlefish-gui-live-20261215.json";
 export const DEFAULT_LIVE_OVMF_SECBOOT_EVIDENCE_REL =
   "docs/evidence/7735hs-live-ovmf-secureboot-20261215.json";
+export const DEFAULT_ZYGOTE_ART_ORACLE_EVIDENCE_REL =
+  "docs/evidence/7735hs-zygote-art-oracle-20261216.json";
 export const EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT = 6;
 
 const RETIRED_LINUX_VM_TOKENS = ["awai-vm-linux", "lima-linux", "linux-vm", "linux-guest"];
@@ -181,7 +189,7 @@ export interface Lineage24ConformanceMatrix {
 }
 
 export interface ChildReceiptRecord {
-  gate: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I";
+  gate: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J";
   role: string;
   toolOrArtifact: string;
   receiptCid: string;
@@ -214,6 +222,7 @@ export interface OwnerPhysicalHandoffSchema {
     headlessProtocolContractNeverCountsAsPhysical: true;
     headlessProtocolContractNeverCountsAsInteractiveGui: true;
     liveOvmfSecbootNeverCountsAsPhysical: true;
+    liveZygoteArtOracleNeverCountsAsPhysical: true;
     unverifiedEqualsUnachieved: true;
     reject4KnLogicalSectors: true;
     rejectRetiredLinuxVm: true;
@@ -267,6 +276,7 @@ export interface OwnerPhysicalHandoffSchema {
     verifyUiShellContractsEvidence: string;
     verifyCuttlefishGuiEvidence: string;
     verifyLiveOvmfSecureBootEvidence: string;
+    verifyZygoteArtOracleEvidence: string;
   };
 }
 
@@ -306,6 +316,8 @@ export interface ReadinessSuitePayload {
     cuttlefishGuiEvidenceSha256: string;
     liveOvmfSecureBootEvidencePath: string;
     liveOvmfSecureBootEvidenceSha256: string;
+    zygoteArtOracleEvidencePath: string;
+    zygoteArtOracleEvidenceSha256: string;
   };
   childReceipts: {
     manifest: ChildReceiptRecord;
@@ -324,6 +336,8 @@ export interface ReadinessSuitePayload {
     cuttlefishGuiCommitted: ChildReceiptRecord;
     liveOvmfSecureBootDryRun: ChildReceiptRecord;
     liveOvmfSecureBootCommitted: ChildReceiptRecord;
+    zygoteArtOracleDryRun: ChildReceiptRecord;
+    zygoteArtOracleCommitted: ChildReceiptRecord;
   };
   gates: {
     gateA_manifest: {
@@ -488,13 +502,40 @@ export interface ReadinessSuitePayload {
       strictHardwareVerified: false;
       requiresOwnerPhysicalGate: true;
     };
+    gateJ_zygoteArtDexOracle: {
+      passed: true;
+      dryRunReceiptCid: string;
+      committedReceiptCid: string;
+      committedMode: "live-gad-cuttlefish";
+      committedStatus: "live-cuttlefish-zygote-art-dex-verified";
+      evidenceLevel: "cuttlefish";
+      targetSerial: string;
+      targetProductDevice: string;
+      targetBuildRelease: string;
+      zygote64Pid: number;
+      systemServerPid: number;
+      appProcess64ElfMachine: number;
+      aospDexVmOpcodeCount: 16;
+      dalvikVmPositiveParityCount: number;
+      dalvikVmNegativeRefusedCount: number;
+      remoteTmpCleanupVerified: true;
+      liveApkPath: string;
+      liveApkHasV2AndV3Schemes: true;
+      verifiedSurfaceIds: string[];
+      negativeSelfCheckCount: number;
+      zeroPrivateKeyMaterialConfirmed: true;
+      forbiddenTokensAbsent: true;
+      physicalScorePct: 0;
+      strictHardwareVerified: false;
+      requiresOwnerPhysicalGate: true;
+    };
   };
   lineage24ConformanceMatrix: Lineage24ConformanceMatrix;
   ownerPhysicalHandoff: OwnerPhysicalHandoffSchema;
   summary: {
-    allNineGatesPassed: true;
-    gateCount: 9;
-    verifiedChildReceiptCount: 16;
+    allTenGatesPassed: true;
+    gateCount: 10;
+    verifiedChildReceiptCount: 18;
     scorecardRowCount: 55;
     scorecardWeightSum: 100;
     lineage24SurfaceCount: 36;
@@ -511,6 +552,8 @@ export interface ReadinessSuitePayload {
     interactiveCuttlefishGuiVerifiedCount: number;
     uiShellContractCheckCount: number;
     liveOvmfSecureBootTrialsPassedCount: 3;
+    liveZygoteArtPositiveParityCount: number;
+    liveZygoteArtNegativeRefusedCount: number;
     zeroPrivateKeyMaterialConfirmed: true;
     physicalScorePct: 0;
     strictHardwareVerified: false;
@@ -535,6 +578,7 @@ export interface RunReadinessSuiteOptions {
   uiShellContractsEvidencePath?: string;
   cuttlefishGuiEvidencePath?: string;
   liveOvmfSecureBootEvidencePath?: string;
+  zygoteArtOracleEvidencePath?: string;
   detectQemuFn?: () => HostQemuTooling;
   keyring?: EphemeralVerificationKeyring;
   manifestOverride?: P5RamLiveManifestOutput;
@@ -553,6 +597,8 @@ export interface RunReadinessSuiteOptions {
   cuttlefishGuiCommittedOverride?: CuttlefishGuiReceiptOutput;
   liveOvmfSecureBootDryRunOverride?: LiveOvmfSecureBootReceiptOutput;
   liveOvmfSecureBootCommittedOverride?: LiveOvmfSecureBootReceiptOutput;
+  zygoteArtOracleDryRunOverride?: ZygoteArtOracleReceiptOutput;
+  zygoteArtOracleCommittedOverride?: ZygoteArtOracleReceiptOutput;
   surfacesOverride?: readonly Lineage24DifferentialSurface[];
   surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
   logicalSectorBytesOverride?: number;
@@ -564,6 +610,7 @@ export interface RunReadinessSuiteOptions {
 
 export interface ParsedReadinessCliArgs {
   dryRun: boolean;
+  hasExplicitWrite: boolean;
   outPath: string | null;
   verifyPath: string | null;
 }
@@ -722,21 +769,26 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   // L6: APK Signing Block v2 framing & DEX (035/039/041) verification (3 surfaces)
   "L6.1-apk-sig-block-v2-framing": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix", "gateJ_zygoteArtDexOracle"],
     rationale:
-      "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5.",
+      "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5 AND live Cuttlefish pm + v2/v3 APK Signing Block inspection (Gate J).",
   },
   "L6.2-dex-035-039-041-adler32": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    evidenceGates: ["gateD_aospOracleAndLineage24Matrix", "gateJ_zygoteArtDexOracle"],
     rationale:
-      "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus corruption refusal proven in aosp-oracle-harness Family 6.",
+      "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus live gad Cuttlefish dalvikvm64 bit-exact execution parity against 16-opcode aosp_dex_art_vm (5/5 positive, 4/4 negative fail-closed) proven in oracle Family 6 and Gate J.",
   },
   "L6.3-art-kotoba-isolation-boundary": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateA_manifest", "gateD_aospOracleAndLineage24Matrix", "gateF_lineage24GapSurfaceVerifiers"],
+    evidenceGates: [
+      "gateA_manifest",
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateF_lineage24GapSurfaceVerifiers",
+      "gateJ_zygoteArtDexOracle",
+    ],
     rationale:
-      "Gate F proves ART OAT/VDEX/DEX 041 magic, version, and Adler-32 checksum alignment, sealed Ashmem/memfd/DMA-BUF W^X region transfer, and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation with zero Otehon runtime fallback.",
+      "Gate F proves ART OAT/VDEX/DEX 041 alignment and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation AND Gate J verifies live gad Cuttlefish zygote64/system_server privilege topology, app_process64 ELF64, and dalvikvm64 differential isolation with zero Otehon runtime fallback.",
   },
 
   // L7: SurfaceFlinger / Wayland-HWC compositor & input pipeline (3 surfaces)
@@ -1478,6 +1530,69 @@ export function verifyLiveOvmfSecureBootChildReceipt(
   };
 }
 
+export function verifyZygoteArtOracleChildReceipt(
+  receipt: ZygoteArtOracleReceiptOutput,
+  options: {
+    repoRoot: string;
+    context: string;
+    expectedManifestCid: string;
+    requireLiveExecution: boolean;
+  },
+): {
+  verified: true;
+  receiptCid: string;
+  dagCborSha256: string;
+  dagCborByteLength: number;
+  verifiedSurfaceIds: ReadonlySet<string>;
+} {
+  const { repoRoot, context, expectedManifestCid, requireLiveExecution } = options;
+  assertStrictPreHardwarePhysicalGate(receipt, context);
+  assertStrictAndroidVmKind(receipt.vmKind, receipt.noLinuxVmPremise, context);
+
+  try {
+    assertNoSecretMaterialInReceipt(receipt);
+    verifyZygoteArtDexOracleReceipt(receipt, { repoRoot, requireLiveExecution });
+  } catch (err) {
+    const errCode = (err as { code?: string })?.code ?? "ERR_CHILD_RECEIPT_INVALID";
+    const msg = err instanceof Error ? err.message : String(err);
+    if (errCode === "ERR_RECEIPT_CID_MISMATCH") {
+      throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_CID_MISMATCH", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_PHYSICAL_GATE_VIOLATION") {
+      throw new P5ReadinessSuiteError("ERR_PHYSICAL_GATE_VIOLATION", `${context}: ${msg}`);
+    }
+    if (errCode === "ERR_ADR0093_SECRET_LEAK_DETECTED" || errCode === "ERR_RECEIPT_SECRET_LEAK") {
+      throw new P5ReadinessSuiteError("ERR_RECEIPT_SECRET_LEAK", `${context}: ${msg}`);
+    }
+    throw new P5ReadinessSuiteError("ERR_CHILD_RECEIPT_INVALID", `${context}: ${msg}`);
+  }
+
+  if (receipt.crossVerification.manifestCid !== expectedManifestCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      `${context}: Gate J Zygote/ART oracle manifestCid mismatch (${receipt.crossVerification.manifestCid} !== ${expectedManifestCid}).`,
+    );
+  }
+  if (receipt.summary?.zeroPrivateKeyMaterialConfirmed !== true) {
+    throw new P5ReadinessSuiteError(
+      "ERR_RECEIPT_SECRET_LEAK",
+      `${context}: Gate J receipt did not confirm zeroPrivateKeyMaterialConfirmed=true.`,
+    );
+  }
+
+  const verifiedSurfaceIds = new Set<string>(
+    receipt.liveExecution.executed ? receipt.liveExecution.verifiedSurfaceIds : [],
+  );
+
+  return {
+    verified: true,
+    receiptCid: receipt.receiptCid,
+    dagCborSha256: receipt.dagCborSha256,
+    dagCborByteLength: receipt.dagCborByteLength,
+    verifiedSurfaceIds,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // 36-Surface LineageOS 24 Conformance Matrix Builder & Fail-Closed Validator
 // ---------------------------------------------------------------------------
@@ -1501,6 +1616,7 @@ export function buildAndValidateLineage24ConformanceMatrix(
     CUTTLEFISH_INTERACTIVE_GUI_SURFACE_IDS,
   ),
   liveOvmfSecureBootVerified: boolean = true,
+  verifiedZygoteArtOracleSurfaceIds: ReadonlySet<string> = new Set(ZYGOTE_ART_ORACLE_SURFACE_IDS),
 ): Lineage24ConformanceMatrix {
   if (!Array.isArray(surfaces) || surfaces.length !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
     throw new P5ReadinessSuiteError(
@@ -1599,6 +1715,17 @@ export function buildAndValidateLineage24ConformanceMatrix(
       throw new P5ReadinessSuiteError(
         "ERR_CHILD_RECEIPT_INVALID",
         `Surface '${s.id}' claims Gate I live OVMF Secure Boot verification without an executed passing Gate I receipt.`,
+      );
+    }
+
+    // Fail-closed Gate J backing guard: claiming Gate J live Cuttlefish Zygote/ART/DEX/APK oracle requires passing live receipt
+    if (
+      rule.evidenceGates.includes("gateJ_zygoteArtDexOracle") &&
+      !verifiedZygoteArtOracleSurfaceIds.has(s.id)
+    ) {
+      throw new P5ReadinessSuiteError(
+        "ERR_CHILD_RECEIPT_INVALID",
+        `Surface '${s.id}' claims Gate J live Cuttlefish Zygote/ART/DEX/APK verification without an executed passing Gate J receipt.`,
       );
     }
 
@@ -1764,6 +1891,7 @@ export function buildOwnerPhysicalHandoffSchema(
       headlessProtocolContractNeverCountsAsPhysical: true,
       headlessProtocolContractNeverCountsAsInteractiveGui: true,
       liveOvmfSecbootNeverCountsAsPhysical: true,
+      liveZygoteArtOracleNeverCountsAsPhysical: true,
       unverifiedEqualsUnachieved: true,
       reject4KnLogicalSectors: true,
       rejectRetiredLinuxVm: true,
@@ -1885,6 +2013,8 @@ export function buildOwnerPhysicalHandoffSchema(
         "node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-cuttlefish-gui-live-20261215.json",
       verifyLiveOvmfSecureBootEvidence:
         "node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json",
+      verifyZygoteArtOracleEvidence:
+        "node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json",
     },
   };
 }
@@ -2204,6 +2334,41 @@ export async function run7735hsP5ReadinessSuite(
   );
 
   // -------------------------------------------------------------------------
+  // Gate J: tools/verify-zygote-art-dex-oracle.mts --mode dry-run + committed live Cuttlefish JSON
+  // (verifies live Android 17 Zygote64/system_server, dalvikvm64 DEX 035 parity, pm + APK v2/v3)
+  // -------------------------------------------------------------------------
+  const zygoteArtOracleDryRun =
+    options.zygoteArtOracleDryRunOverride ??
+    runZygoteArtDexOracleVerification({ repoRoot, mode: "dry-run" });
+
+  verifyZygoteArtOracleChildReceipt(zygoteArtOracleDryRun, {
+    repoRoot,
+    context: "gateJ_zygoteArtDexOracle.dryRun",
+    expectedManifestCid: manifest.manifestCid,
+    requireLiveExecution: false,
+  });
+
+  const zygoteArtOracleEvidenceRel =
+    options.zygoteArtOracleEvidencePath ?? DEFAULT_ZYGOTE_ART_ORACLE_EVIDENCE_REL;
+  const zygoteArtOracleEvidenceAbs = resolve(repoRoot, zygoteArtOracleEvidenceRel);
+  const zygoteArtOracleCommittedRaw = readFileSync(zygoteArtOracleEvidenceAbs, "utf8");
+  assertNoSecretMaterialInReceipt(zygoteArtOracleCommittedRaw);
+  const zygoteArtOracleEvidenceSha256 = sha256Utf8(zygoteArtOracleCommittedRaw);
+  const zygoteArtOracleCommitted =
+    options.zygoteArtOracleCommittedOverride ??
+    (JSON.parse(zygoteArtOracleCommittedRaw) as ZygoteArtOracleReceiptOutput);
+
+  const verifiedZygoteArtCommitted = verifyZygoteArtOracleChildReceipt(
+    zygoteArtOracleCommitted,
+    {
+      repoRoot,
+      context: "gateJ_zygoteArtDexOracle.committed",
+      expectedManifestCid: manifest.manifestCid,
+      requireLiveExecution: true,
+    },
+  );
+
+  // -------------------------------------------------------------------------
   // Gate D: tools/aosp-oracle-harness.mts + 36-Surface Conformance Matrix
   // -------------------------------------------------------------------------
   const aospOracle =
@@ -2220,6 +2385,7 @@ export async function run7735hsP5ReadinessSuite(
     verifiedHeadlessUiShellSurfaceIds,
     verifiedCuttlefishGuiCommitted.verifiedInteractiveGuiSurfaceIds,
     verifiedLiveOvmfSecbootCommitted.liveTrialsPassedCount === 3,
+    verifiedZygoteArtCommitted.verifiedSurfaceIds,
   );
 
   // -------------------------------------------------------------------------
@@ -2471,6 +2637,34 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
+    zygoteArtOracleDryRun: {
+      gate: "J",
+      role: "zygote-art-dex-oracle-dry-run",
+      toolOrArtifact: "tools/verify-zygote-art-dex-oracle.mts --mode dry-run",
+      receiptCid: zygoteArtOracleDryRun.receiptCid,
+      receiptCidType: zygoteArtOracleDryRun.receiptCidType,
+      dagCborSha256: zygoteArtOracleDryRun.dagCborSha256,
+      dagCborByteLength: zygoteArtOracleDryRun.dagCborByteLength,
+      evidenceLevel: zygoteArtOracleDryRun.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
+    zygoteArtOracleCommitted: {
+      gate: "J",
+      role: "zygote-art-dex-oracle-committed-live-cuttlefish-evidence",
+      toolOrArtifact: zygoteArtOracleEvidenceRel,
+      receiptCid: zygoteArtOracleCommitted.receiptCid,
+      receiptCidType: zygoteArtOracleCommitted.receiptCidType,
+      dagCborSha256: zygoteArtOracleCommitted.dagCborSha256,
+      dagCborByteLength: zygoteArtOracleCommitted.dagCborByteLength,
+      evidenceLevel: zygoteArtOracleCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
   };
 
   const payload: ReadinessSuitePayload = {
@@ -2490,7 +2684,14 @@ export async function run7735hsP5ReadinessSuite(
     physicalSectorBytes: 4096,
     reject4Kn: true,
     handanTocScope: "codex:KOTOBA-1045",
-    linearRefs: ["KOTOBA-1045", "KOTOBA-1036", "KOTOBA-1051", "KOTOBA-1052", "KOTOBA-296"],
+    linearRefs: [
+      "KOTOBA-1050",
+      "KOTOBA-1045",
+      "KOTOBA-1036",
+      "KOTOBA-1051",
+      "KOTOBA-1052",
+      "KOTOBA-296",
+    ],
     adrRefs: ["ADR-0026-D18", "ADR-0011", "ADR-2608130100", "ADR-0093"],
     sourceBindings: {
       profilePath: bundle.profilePath,
@@ -2509,6 +2710,8 @@ export async function run7735hsP5ReadinessSuite(
       cuttlefishGuiEvidenceSha256,
       liveOvmfSecureBootEvidencePath: liveOvmfSecureBootEvidenceRel,
       liveOvmfSecureBootEvidenceSha256,
+      zygoteArtOracleEvidencePath: zygoteArtOracleEvidenceRel,
+      zygoteArtOracleEvidenceSha256,
     },
     childReceipts,
     gates: {
@@ -2686,13 +2889,44 @@ export async function run7735hsP5ReadinessSuite(
         strictHardwareVerified: false,
         requiresOwnerPhysicalGate: true,
       },
+      gateJ_zygoteArtDexOracle: {
+        passed: true,
+        dryRunReceiptCid: zygoteArtOracleDryRun.receiptCid,
+        committedReceiptCid: zygoteArtOracleCommitted.receiptCid,
+        committedMode: "live-gad-cuttlefish",
+        committedStatus: "live-cuttlefish-zygote-art-dex-verified",
+        evidenceLevel: "cuttlefish",
+        targetSerial: zygoteArtOracleCommitted.liveExecution.targetIdentity!.serial,
+        targetProductDevice: zygoteArtOracleCommitted.liveExecution.targetIdentity!.productDevice,
+        targetBuildRelease: zygoteArtOracleCommitted.liveExecution.targetIdentity!.buildRelease,
+        zygote64Pid: zygoteArtOracleCommitted.liveExecution.j1ZygoteTopology!.zygote64Pid,
+        systemServerPid: zygoteArtOracleCommitted.liveExecution.j1ZygoteTopology!.systemServerPid,
+        appProcess64ElfMachine:
+          zygoteArtOracleCommitted.liveExecution.j1ZygoteTopology!.appProcess64ElfMachine,
+        aospDexVmOpcodeCount: 16,
+        dalvikVmPositiveParityCount:
+          zygoteArtOracleCommitted.summary.dalvikVmPositiveParityCount,
+        dalvikVmNegativeRefusedCount:
+          zygoteArtOracleCommitted.summary.dalvikVmNegativeRefusedCount,
+        remoteTmpCleanupVerified: true,
+        liveApkPath:
+          zygoteArtOracleCommitted.liveExecution.j3PmAndApkSigning!.liveSystemApk.apkPath,
+        liveApkHasV2AndV3Schemes: true,
+        verifiedSurfaceIds: [...zygoteArtOracleCommitted.liveExecution.verifiedSurfaceIds],
+        negativeSelfCheckCount: zygoteArtOracleCommitted.negativeSelfChecks.count,
+        zeroPrivateKeyMaterialConfirmed: true,
+        forbiddenTokensAbsent: true,
+        physicalScorePct: 0,
+        strictHardwareVerified: false,
+        requiresOwnerPhysicalGate: true,
+      },
     },
     lineage24ConformanceMatrix,
     ownerPhysicalHandoff,
     summary: {
-      allNineGatesPassed: true,
-      gateCount: 9,
-      verifiedChildReceiptCount: 16,
+      allTenGatesPassed: true,
+      gateCount: 10,
+      verifiedChildReceiptCount: 18,
       scorecardRowCount: 55,
       scorecardWeightSum: 100,
       lineage24SurfaceCount: 36,
@@ -2714,12 +2948,16 @@ export async function run7735hsP5ReadinessSuite(
         lineage24ConformanceMatrix.interactiveCuttlefishGuiVerifiedCount,
       uiShellContractCheckCount: uiShellContractsCommitted.summary.totalChecks,
       liveOvmfSecureBootTrialsPassedCount: 3,
+      liveZygoteArtPositiveParityCount:
+        zygoteArtOracleCommitted.summary.dalvikVmPositiveParityCount,
+      liveZygoteArtNegativeRefusedCount:
+        zygoteArtOracleCommitted.summary.dalvikVmNegativeRefusedCount,
       zeroPrivateKeyMaterialConfirmed: true,
       physicalScorePct: 0,
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
-    note: "Composite pre-hardware P5 readiness receipt orchestrating all 9 7735HS x LineageOS 24 sub-gates (Gates A-I, 16 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, and Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof). 36-surface breakdown advances honestly to 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / ADR-0011 / ADR-0093).",
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 10 7735HS x LineageOS 24 sub-gates (Gates A-J, 18 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, and Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / ADR-0011 / ADR-0093).",
   };
 
   assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
@@ -2860,6 +3098,8 @@ export function verify7735hsP5ReadinessReceipt(
     ["cuttlefishGuiCommitted", cr.cuttlefishGuiCommitted],
     ["liveOvmfSecureBootDryRun", cr.liveOvmfSecureBootDryRun],
     ["liveOvmfSecureBootCommitted", cr.liveOvmfSecureBootCommitted],
+    ["zygoteArtOracleDryRun", cr.zygoteArtOracleDryRun],
+    ["zygoteArtOracleCommitted", cr.zygoteArtOracleCommitted],
   ];
   for (const [name, child] of allChildEntries) {
     assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
@@ -3091,6 +3331,51 @@ export function verify7735hsP5ReadinessReceipt(
     );
   }
 
+  // Deterministic Gate J dry-run + committed live Cuttlefish Zygote/ART/DEX/APK CID cross-checks
+  const canonicalZygoteArtDryRun = runZygoteArtDexOracleVerification({
+    repoRoot,
+    mode: "dry-run",
+  });
+  if (
+    cr.zygoteArtOracleDryRun.receiptCid !== canonicalZygoteArtDryRun.receiptCid ||
+    receipt.gates.gateJ_zygoteArtDexOracle.dryRunReceiptCid !== canonicalZygoteArtDryRun.receiptCid
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Gate J Zygote/ART oracle dry-run CID mismatch: receipt=${cr.zygoteArtOracleDryRun.receiptCid}, canonical=${canonicalZygoteArtDryRun.receiptCid}.`,
+    );
+  }
+  const zygoteArtRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.zygoteArtOracleEvidencePath),
+    "utf8",
+  );
+  const zygoteArtParsed = JSON.parse(zygoteArtRaw) as ZygoteArtOracleReceiptOutput;
+  verifyZygoteArtOracleChildReceipt(zygoteArtParsed, {
+    repoRoot,
+    context: "verify.zygoteArtOracleCommitted",
+    expectedManifestCid: canonicalManifest.manifestCid,
+    requireLiveExecution: true,
+  });
+  if (
+    cr.zygoteArtOracleCommitted.receiptCid !== zygoteArtParsed.receiptCid ||
+    receipt.sourceBindings.zygoteArtOracleEvidenceSha256 !== sha256Utf8(zygoteArtRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Gate J Zygote/ART oracle evidence CID/SHA mismatch: receipt=${cr.zygoteArtOracleCommitted.receiptCid}, disk=${zygoteArtParsed.receiptCid}.`,
+    );
+  }
+  if (
+    receipt.summary?.allTenGatesPassed !== true ||
+    receipt.summary.gateCount !== 10 ||
+    receipt.summary.verifiedChildReceiptCount !== 18
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      "Composite readiness summary must confirm allTenGatesPassed=true, gateCount=10, and verifiedChildReceiptCount=18.",
+    );
+  }
+
   // 6. Validate all 36 LineageOS 24 surfaces in conformance matrix
   const matrix = receipt.lineage24ConformanceMatrix;
   if (
@@ -3278,7 +3563,10 @@ export function parseReadinessCliArgs(argv: string[]): ParsedReadinessCliArgs {
       strict: true,
       allowPositionals: false,
       options: {
+        mode: { type: "string" },
         "dry-run": { type: "boolean", default: false },
+        write: { type: "string" },
+        "write-evidence": { type: "string" },
         out: { type: "string" },
         verify: { type: "string" },
         "vm-kind": { type: "string" },
@@ -3292,9 +3580,30 @@ export function parseReadinessCliArgs(argv: string[]): ParsedReadinessCliArgs {
     throw new P5ReadinessSuiteError("ERR_UNKNOWN_FLAG", `Fail-closed CLI parse error: ${msg}`);
   }
 
+  let dryRun = Boolean(parsed.values["dry-run"]);
+  if (typeof parsed.values.mode === "string") {
+    if (parsed.values.mode !== "dry-run" && parsed.values.mode !== "seal") {
+      throw new P5ReadinessSuiteError(
+        "ERR_UNKNOWN_FLAG",
+        `Unsupported --mode '${parsed.values.mode}': expected 'dry-run' or 'seal'.`,
+      );
+    }
+    dryRun = parsed.values.mode === "dry-run";
+  }
+
+  const writePath =
+    typeof parsed.values.write === "string"
+      ? parsed.values.write
+      : typeof parsed.values["write-evidence"] === "string"
+        ? parsed.values["write-evidence"]
+        : null;
+  const outPath =
+    writePath ?? (typeof parsed.values.out === "string" ? parsed.values.out : null);
+
   return {
-    dryRun: Boolean(parsed.values["dry-run"]),
-    outPath: typeof parsed.values.out === "string" ? parsed.values.out : null,
+    dryRun,
+    hasExplicitWrite: writePath !== null,
+    outPath,
     verifyPath: typeof parsed.values.verify === "string" ? parsed.values.verify : null,
   };
 }
@@ -3334,7 +3643,7 @@ export async function runReadinessSuiteCli(
     dryRun: cli.dryRun,
   });
 
-  if (cli.outPath && !cli.dryRun) {
+  if (cli.outPath && (cli.hasExplicitWrite || !cli.dryRun)) {
     const absOut = resolve(cli.outPath);
     const jsonText = `${JSON.stringify(output, null, 2)}\n`;
     assertNoSecretMaterialInReceipt(jsonText);

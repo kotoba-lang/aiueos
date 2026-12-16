@@ -35,6 +35,10 @@ import {
   type LiveOvmfSecureBootReceiptOutput,
 } from "./verify-live-ovmf-secureboot.mts";
 import {
+  runZygoteArtDexOracleVerification,
+  type ZygoteArtOracleReceiptOutput,
+} from "./verify-zygote-art-dex-oracle.mts";
+import {
   CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
   DEFAULT_CUTTLEFISH_GUI_EVIDENCE_REL,
   DEFAULT_GAP_CLOSURE_EVIDENCE_REL,
@@ -42,6 +46,7 @@ import {
   DEFAULT_LIVE_QEMU_EVIDENCE_REL,
   DEFAULT_SECURE_BOOT_EVIDENCE_REL,
   DEFAULT_UI_SHELL_CONTRACTS_EVIDENCE_REL,
+  DEFAULT_ZYGOTE_ART_ORACLE_EVIDENCE_REL,
   P5ReadinessSuiteError,
   PHYSICAL_HANDOFF_SCHEMA,
   READINESS_RECEIPT_CID_TYPE,
@@ -85,7 +90,7 @@ async function assertAsyncSuiteErrorCode(
   });
 }
 
-test("full 9-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
+test("full 10-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const run1 = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -195,15 +200,31 @@ test("full 9-gate 7735HS P5 readiness suite produces reproducible verifiable DAG
   assert.equal(run1.gates.gateI_liveOvmfSecureBoot.physicalScorePct, 0);
   assert.equal(run1.gates.gateI_liveOvmfSecureBoot.strictHardwareVerified, false);
   assert.equal(run1.gates.gateI_liveOvmfSecureBoot.requiresOwnerPhysicalGate, true);
-  assert.equal(run1.summary.allNineGatesPassed, true);
-  assert.equal(run1.summary.gateCount, 9);
-  assert.equal(run1.summary.verifiedChildReceiptCount, 16);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.passed, true);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.evidenceLevel, "cuttlefish");
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.targetSerial, "127.0.0.1:6520");
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.targetProductDevice, "vsoc_x86_64_only");
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.targetBuildRelease, "17");
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.appProcess64ElfMachine, 62);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.aospDexVmOpcodeCount, 16);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.dalvikVmPositiveParityCount, 5);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.dalvikVmNegativeRefusedCount, 4);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.remoteTmpCleanupVerified, true);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.liveApkHasV2AndV3Schemes, true);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.physicalScorePct, 0);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.strictHardwareVerified, false);
+  assert.equal(run1.gates.gateJ_zygoteArtDexOracle.requiresOwnerPhysicalGate, true);
+  assert.equal(run1.summary.allTenGatesPassed, true);
+  assert.equal(run1.summary.gateCount, 10);
+  assert.equal(run1.summary.verifiedChildReceiptCount, 18);
   assert.equal(run1.summary.implementedInOracleOrQemuCount, 31);
   assert.equal(run1.summary.remainingPreHardwareEngineeringGapCount, 0);
   assert.equal(run1.summary.requiresPhysical7735hsOrThirdPartyReadbackCount, 5);
   assert.equal(run1.summary.headlessProtocolContractVerifiedCount, 3);
   assert.equal(run1.summary.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(run1.summary.liveOvmfSecureBootTrialsPassedCount, 3);
+  assert.equal(run1.summary.liveZygoteArtPositiveParityCount, 5);
+  assert.equal(run1.summary.liveZygoteArtNegativeRefusedCount, 4);
   assert.equal(run1.ownerPhysicalHandoff.physicalScorePct, 0);
   assert.equal(run1.ownerPhysicalHandoff.strictHardwareVerified, false);
   assert.equal(run1.ownerPhysicalHandoff.requiresOwnerPhysicalGate, true);
@@ -357,7 +378,7 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
   );
 });
 
-test("fail-closed: rejects tampered child receipt CIDs across all 9 sub-gates and tampered composite receipt", async () => {
+test("fail-closed: rejects tampered child receipt CIDs across all 10 sub-gates and tampered composite receipt", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const tamperedCid = "bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
@@ -618,6 +639,40 @@ test("fail-closed: rejects tampered child receipt CIDs across all 9 sub-gates an
     "ERR_CHILD_RECEIPT_CID_MISMATCH",
   );
 
+  // Gate J (dry-run): tampered Zygote/ART oracle dry-run CID
+  const badZygoteArtDryRun = structuredClone(
+    runZygoteArtDexOracleVerification({ repoRoot: REPO_ROOT, mode: "dry-run" }),
+  );
+  badZygoteArtDryRun.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        zygoteArtOracleDryRunOverride: badZygoteArtDryRun,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate J (committed): tampered committed Zygote/ART oracle CID
+  const badZygoteArtCommitted = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, DEFAULT_ZYGOTE_ART_ORACLE_EVIDENCE_REL), "utf8"),
+  ) as ZygoteArtOracleReceiptOutput;
+  badZygoteArtCommitted.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        zygoteArtOracleCommittedOverride: badZygoteArtCommitted,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
   // Post-seal composite receipt tamper
   const validReceipt = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -761,12 +816,14 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(dryJson.physicalScorePct, 0);
   assert.equal(dryJson.strictHardwareVerified, false);
   assert.equal(dryJson.requiresOwnerPhysicalGate, true);
-  assert.equal(dryJson.summary.allNineGatesPassed, true);
-  assert.equal(dryJson.summary.gateCount, 9);
-  assert.equal(dryJson.summary.verifiedChildReceiptCount, 16);
+  assert.equal(dryJson.summary.allTenGatesPassed, true);
+  assert.equal(dryJson.summary.gateCount, 10);
+  assert.equal(dryJson.summary.verifiedChildReceiptCount, 18);
   assert.equal(dryJson.summary.headlessProtocolContractVerifiedCount, 3);
   assert.equal(dryJson.summary.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(dryJson.summary.liveOvmfSecureBootTrialsPassedCount, 3);
+  assert.equal(dryJson.summary.liveZygoteArtPositiveParityCount, 5);
+  assert.equal(dryJson.summary.liveZygoteArtNegativeRefusedCount, 4);
 
   const tmpDir = mkdtempSync(join(tmpdir(), "aiueos-readiness-suite-test-"));
   try {
@@ -794,6 +851,22 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
     assert.equal(verified.physicalScorePct, 0);
     assert.equal(verified.strictHardwareVerified, false);
     assert.equal(verified.requiresOwnerPhysicalGate, true);
+
+    const dryWriteFile = join(tmpDir, "readiness-dry-write.json");
+    const dryWriteStdout = execFileSync(
+      process.execPath,
+      [SUITE_SCRIPT_PATH, "--mode", "dry-run", "--write", dryWriteFile],
+      { encoding: "utf8" },
+    );
+    const dryWritten = JSON.parse(dryWriteStdout) as ReadinessSuiteOutput;
+    assert.equal(dryWritten.mode, "dry-run");
+    const verifyDryWrite = JSON.parse(
+      execFileSync(process.execPath, [SUITE_SCRIPT_PATH, "--verify", dryWriteFile], {
+        encoding: "utf8",
+      }),
+    ) as { verified: boolean; receiptCid: string };
+    assert.equal(verifyDryWrite.verified, true);
+    assert.equal(verifyDryWrite.receiptCid, dryWritten.receiptCid);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -827,15 +900,17 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261215.json
   assert.equal(receipt.logicalSectorBytes, 512);
   assert.equal(receipt.reject4Kn, true);
   assert.equal(receipt.vmKind, "awai-vm-android");
-  assert.equal(receipt.summary.allNineGatesPassed, true);
-  assert.equal(receipt.summary.gateCount, 9);
-  assert.equal(receipt.summary.verifiedChildReceiptCount, 16);
+  assert.equal(receipt.summary.allTenGatesPassed, true);
+  assert.equal(receipt.summary.gateCount, 10);
+  assert.equal(receipt.summary.verifiedChildReceiptCount, 18);
   assert.equal(receipt.summary.implementedInOracleOrQemuCount, 31);
   assert.equal(receipt.summary.remainingPreHardwareEngineeringGapCount, 0);
   assert.equal(receipt.summary.requiresPhysical7735hsOrThirdPartyReadbackCount, 5);
   assert.equal(receipt.summary.headlessProtocolContractVerifiedCount, 3);
   assert.equal(receipt.summary.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(receipt.summary.liveOvmfSecureBootTrialsPassedCount, 3);
+  assert.equal(receipt.summary.liveZygoteArtPositiveParityCount, 5);
+  assert.equal(receipt.summary.liveZygoteArtNegativeRefusedCount, 4);
   assert.equal(receipt.lineage24ConformanceMatrix.counts.implementedInOracleOrQemu, 31);
   assert.equal(receipt.lineage24ConformanceMatrix.counts.remainingPreHardwareEngineeringGap, 0);
   assert.equal(receipt.lineage24ConformanceMatrix.counts.requiresPhysical7735hsOrThirdPartyReadback, 5);
@@ -853,6 +928,11 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261215.json
   assert.equal(receipt.gates.gateI_liveOvmfSecureBoot.passed, true);
   assert.equal(receipt.gates.gateI_liveOvmfSecureBoot.liveTrialsPassedCount, 3);
   assert.equal(receipt.gates.gateI_liveOvmfSecureBoot.keyCustodyPosture, "ZERO_PRIVATE_KEYS");
+  assert.equal(receipt.gates.gateJ_zygoteArtDexOracle.passed, true);
+  assert.equal(receipt.gates.gateJ_zygoteArtDexOracle.dalvikVmPositiveParityCount, 5);
+  assert.equal(receipt.gates.gateJ_zygoteArtDexOracle.dalvikVmNegativeRefusedCount, 4);
+  assert.equal(receipt.gates.gateJ_zygoteArtDexOracle.remoteTmpCleanupVerified, true);
+  assert.equal(receipt.gates.gateJ_zygoteArtDexOracle.liveApkHasV2AndV3Schemes, true);
   assert.equal(receipt.summary.scorecardRowCount, 55);
   assert.equal(receipt.summary.scorecardWeightSum, 100);
   assert.equal(receipt.summary.lineage24SurfaceCount, 36);

@@ -448,7 +448,9 @@ test("real live QEMU + EDK2 OVMF smoke (runs when local qemu-system-x86_64 and O
     return;
   }
 
-  const live = await run7735hsLiveQemu(["--live"], { repoRoot: REPO_ROOT });
+  const live = await run7735hsLiveQemu(["--live", "--max-wait-ms", "25000"], {
+    repoRoot: REPO_ROOT,
+  });
   assert.equal(live.mode, "live");
   assert.equal(live.evidenceLevel, "qemu");
   assert.equal(live.physicalScorePct, 0);

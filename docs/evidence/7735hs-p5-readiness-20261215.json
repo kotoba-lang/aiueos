@@ -1,11 +1,11 @@
 {
-  "receiptCid": "bafyreie7dix3wmbsfpfo6ijivvza3dhtndnhkkg3itbu45l6sqrfkco7yy",
+  "receiptCid": "bafyreiart5dqhvavcetvnbucltbndvvw3i3pzhgu2y2w5i2veo326rygx4",
   "receiptCidType": ":cid/p5-7735hs-readiness-suite-receipt",
-  "dagCborSha256": "9f1a2fbb30322bcaef2128ad720d8cf368da7528db44c34e757e94225509dfc6",
-  "dagCborByteLength": 55829,
+  "dagCborSha256": "119f4703d41511275686825cc2d1d6b6da36fc9cd4d6356ea35523b7af4706bf",
+  "dagCborByteLength": 58613,
   "schema": "aiueos.7735hs-p5-readiness-receipt.v1",
   "cidType": ":cid/p5-7735hs-readiness-suite-receipt",
-  "mode": "seal",
+  "mode": "dry-run",
   "evidenceLevel": "pre-hardware-composite",
   "physicalScorePct": 0,
   "strictHardwareVerified": false,
@@ -20,6 +20,7 @@
   "reject4Kn": true,
   "handanTocScope": "codex:KOTOBA-1045",
   "linearRefs": [
+    "KOTOBA-1050",
     "KOTOBA-1045",
     "KOTOBA-1036",
     "KOTOBA-1051",
@@ -48,7 +49,9 @@
     "cuttlefishGuiEvidencePath": "docs/evidence/7735hs-cuttlefish-gui-live-20261215.json",
     "cuttlefishGuiEvidenceSha256": "f00d773cd2294177662c1f2b141f75633212b61521f746b5a3cd6f085f90075c",
     "liveOvmfSecureBootEvidencePath": "docs/evidence/7735hs-live-ovmf-secureboot-20261215.json",
-    "liveOvmfSecureBootEvidenceSha256": "54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5"
+    "liveOvmfSecureBootEvidenceSha256": "54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5",
+    "zygoteArtOracleEvidencePath": "docs/evidence/7735hs-zygote-art-oracle-20261216.json",
+    "zygoteArtOracleEvidenceSha256": "4e06e909ad78d2f759896b312e3de4287841fad4f3536037e6f4ac4a27491681"
   },
   "childReceipts": {
     "manifest": {
@@ -97,9 +100,9 @@
       "gate": "C",
       "role": "secureboot-avb2-dry-run",
       "toolOrArtifact": "tools/verify-7735hs-secure-boot-avb.mts --dry-run",
-      "receiptCid": "bafyreiex3voga6sckgf5tjifg4s75lngjzm535yhnnmeck56x7gjw2qmnu",
+      "receiptCid": "bafyreic3uqjj43rzpnija6tlezcvpbxj6ughktymynk3zy725r54jagfsq",
       "receiptCidType": ":cid/p5-7735hs-secureboot-avb2-receipt",
-      "dagCborSha256": "97dd5c607a42518bd9a5053725feada64e59ddf7076b58412bbebfcc9b6a0c6d",
+      "dagCborSha256": "5ba4129e6e397b50907a6b26455786e9f50c754f0cc355bce3faec7bc480c594",
       "dagCborByteLength": 6797,
       "evidenceLevel": "crypto-sim",
       "cidVerified": true,
@@ -274,6 +277,34 @@
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
       "requiresOwnerPhysicalGate": true
+    },
+    "zygoteArtOracleDryRun": {
+      "gate": "J",
+      "role": "zygote-art-dex-oracle-dry-run",
+      "toolOrArtifact": "tools/verify-zygote-art-dex-oracle.mts --mode dry-run",
+      "receiptCid": "bafyreiadtkhgysvbetsqw6prng4nhzaldh5myhozecbhuvhc7uzcm7emka",
+      "receiptCidType": ":cid/p5-7735hs-zygote-art-oracle-receipt",
+      "dagCborSha256": "039a8e6c4aa124e50b79f169b8d3e40b19facc1dd920827a54e2fd32267c8c50",
+      "dagCborByteLength": 4989,
+      "evidenceLevel": "cuttlefish",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "zygoteArtOracleCommitted": {
+      "gate": "J",
+      "role": "zygote-art-dex-oracle-committed-live-cuttlefish-evidence",
+      "toolOrArtifact": "docs/evidence/7735hs-zygote-art-oracle-20261216.json",
+      "receiptCid": "bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u",
+      "receiptCidType": ":cid/p5-7735hs-zygote-art-oracle-receipt",
+      "dagCborSha256": "fd9d04cf13e6d57eb8c226eb022fcf9464d17abfbc3a46b382b122b2ca3cafed",
+      "dagCborByteLength": 11459,
+      "evidenceLevel": "cuttlefish",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
     }
   },
   "gates": {
@@ -317,7 +348,7 @@
     },
     "gateC_secureBootAvb2": {
       "passed": true,
-      "dryRunReceiptCid": "bafyreiex3voga6sckgf5tjifg4s75lngjzm535yhnnmeck56x7gjw2qmnu",
+      "dryRunReceiptCid": "bafyreic3uqjj43rzpnija6tlezcvpbxj6ughktymynk3zy725r54jagfsq",
       "committedReceiptCid": "bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e",
       "evidenceLevel": "crypto-sim",
       "uefiSecureBootKeyHierarchy": [
@@ -470,6 +501,37 @@
       "signedEfiSha256": "493bb725e801b4a6d84afa01dc390eab234b5ef5160f787b3c30e3a2b3bab8e1",
       "tamperedEfiSha256": "c22e778363993d670cadae23dd1c21e46b410d14ca6f1134448a3a34188f8118",
       "negativeSelfCheckCount": 6,
+      "zeroPrivateKeyMaterialConfirmed": true,
+      "forbiddenTokensAbsent": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "gateJ_zygoteArtDexOracle": {
+      "passed": true,
+      "dryRunReceiptCid": "bafyreiadtkhgysvbetsqw6prng4nhzaldh5myhozecbhuvhc7uzcm7emka",
+      "committedReceiptCid": "bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u",
+      "committedMode": "live-gad-cuttlefish",
+      "committedStatus": "live-cuttlefish-zygote-art-dex-verified",
+      "evidenceLevel": "cuttlefish",
+      "targetSerial": "127.0.0.1:6520",
+      "targetProductDevice": "vsoc_x86_64_only",
+      "targetBuildRelease": "17",
+      "zygote64Pid": 612,
+      "systemServerPid": 862,
+      "appProcess64ElfMachine": 62,
+      "aospDexVmOpcodeCount": 16,
+      "dalvikVmPositiveParityCount": 5,
+      "dalvikVmNegativeRefusedCount": 4,
+      "remoteTmpCleanupVerified": true,
+      "liveApkPath": "/system/app/BookmarkProvider/BookmarkProvider.apk",
+      "liveApkHasV2AndV3Schemes": true,
+      "verifiedSurfaceIds": [
+        "L6.1-apk-sig-block-v2-framing",
+        "L6.2-dex-035-039-041-adler32",
+        "L6.3-art-kotoba-isolation-boundary"
+      ],
+      "negativeSelfCheckCount": 14,
       "zeroPrivateKeyMaterialConfirmed": true,
       "forbiddenTokensAbsent": true,
       "physicalScorePct": 0,
@@ -1219,12 +1281,13 @@
         "oracleVectorFamily": "apk-signing-block-v2-framing",
         "oracleVectorFamilyPassed": true,
         "evidenceGates": [
-          "gateD_aospOracleAndLineage24Matrix"
+          "gateD_aospOracleAndLineage24Matrix",
+          "gateJ_zygoteArtDexOracle"
         ],
         "mappedScorecardRows": [
           "G1"
         ],
-        "rationale": "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5.",
+        "rationale": "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5 AND live Cuttlefish pm + v2/v3 APK Signing Block inspection (Gate J).",
         "headlessProtocolContractVerified": false,
         "interactiveCuttlefishGuiVerified": false,
         "gapVerifierChecksPassed": false,
@@ -1243,13 +1306,14 @@
         "oracleVectorFamily": "dex-header-and-adler32",
         "oracleVectorFamilyPassed": true,
         "evidenceGates": [
-          "gateD_aospOracleAndLineage24Matrix"
+          "gateD_aospOracleAndLineage24Matrix",
+          "gateJ_zygoteArtDexOracle"
         ],
         "mappedScorecardRows": [
           "G1",
           "G2"
         ],
-        "rationale": "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus corruption refusal proven in aosp-oracle-harness Family 6.",
+        "rationale": "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus live gad Cuttlefish dalvikvm64 bit-exact execution parity against 16-opcode aosp_dex_art_vm (5/5 positive, 4/4 negative fail-closed) proven in oracle Family 6 and Gate J.",
         "headlessProtocolContractVerified": false,
         "interactiveCuttlefishGuiVerified": false,
         "gapVerifierChecksPassed": false,
@@ -1270,13 +1334,14 @@
         "evidenceGates": [
           "gateA_manifest",
           "gateD_aospOracleAndLineage24Matrix",
-          "gateF_lineage24GapSurfaceVerifiers"
+          "gateF_lineage24GapSurfaceVerifiers",
+          "gateJ_zygoteArtDexOracle"
         ],
         "mappedScorecardRows": [
           "G2",
           "E7"
         ],
-        "rationale": "Gate F proves ART OAT/VDEX/DEX 041 magic, version, and Adler-32 checksum alignment, sealed Ashmem/memfd/DMA-BUF W^X region transfer, and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation with zero Otehon runtime fallback.",
+        "rationale": "Gate F proves ART OAT/VDEX/DEX 041 alignment and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation AND Gate J verifies live gad Cuttlefish zygote64/system_server privilege topology, app_process64 ELF64, and dalvikvm64 differential isolation with zero Otehon runtime fallback.",
         "headlessProtocolContractVerified": false,
         "interactiveCuttlefishGuiVerified": false,
         "gapVerifierChecksPassed": true,
@@ -1628,6 +1693,7 @@
       "headlessProtocolContractNeverCountsAsPhysical": true,
       "headlessProtocolContractNeverCountsAsInteractiveGui": true,
       "liveOvmfSecbootNeverCountsAsPhysical": true,
+      "liveZygoteArtOracleNeverCountsAsPhysical": true,
       "unverifiedEqualsUnachieved": true,
       "reject4KnLogicalSectors": true,
       "rejectRetiredLinuxVm": true,
@@ -1741,13 +1807,14 @@
       "verifyGapClosureEvidence": "node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json",
       "verifyUiShellContractsEvidence": "node tools/verify-lineageos24-ui-shell-contracts.mts --verify docs/evidence/7735hs-ui-shell-contracts-20261215.json",
       "verifyCuttlefishGuiEvidence": "node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-cuttlefish-gui-live-20261215.json",
-      "verifyLiveOvmfSecureBootEvidence": "node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json"
+      "verifyLiveOvmfSecureBootEvidence": "node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json",
+      "verifyZygoteArtOracleEvidence": "node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json"
     }
   },
   "summary": {
-    "allNineGatesPassed": true,
-    "gateCount": 9,
-    "verifiedChildReceiptCount": 16,
+    "allTenGatesPassed": true,
+    "gateCount": 10,
+    "verifiedChildReceiptCount": 18,
     "scorecardRowCount": 55,
     "scorecardWeightSum": 100,
     "lineage24SurfaceCount": 36,
@@ -1764,10 +1831,12 @@
     "interactiveCuttlefishGuiVerifiedCount": 3,
     "uiShellContractCheckCount": 32,
     "liveOvmfSecureBootTrialsPassedCount": 3,
+    "liveZygoteArtPositiveParityCount": 5,
+    "liveZygoteArtNegativeRefusedCount": 4,
     "zeroPrivateKeyMaterialConfirmed": true,
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
     "requiresOwnerPhysicalGate": true
   },
-  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 9 7735HS x LineageOS 24 sub-gates (Gates A-I, 16 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, and Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof). 36-surface breakdown advances honestly to 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / ADR-0011 / ADR-0093)."
+  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 10 7735HS x LineageOS 24 sub-gates (Gates A-J, 18 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, and Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / ADR-0011 / ADR-0093)."
 }
