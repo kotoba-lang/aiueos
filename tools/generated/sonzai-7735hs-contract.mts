@@ -1,7 +1,7 @@
 // DO NOT EDIT BY HAND.
 // Generated deterministically by tools/sonzai-aiueos-codegen.mts from canonical S-form ontologies:
 //   - ontology/aiueos-7735hs-sonzai.kotoba (:cid/ontology = bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u)
-//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreie354fgyg5gi5mdqs2vqpka5a2q2f6u2wkhwzms6uns73bnvi7tj4)
+//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreifk4wrdb32cizxfwjyguvu2jtcn3ywzaumm77rh2e5gzatxhotrvu)
 
 export const SONZAI_CONTRACT_SCHEMA = "aiueos.sonzai-7735hs-contract.v1" as const;
 export const OAC_SCHEMA_VERSION = "kotoba/oac/v1" as const;
@@ -24,9 +24,9 @@ export const SONZAI_ONTOLOGY_PROVENANCE = {
   "aospCompat": {
     "moduleName": "aiueos.aosp.compat.sonzai",
     "relPath": "ontology/aiueos-aosp-compat-sonzai.kotoba",
-    "ontologyCid": "bafyreie354fgyg5gi5mdqs2vqpka5a2q2f6u2wkhwzms6uns73bnvi7tj4",
-    "dagCborSha256": "9bef0a6c1ba64758384b5583d40e8350d17d4d5947b6592f51b2fec2daa3f34f",
-    "dagCborByteLength": 60462,
+    "ontologyCid": "bafyreifk4wrdb32cizxfwjyguvu2jtcn3ywzaumm77rh2e5gzatxhotrvu",
+    "dagCborSha256": "aae5a230ef42466e5b2706a569a4cc4dde2d90518cffe27d13a6c82773ba71ad",
+    "dagCborByteLength": 67451,
     "schemaVersion": "kotoba/oac/v1",
     "sonzaiVersion": "kotoba.sonzai/v1",
     "asOf": "2026-12-16",
@@ -438,9 +438,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateB_liveQemu",
-      "gateF_lineage24GapSurfaceVerifiers"
+      "gateF_lineage24GapSurfaceVerifiers",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Live QEMU/OVMF enumerates 512e NVMe (AIUEOS7735HS) and Gate F proves SVR4 newc CPIO initramfs framing, Bionic ELF64 ET_DYN linker64 W^X/RELRO/RUNPATH contracts, USB second-install refusal, and recovery userdata isolation; physical 7735HS boot still requires owner gate.",
+    "rationale": "Live QEMU/OVMF enumerates 512e NVMe (AIUEOS7735HS), Gate F proves SVR4 newc CPIO initramfs framing, Bionic ELF64 ET_DYN linker64 W^X/RELRO/RUNPATH contracts, USB second-install refusal, and recovery userdata isolation, AND Gate K proves live gad Cuttlefish linker64 W^X/RELRO, libc.so PT_TLS, and isolated linker namespaces; physical 7735HS boot still requires owner gate.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -760,9 +761,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateB_liveQemu",
-      "gateC_secureBootAvb2"
+      "gateC_secureBootAvb2",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on.",
+    "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND live gad Cuttlefish IPv4/IPv6 default-route absence check (Gate K).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -781,9 +783,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     ],
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
-      "gateD_aospOracleAndLineage24Matrix"
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Binder IPC Parcel header framing and transaction boundary verification proven in aosp-oracle-harness Family 4.",
+    "rationale": "Binder IPC Parcel header framing and transaction boundary verification proven in aosp-oracle-harness Family 4 AND live gad Cuttlefish 365-service Binder registry inspection (Gate K).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -804,9 +807,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateC_secureBootAvb2",
-      "gateD_aospOracleAndLineage24Matrix"
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "SELinux Enforcing context intersection mapped to kotoba.grant capability policy proven in oracle Family 4 and 5-way Green-Cross verifier.",
+    "rationale": "SELinux Enforcing context intersection mapped to kotoba.grant capability policy proven in oracle Family 4, 5-way Green-Cross verifier, AND live gad Cuttlefish getenforce=Enforcing + u:r:shell:s0 parity (Gate K).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -827,9 +831,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateC_secureBootAvb2",
-      "gateD_aospOracleAndLineage24Matrix"
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "kotoba.grant default-deny permission broker (data-not-authority) proven in oracle Family 4 and 5-way Green-Cross verifier.",
+    "rationale": "kotoba.grant default-deny permission broker (data-not-authority) proven in oracle Family 4, 5-way Green-Cross verifier, AND live gad Cuttlefish Binder/SELinux default-deny differential checks (Gate K).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -874,9 +879,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateD_aospOracleAndLineage24Matrix",
-      "gateJ_zygoteArtDexOracle"
+      "gateJ_zygoteArtDexOracle",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5 AND live Cuttlefish pm + v2/v3 APK Signing Block inspection (Gate J).",
+    "rationale": "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5 AND live Cuttlefish pm + v2/v3 APK Signing Block inspection (Gate J & Gate K).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -897,9 +903,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateD_aospOracleAndLineage24Matrix",
-      "gateJ_zygoteArtDexOracle"
+      "gateJ_zygoteArtDexOracle",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus live gad Cuttlefish dalvikvm64 bit-exact execution parity against 16-opcode aosp_dex_art_vm (5/5 positive, 4/4 negative fail-closed) proven in oracle Family 6 and Gate J.",
+    "rationale": "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus live gad Cuttlefish dalvikvm64 bit-exact execution parity against 16-opcode aosp_dex_art_vm (5/5 positive, 4/4 negative fail-closed) proven in oracle Family 6, Gate J, AND Gate K.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -922,9 +929,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
       "gateA_manifest",
       "gateD_aospOracleAndLineage24Matrix",
       "gateF_lineage24GapSurfaceVerifiers",
-      "gateJ_zygoteArtDexOracle"
+      "gateJ_zygoteArtDexOracle",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Gate F proves ART OAT/VDEX/DEX 041 alignment and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation AND Gate J verifies live gad Cuttlefish zygote64/system_server privilege topology, app_process64 ELF64, and dalvikvm64 differential isolation with zero Otehon runtime fallback.",
+    "rationale": "Gate F proves ART OAT/VDEX/DEX 041 alignment and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation AND Gate J + Gate K verify live gad Cuttlefish zygote64/system_server privilege topology, app_process64/linker64 ELF64, and dalvikvm64 differential isolation with zero Otehon runtime fallback.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -948,9 +956,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateA_manifest",
-      "gateF_lineage24GapSurfaceVerifiers"
+      "gateF_lineage24GapSurfaceVerifiers",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Gate F proves SurfaceFlinger BufferQueue slot FSM, 64B-aligned sealed DMA-BUF W^X framebuffers, HWComposer viewport-clipped damage rects, cross-UID isolation, and monotonic Wayland wl_surface commit serials; physical RDNA2 display output stays gated at L3.3.",
+    "rationale": "Gate F proves SurfaceFlinger BufferQueue slot FSM, 64B-aligned sealed DMA-BUF W^X framebuffers, HWComposer viewport-clipped damage rects, cross-UID isolation, and monotonic Wayland wl_surface commit serials AND Gate K verifies live gad Cuttlefish SurfaceFlinger HWC display 0 + 1920x1080 display bounds; physical RDNA2 display output stays gated at L3.3.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1207,9 +1216,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "evidenceGates": [
       "gateA_manifest",
       "gateG_uiShellHeadlessContracts",
-      "gateH_cuttlefishInteractiveGui"
+      "gateH_cuttlefishInteractiveGui",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Gate G proves shared Browser/WebView 157 headless HTTPS/CSP/file-picker/codec/Green-Cross contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) com.android.webview 157.x valid provider, org.chromium.webview_shell, and sandboxed WebView renderer processes (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).",
+    "rationale": "Gate G proves shared Browser/WebView 157 headless HTTPS/CSP/file-picker/codec/Green-Cross contracts AND Gate H + Gate K prove live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) com.android.webview 157.x valid provider, org.chromium.webview_shell, and sandboxed WebView renderer processes (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1234,7 +1244,7 @@ export interface SonzaiP5ReadinessGateContract {
   readonly requiresOwnerPhysicalGate: true;
 }
 
-export const EXPECTED_CHILD_RECEIPT_COUNT = 18 as const;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 20 as const;
 
 export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
   {
@@ -1562,6 +1572,101 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
     "requiresOwnerPhysicalGate": true
+  },
+  {
+    "order": 11,
+    "gate": "K",
+    "gateKey": "gateK_ctsVtsDifferentialOracle",
+    "title": "Live gad Cuttlefish CTS/VTS Subset Differential Oracle (4 Domains, Read-Only)",
+    "actionRef": ":action/run-gate-k",
+    "toolPath": "tools/verify-cts-vts-differential-oracle.mts",
+    "committedEvidencePath": "docs/evidence/7735hs-cts-vts-oracle-20261216.json",
+    "expectedReceiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+    "evidenceLevels": [
+      "cuttlefish"
+    ],
+    "childReceiptKeys": [
+      "ctsVtsOracleDryRun",
+      "ctsVtsOracleCommitted"
+    ],
+    "negativeFailureCodes": [
+      "ERR_FORBIDDEN_ADB_SERIAL",
+      "ERR_CUTTLEFISH_DEVICE_MISMATCH",
+      "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+      "ERR_SELINUX_NOT_ENFORCING",
+      "ERR_KOTOBA_GRANT_DEFAULT_DENY",
+      "ERR_ELF64_WX_VIOLATION",
+      "ERR_ELF64_EXEC_STACK_FORBIDDEN",
+      "ERR_BIONIC_PT_TLS_MISSING",
+      "ERR_LINKER_NAMESPACE_NOT_ISOLATED",
+      "ERR_APK_V1_ONLY_REFUSED",
+      "ERR_WEBVIEW_VERSION_TOO_OLD",
+      "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
+      "ERR_PHYSICAL_GATE_VIOLATION"
+    ],
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  }
+] as const;
+
+export interface SonzaiPhysicalPreflightInventoryContract {
+  readonly displayName: string;
+  readonly preflightId: string;
+  readonly title: string;
+  readonly actionRef: string;
+  readonly toolPath: string;
+  readonly committedEvidencePath: string;
+  readonly expectedReceiptCidType: string;
+  readonly policyRules: readonly string[];
+  readonly targetDeviceClass: string;
+  readonly expectedAbi: "x86_64";
+  readonly allowedChannels: readonly string[];
+  readonly cometQHost: string;
+  readonly cometQIp: string;
+  readonly requiredInventoryFields: readonly string[];
+  readonly failClosedStatus: "blocked-unverified-inventory";
+  readonly zeroNvmeWrites: true;
+  readonly zeroOsFlashing: true;
+  readonly physicalScorePct: 0;
+  readonly strictHardwareVerified: false;
+  readonly requiresOwnerPhysicalGate: true;
+}
+
+export const PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS: readonly SonzaiPhysicalPreflightInventoryContract[] = [
+  {
+    "displayName": "7735HS Comet Q & Lab LAN Rule (1)/(8) Inventory Pre-Flight Contract",
+    "preflightId": "7735hs-cometq-inventory",
+    "title": "Non-Destructive Rule (1)/(8) Comet Q & Lab LAN 7735HS Inventory Pre-Flight Verifier",
+    "actionRef": ":action/probe-7735hs-cometq-inventory",
+    "toolPath": "tools/probe-7735hs-cometq-inventory.mts",
+    "committedEvidencePath": "docs/evidence/7735hs-cometq-inventory-20261216.json",
+    "expectedReceiptCidType": ":cid/p5-7735hs-cometq-inventory-receipt",
+    "policyRules": [
+      "owner-gates-policy.mts#owned-device-verification",
+      "owner-gates-policy.mts#device-access-channel"
+    ],
+    "targetDeviceClass": "pc-7735hs-awai-os",
+    "expectedAbi": "x86_64",
+    "allowedChannels": [
+      "comet-q",
+      "lab-lan"
+    ],
+    "cometQHost": "glkvm.local",
+    "cometQIp": "192.168.1.34",
+    "requiredInventoryFields": [
+      "serialSha256",
+      "abi",
+      "imageSha256",
+      "stopConditions",
+      "rollbackPathVerified"
+    ],
+    "failClosedStatus": "blocked-unverified-inventory",
+    "zeroNvmeWrites": true,
+    "zeroOsFlashing": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
   }
 ] as const;
 
@@ -1725,6 +1830,38 @@ export const P5_GATE_ACTIONS = [
     "receiptRequired": true,
     "authoritySource": "host-grant-intersection",
     "meaning": "Gate J: verifies live gad Cuttlefish Zygote64, ART dalvikvm64, 16-opcode DEX 035 parity (5/5 positive, 4/4 negative), and APK v2+v3 signing blocks."
+  },
+  {
+    "actionId": ":action/run-gate-k",
+    "effectRow": [
+      ":verify/cts-vts-differential-oracle"
+    ],
+    "capabilities": [
+      ":host/verify-cts-vts-differential-oracle"
+    ],
+    "modes": [
+      "validate-only",
+      "validate-and-execute"
+    ],
+    "receiptRequired": true,
+    "authoritySource": "host-grant-intersection",
+    "meaning": "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off)."
+  },
+  {
+    "actionId": ":action/probe-7735hs-cometq-inventory",
+    "effectRow": [
+      ":verify/cometq-inventory-preflight"
+    ],
+    "capabilities": [
+      ":host/probe-cometq-inventory-readonly"
+    ],
+    "modes": [
+      "validate-only",
+      "validate-and-execute"
+    ],
+    "receiptRequired": true,
+    "authoritySource": "host-grant-intersection",
+    "meaning": "Non-destructive Rule (1)/(8) Comet Q and Lab LAN 7735HS inventory pre-flight (zero NVMe writes, zero OS flashing, fail-closed blocked-unverified-inventory)."
   }
 ] as const;
 

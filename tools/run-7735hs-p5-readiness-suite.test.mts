@@ -39,7 +39,12 @@ import {
   type ZygoteArtOracleReceiptOutput,
 } from "./verify-zygote-art-dex-oracle.mts";
 import {
+  runCtsVtsDifferentialOracleVerification,
+  type CtsVtsOracleReceiptOutput,
+} from "./verify-cts-vts-differential-oracle.mts";
+import {
   CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS,
+  DEFAULT_CTS_VTS_ORACLE_EVIDENCE_REL,
   DEFAULT_CUTTLEFISH_GUI_EVIDENCE_REL,
   DEFAULT_GAP_CLOSURE_EVIDENCE_REL,
   DEFAULT_LIVE_OVMF_SECBOOT_EVIDENCE_REL,
@@ -61,7 +66,7 @@ const REPO_ROOT = resolve(dirname(import.meta.filename), "..");
 const SUITE_SCRIPT_PATH = resolve(REPO_ROOT, "tools/run-7735hs-p5-readiness-suite.mts");
 const COMMITTED_READINESS_EVIDENCE_PATH = resolve(
   REPO_ROOT,
-  "docs/evidence/7735hs-p5-readiness-20261215.json",
+  "docs/evidence/7735hs-p5-readiness-20261216.json",
 );
 
 const DETERMINISTIC_QEMU_TOOLING: HostQemuTooling = {
@@ -90,7 +95,7 @@ async function assertAsyncSuiteErrorCode(
   });
 }
 
-test("full 10-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
+test("full 11-gate 7735HS P5 readiness suite produces reproducible verifiable DAG-CBOR CIDv1 composite receipt with physicalScorePct=0", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const run1 = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -214,9 +219,29 @@ test("full 10-gate 7735HS P5 readiness suite produces reproducible verifiable DA
   assert.equal(run1.gates.gateJ_zygoteArtDexOracle.physicalScorePct, 0);
   assert.equal(run1.gates.gateJ_zygoteArtDexOracle.strictHardwareVerified, false);
   assert.equal(run1.gates.gateJ_zygoteArtDexOracle.requiresOwnerPhysicalGate, true);
-  assert.equal(run1.summary.allTenGatesPassed, true);
-  assert.equal(run1.summary.gateCount, 10);
-  assert.equal(run1.summary.verifiedChildReceiptCount, 18);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.passed, true);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.evidenceLevel, "cuttlefish");
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.targetSerial, "127.0.0.1:6520");
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.targetProductDevice, "vsoc_x86_64_only");
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.targetBuildRelease, "17");
+  assert.ok(run1.gates.gateK_ctsVtsDifferentialOracle.binderServiceCount >= 100);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.selinuxMode, "Enforcing");
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.linker64ElfMachine, 62);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.libcPtTlsPresent, true);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.linkerDefaultNamespaceIsolated, true);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.liveApkHasV2AndV3Schemes, true);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.greenCrossDefaultRouteAbsent, true);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.subsetDomainCount, 4);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.passedDomainCount, 4);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.nonDestructiveReadOnly, true);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.physicalScorePct, 0);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.strictHardwareVerified, false);
+  assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.requiresOwnerPhysicalGate, true);
+  assert.equal(run1.summary.allElevenGatesPassed, true);
+  assert.equal(run1.summary.gateCount, 11);
+  assert.equal(run1.summary.verifiedChildReceiptCount, 20);
+  assert.equal(run1.summary.liveCtsVtsSubsetDomainsPassedCount, 4);
+  assert.equal(run1.summary.liveCtsVtsVerifiedSurfaceCount, 10);
   assert.equal(run1.summary.implementedInOracleOrQemuCount, 31);
   assert.equal(run1.summary.remainingPreHardwareEngineeringGapCount, 0);
   assert.equal(run1.summary.requiresPhysical7735hsOrThirdPartyReadbackCount, 5);
@@ -378,7 +403,7 @@ test("36-surface LineageOS 24 conformance matrix covers all 36 surfaces with zer
   );
 });
 
-test("fail-closed: rejects tampered child receipt CIDs across all 10 sub-gates and tampered composite receipt", async () => {
+test("fail-closed: rejects tampered child receipt CIDs across all 11 sub-gates and tampered composite receipt", async () => {
   const fixedKeyring = generateEphemeralVerificationKeyring();
   const tamperedCid = "bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
@@ -673,6 +698,40 @@ test("fail-closed: rejects tampered child receipt CIDs across all 10 sub-gates a
     "ERR_CHILD_RECEIPT_CID_MISMATCH",
   );
 
+  // Gate K (dry-run): tampered CTS/VTS oracle dry-run CID
+  const badCtsVtsDryRun = structuredClone(
+    runCtsVtsDifferentialOracleVerification({ repoRoot: REPO_ROOT, mode: "dry-run" }),
+  );
+  badCtsVtsDryRun.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        ctsVtsOracleDryRunOverride: badCtsVtsDryRun,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
+  // Gate K (committed): tampered committed CTS/VTS oracle CID
+  const badCtsVtsCommitted = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, DEFAULT_CTS_VTS_ORACLE_EVIDENCE_REL), "utf8"),
+  ) as CtsVtsOracleReceiptOutput;
+  badCtsVtsCommitted.receiptCid = tamperedCid;
+  await assertAsyncSuiteErrorCode(
+    () =>
+      run7735hsP5ReadinessSuite({
+        repoRoot: REPO_ROOT,
+        dryRun: true,
+        detectQemuFn: () => DETERMINISTIC_QEMU_TOOLING,
+        keyring: fixedKeyring,
+        ctsVtsOracleCommittedOverride: badCtsVtsCommitted,
+      }),
+    "ERR_CHILD_RECEIPT_CID_MISMATCH",
+  );
+
   // Post-seal composite receipt tamper
   const validReceipt = await run7735hsP5ReadinessSuite({
     repoRoot: REPO_ROOT,
@@ -816,9 +875,9 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(dryJson.physicalScorePct, 0);
   assert.equal(dryJson.strictHardwareVerified, false);
   assert.equal(dryJson.requiresOwnerPhysicalGate, true);
-  assert.equal(dryJson.summary.allTenGatesPassed, true);
-  assert.equal(dryJson.summary.gateCount, 10);
-  assert.equal(dryJson.summary.verifiedChildReceiptCount, 18);
+  assert.equal(dryJson.summary.allElevenGatesPassed, true);
+  assert.equal(dryJson.summary.gateCount, 11);
+  assert.equal(dryJson.summary.verifiedChildReceiptCount, 20);
   assert.equal(dryJson.summary.headlessProtocolContractVerifiedCount, 3);
   assert.equal(dryJson.summary.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(dryJson.summary.liveOvmfSecureBootTrialsPassedCount, 3);
@@ -886,7 +945,7 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(failedCode, "ERR_PHYSICAL_GATE_VIOLATION");
 });
 
-test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261215.json passes composite CIDv1, 36-surface, and KOTOBA-296 checks", () => {
+test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261216.json passes composite CIDv1, 36-surface, and KOTOBA-296 checks", () => {
   const raw = readFileSync(COMMITTED_READINESS_EVIDENCE_PATH, "utf8");
   const receipt = JSON.parse(raw) as ReadinessSuiteOutput;
   const verified = verify7735hsP5ReadinessReceipt(receipt, { repoRoot: REPO_ROOT });
@@ -900,9 +959,19 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261215.json
   assert.equal(receipt.logicalSectorBytes, 512);
   assert.equal(receipt.reject4Kn, true);
   assert.equal(receipt.vmKind, "awai-vm-android");
-  assert.equal(receipt.summary.allTenGatesPassed, true);
-  assert.equal(receipt.summary.gateCount, 10);
-  assert.equal(receipt.summary.verifiedChildReceiptCount, 18);
+  assert.equal(receipt.summary.allElevenGatesPassed, true);
+  assert.equal(receipt.summary.gateCount, 11);
+  assert.equal(receipt.summary.verifiedChildReceiptCount, 20);
+  assert.equal(receipt.summary.liveCtsVtsSubsetDomainsPassedCount, 4);
+  assert.equal(receipt.summary.liveCtsVtsVerifiedSurfaceCount, 10);
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.passed, true);
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.passedDomainCount, 4);
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.selinuxMode, "Enforcing");
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.libcPtTlsPresent, true);
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.linkerDefaultNamespaceIsolated, true);
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.liveApkHasV2AndV3Schemes, true);
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.greenCrossDefaultRouteAbsent, true);
+  assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.nonDestructiveReadOnly, true);
   assert.equal(receipt.summary.implementedInOracleOrQemuCount, 31);
   assert.equal(receipt.summary.remainingPreHardwareEngineeringGapCount, 0);
   assert.equal(receipt.summary.requiresPhysical7735hsOrThirdPartyReadbackCount, 5);

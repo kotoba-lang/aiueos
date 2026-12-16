@@ -470,10 +470,10 @@ export function parseLiveQemuCliArgs(argv: string[]): ParsedLiveQemuCliArgs {
       `--settle-ms must be an integer between 500 and 20000, got ${String(parsed.values["settle-ms"])}.`,
     );
   }
-  if (!Number.isInteger(maxWaitMs) || maxWaitMs < settleMs || maxWaitMs > 30000) {
+  if (!Number.isInteger(maxWaitMs) || maxWaitMs < settleMs || maxWaitMs > 120000) {
     throw new LiveQemuError(
       "ERR_INVALID_TIMEOUT",
-      `--max-wait-ms must be an integer between settleMs (${settleMs}) and 30000, got ${String(parsed.values["max-wait-ms"])}.`,
+      `--max-wait-ms must be an integer between settleMs (${settleMs}) and 120000, got ${String(parsed.values["max-wait-ms"])}.`,
     );
   }
 
@@ -1574,14 +1574,8 @@ async function runSingleLiveQemuAttempt(params: {
     while (Date.now() < maxDeadline) {
       if (exitCode !== null) break;
       const elapsed = Date.now() - startTime;
-      if (elapsed >= params.settleMs) {
-        if (existsSync(serialLogPath)) {
-          const curBytes = readFileSync(serialLogPath);
-          const curSerial = sanitizeSerialOutput(curBytes);
-          if (curSerial.ovmfBdsObserved || elapsed >= params.maxWaitMs) {
-            break;
-          }
-        } else if (elapsed >= params.settleMs + 1000) {
+      if (elapsed >= params.settleMs && !existsSync(serialLogPath)) {
+        if (elapsed >= params.settleMs + 1000) {
           break;
         }
       } else if (Date.now() >= minSettleAt && existsSync(serialLogPath)) {
@@ -1590,6 +1584,9 @@ async function runSingleLiveQemuAttempt(params: {
         if (curSerial.ovmfBdsObserved && curSerial.nvmeBootEntryObserved) {
           // Give OVMF a brief 250ms window to flush trailing BDS line
           await sleepMs(250);
+          break;
+        }
+        if (elapsed >= params.maxWaitMs) {
           break;
         }
       }
