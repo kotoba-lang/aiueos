@@ -1,0 +1,23 @@
+{
+  "schema": "awai-repo-ci.v1",
+  "image": "awai-ci-node24:20261216",
+  "jobs": [
+    {
+      "id": "aiueos-oac-gates",
+      "steps": [
+        {
+          "id": "sonzai-codegen-check",
+          "run": "node tools/sonzai-aiueos-codegen.mts --check"
+        },
+        {
+          "id": "kernel-tcb-smp-ipc-check",
+          "run": "node tools/verify-kernel-tcb-smp-ipc-hardening.mts"
+        },
+        {
+          "id": "full-test-suite",
+          "run": "node --test tools/*.test.mts tools/generated/*.test.mts"
+        }
+      ]
+    }
+  ]
+}
