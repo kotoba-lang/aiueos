@@ -1,0 +1,1284 @@
+; Canonical Pure Kotoba S-Form Ontology SSOT for AIUEOS AOSP/LineageOS 24 Compatibility
+; & 10-Gate P5 Readiness Suite (36 Verification Surfaces, Gates A-J, KOTOBA-296).
+; Conforms strictly to kotoba/oac/v1 and kotoba.sonzai/v1 (lang/pure-form.ipldsch).
+; No EDN reader tags, no Clojure reader macros, no ambient macros, no host interop.
+;
+; References: KOTOBA-1045, KOTOBA-1052, KOTOBA-1051, KOTOBA-1050, KOTOBA-1036,
+;             KOTOBA-296, KOTOBA-985, AWAI-160, ADR-0011, ADR-0026-D18.
+
+(ontology aiueos.aosp.compat.sonzai
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:sonzai-version "kotoba.sonzai/v1")
+  (:status :accepted)
+  (:as-of "2026-12-16")
+  (:issue "KOTOBA-1045")
+  (:authority "kotoba-lang/aiueos")
+  (:iri-base "https://kotoba-lang.org/ns/aiueos-aosp-compat-sonzai#")
+  (:imports ["ontology/aiueos-7735hs-sonzai.kotoba"])
+  (:prefixes
+    {:aiueos "https://kotoba-lang.org/ns/aiueos-aosp-compat-sonzai#"
+     :kotoba "https://kotoba-lang.org/ns/kotoba#"
+     :sonzai "https://kotoba-lang.org/ns/sonzai#"
+     :cid    "https://kotoba-lang.org/ns/cid#"})
+
+  ; ============================================================================
+  ; 1. Disjoint Typed CID Datatypes (Ontology + All 10 Gate Receipt Kinds)
+  ; ============================================================================
+
+  (datatype :cid/ontology
+    (:ipld-kind :link)
+    (:cid-kind :cid/ontology)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/p5-7735hs-ram-live-manifest
+                      :cid/p5-7735hs-live-qemu-ovmf-receipt
+                      :cid/p5-7735hs-secureboot-avb2-receipt
+                      :cid/compat-oracle-receipt
+                      :cid/p5-7735hs-acceptance-receipt
+                      :cid/p5-7735hs-lineageos24-gap-closure-receipt
+                      :cid/p5-7735hs-ui-shell-contracts-receipt
+                      :cid/p5-7735hs-cuttlefish-gui-live-receipt
+                      :cid/p5-7735hs-live-ovmf-secureboot-receipt
+                      :cid/p5-7735hs-zygote-art-oracle-receipt
+                      :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "CIDv1 of this canonical pure S-form ontology module."))
+
+  (datatype :cid/p5-7735hs-ram-live-manifest
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-ram-live-manifest)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate A P5 RAM-live manifest DAG-CBOR CIDv1 (design evidence only)."))
+
+  (datatype :cid/p5-7735hs-live-qemu-ovmf-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-live-qemu-ovmf-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate B Live QEMU + OVMF + 512e NVMe QMP receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-secureboot-avb2-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-secureboot-avb2-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate C UEFI Secure Boot + AVB 2.0 + Green-Cross crypto-sim receipt CIDv1."))
+
+  (datatype :cid/compat-oracle-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/compat-oracle-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate D AOSP/LineageOS 24 Golden Differential Oracle receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-acceptance-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-acceptance-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate E P5 acceptance harness pre-hardware qemu-mimic / cuttlefish-diff receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-lineageos24-gap-closure-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-lineageos24-gap-closure-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate F 11-surface LineageOS 24 protocol verifier receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-ui-shell-contracts-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-ui-shell-contracts-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate G headless UI/Shell/WebView 157 protocol contracts receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-cuttlefish-gui-live-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-cuttlefish-gui-live-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate H live Android 17 Awai OS Cuttlefish interactive GUI receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-live-ovmf-secureboot-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-live-ovmf-secureboot-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate I live gad KVM EDK2 OVMF UEFI Secure Boot 3/3 trial receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-zygote-art-oracle-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-zygote-art-oracle-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate J live gad Cuttlefish Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 oracle receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-readiness-suite-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-readiness-suite-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-ram-live-manifest})
+    (:meaning "Composite 10-Gate P5 pre-hardware readiness suite receipt CIDv1."))
+
+  ; ============================================================================
+  ; 2. Domain Classes, Properties, Relations & Fail-Closed Invariants
+  ; ============================================================================
+
+  (class :aiueos/Lineage24VerificationSurface
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba/IncidenceBacked])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-aosp-compat-sonzai#surface/{id}")
+    (:required [:aiueos/order
+                :aiueos/surface-id
+                :aiueos/layer
+                :aiueos/parent-surface-id
+                :aiueos/title
+                :aiueos/otehon-oracle-ref
+                :aiueos/oracle-vector-family
+                :aiueos/mapped-scorecard-rows
+                :aiueos/category
+                :aiueos/evidence-gates
+                :aiueos/rationale
+                :aiueos/status
+                :aiueos/physical-score-pct
+                :aiueos/strict-hardware-verified
+                :aiueos/requires-owner-physical-gate])
+    (:optional [:kotoba/display-name])
+    (:meaning "One of 36 orthogonal LineageOS 24 / AOSP verification surfaces partitioned strictly as 31/0/5 under KOTOBA-296."))
+
+  (class :aiueos/P5ReadinessGate
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-aosp-compat-sonzai#gate/{id}")
+    (:required [:aiueos/order
+                :aiueos/gate
+                :aiueos/gate-key
+                :aiueos/title
+                :aiueos/action-ref
+                :aiueos/tool-path
+                :aiueos/committed-evidence-path
+                :aiueos/expected-receipt-cid-type
+                :aiueos/evidence-levels
+                :aiueos/child-receipt-keys
+                :aiueos/negative-failure-codes
+                :aiueos/physical-score-pct
+                :aiueos/strict-hardware-verified
+                :aiueos/requires-owner-physical-gate])
+    (:optional [:kotoba/display-name])
+    (:meaning "One of the 10 pre-hardware P5 Readiness Suite gates (Gates A-J, 18 child receipts)."))
+
+  (class :aiueos/AospCompatProfileAnchor
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-aosp-compat-sonzai#anchor/{id}")
+    (:required [:aiueos/profile-path
+                :aiueos/schema
+                :aiueos/profile-id
+                :aiueos/otehon-repository
+                :aiueos/manifest-commit
+                :aiueos/project-count
+                :aiueos/vm-kind
+                :aiueos/allow-linux-vm-premise
+                :aiueos/otehon-runtime-fallback
+                :aiueos/otehon-release-route
+                :aiueos/count-qemu-as-cts
+                :aiueos/unverified-equals-unachieved
+                :aiueos/receipt-cid-type
+                :aiueos/oracle-vector-families
+                :aiueos/allowed-oracle-props])
+    (:optional [:kotoba/display-name])
+    (:meaning "Anchored parity metadata binding distributions/aosp-compat/profile.kotoba and tools/aosp-oracle-harness.mts."))
+
+  (property :aiueos/category
+    (:domain :aiueos/Lineage24VerificationSurface)
+    (:range :kotoba/Keyword)
+    (:cardinality :one)
+    (:identity-role :classification)
+    (:allowed-values #{:implementedInOracleOrQemu
+                       :remainingPreHardwareEngineeringGap
+                       :requiresPhysical7735hsOrThirdPartyReadback})
+    (:meaning "KOTOBA-296 anti-inflation surface classification category."))
+
+  (relation :aiueos/verified-by-gate
+    (:domain :aiueos/Lineage24VerificationSurface)
+    (:range :aiueos/P5ReadinessGate)
+    (:cardinality :many-to-many)
+    (:direction :directed)
+    (:inverse :aiueos/verifies-surface)
+    (:roles {:surface :aiueos/Lineage24VerificationSurface :gate :aiueos/P5ReadinessGate})
+    (:meaning "Links each verification surface to the P5 Readiness Gates that emit evidence for it."))
+
+  (invariant :aiueos/lineage24-36-surface-partition-31-0-5
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/surface-partition-mismatch)
+    (:meaning "All 36 LineageOS 24 verification surfaces MUST partition strictly to 31 implementedInOracleOrQemu, 0 remainingPreHardwareEngineeringGap, and 5 requiresPhysical7735hsOrThirdPartyReadback."))
+
+  (invariant :aiueos/ten-gates-no-physical-promotion
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/gate-evidence-level-inflation)
+    (:meaning "Gates A-J (18 child receipts) MUST keep physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true, and NEVER emit evidenceLevel device or release."))
+
+  (invariant :aiueos/actions-obey-data-not-authority
+    (:layer :L1)
+    (:severity :reject)
+    (:code :oac/authority-mint-from-cid)
+    (:meaning "Every Gate A-J ActionContract MUST declare non-empty :capabilities matching :effect-row, :authority-source :host-grant-intersection, :modes containing :validate-only, and :receipt-required true."))
+
+  ; ============================================================================
+  ; 3. Anchor Binding distributions/aosp-compat/profile.kotoba
+  ; ============================================================================
+
+  (instance :aiueos/AospCompatProfileAnchor :anchor/aosp-compat-profile
+    (:display-name "AOSP / LineageOS 24 Compatibility Profile Anchor")
+    (:profile-path "distributions/aosp-compat/profile.kotoba")
+    (:schema "aiueos.distribution.profile/v1")
+    (:profile-id "aosp-compat")
+    (:otehon-repository "network-awai/awai-os")
+    (:manifest-commit "913c6baa")
+    (:project-count 1264)
+    (:vm-kind "awai-vm-android")
+    (:allow-linux-vm-premise false)
+    (:otehon-runtime-fallback false)
+    (:otehon-release-route false)
+    (:count-qemu-as-cts false)
+    (:unverified-equals-unachieved true)
+    (:receipt-cid-type ":cid/compat-oracle-receipt")
+    (:oracle-vector-families ["avb2-vbmeta-rollback"
+                              "ab-boot-control-slot-fallback"
+                              "gki-syscall-wx-and-cap-gate"
+                              "binder-selinux-grant-and-credential-cards"
+                              "apk-signing-block-v2-framing"
+                              "dex-header-and-adler32"])
+    (:allowed-oracle-props ["ro.build.version.release"
+                            "ro.build.version.sdk"
+                            "ro.build.version.codename"
+                            "ro.product.cpu.abi"
+                            "ro.boot.avb_version"
+                            "ro.boot.slot_suffix"
+                            "ro.hardware"
+                            "getenforce"
+                            "service-count"]))
+
+  ; ============================================================================
+  ; 4. All 36 LineageOS 24 / AOSP Verification Surfaces (31 / 0 / 5)
+  ; ============================================================================
+
+  ; --- L0 (4 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l0-1-uefi-secure-boot-keys
+    (:order 1)
+    (:surface-id "L0.1-uefi-secure-boot-keys")
+    (:layer "L0")
+    (:parent-surface-id "L0-uefi-avb2-ab-boot")
+    (:title "UEFI Secure Boot product key hierarchy (PK-v1, KEK-v1, db-v1, db-v2)")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:bootable/libbootloader+avb")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["A1" "G1" "G5"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateC_secureBootAvb2" "gateI_liveOvmfSecureBoot"])
+    (:rationale "4-tier PK-v1->KEK-v1->db-v1/db-v2 + dbx trust chain proven in Gate C crypto-sim AND real EDK2 OVMF UEFI Secure Boot positive (sbsign-signed PE32+ EFI execution) + negative (unsigned & 1-byte tampered Access Denied) proven live on gad KVM in Gate I; physical 7735HS UEFI NVRAM enrollment still requires owner gate.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l0-2-avb2-vbmeta-rollback
+    (:order 2)
+    (:surface-id "L0.2-avb2-vbmeta-rollback")
+    (:layer "L0")
+    (:parent-surface-id "L0-uefi-avb2-ab-boot")
+    (:title "AVB 2.0 vbmeta header integrity and monotonic anti-rollback enforcement")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:bootable/libbootloader+avb")
+    (:oracle-vector-family "avb2-vbmeta-rollback")
+    (:mapped-scorecard-rows ["G1" "H1"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l0-3-ab-boot-control-slot-fallback
+    (:order 3)
+    (:surface-id "L0.3-ab-boot-control-slot-fallback")
+    (:layer "L0")
+    (:parent-surface-id "L0-uefi-avb2-ab-boot")
+    (:title "14-partition A/B boot_control active slot selection and rollback fallback")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:bootable/libbootloader+avb")
+    (:oracle-vector-family "ab-boot-control-slot-fallback")
+    (:mapped-scorecard-rows ["H1" "H2" "H3"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l0-4-ram-live-initramfs-boot
+    (:order 4)
+    (:surface-id "L0.4-ram-live-initramfs-boot")
+    (:layer "L0")
+    (:parent-surface-id "L0-uefi-avb2-ab-boot")
+    (:title "7735HS RAM-live UEFI boot, USB install guard, and recovery image isolation")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:bootable/libbootloader+avb")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["A1" "A3" "A4" "A5" "H3"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateB_liveQemu" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Live QEMU/OVMF enumerates 512e NVMe (AIUEOS7735HS) and Gate F proves SVR4 newc CPIO initramfs framing, Bionic ELF64 ET_DYN linker64 W^X/RELRO/RUNPATH contracts, USB second-install refusal, and recovery userdata isolation; physical 7735HS boot still requires owner gate.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L1 (4 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l1-1-gki-x86-64-syscall-abi
+    (:order 5)
+    (:surface-id "L1.1-gki-x86_64-syscall-abi")
+    (:layer "L1")
+    (:parent-surface-id "L1-gki-syscall-wx-caps")
+    (:title "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:kernel/virt/virtio")
+    (:oracle-vector-family "gki-syscall-wx-and-cap-gate")
+    (:mapped-scorecard-rows ["A1" "G2"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l1-2-gki-aarch64-syscall-parity
+    (:order 6)
+    (:surface-id "L1.2-gki-aarch64-syscall-parity")
+    (:layer "L1")
+    (:parent-surface-id "L1-gki-syscall-wx-caps")
+    (:title "Dual-ISA aarch64 syscall parity contract against x86_64 reference")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:kernel/virt/virtio")
+    (:oracle-vector-family "gki-syscall-wx-and-cap-gate")
+    (:mapped-scorecard-rows ["G2"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "Dual-ISA aarch64/x86_64 syscall parity contract verified in aosp-oracle-harness Family 3.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l1-3-wx-mmap-mprotect-eacces
+    (:order 7)
+    (:surface-id "L1.3-wx-mmap-mprotect-eacces")
+    (:layer "L1")
+    (:parent-surface-id "L1-gki-syscall-wx-caps")
+    (:title "Strict W^X enforcement on mmap/mprotect returning -EACCES")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:kernel/virt/virtio")
+    (:oracle-vector-family "gki-syscall-wx-and-cap-gate")
+    (:mapped-scorecard-rows ["G2"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "Strict W^X enforcement returning -EACCES on PROT_WRITE|PROT_EXEC mmap/mprotect verified in aosp-oracle-harness Family 3.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l1-4-capability-gate-eperm
+    (:order 8)
+    (:surface-id "L1.4-capability-gate-eperm")
+    (:layer "L1")
+    (:parent-surface-id "L1-gki-syscall-wx-caps")
+    (:title "Privileged syscall capability gate returning -EPERM without grant")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:kernel/virt/virtio")
+    (:oracle-vector-family "gki-syscall-wx-and-cap-gate")
+    (:mapped-scorecard-rows ["G2" "G4"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "Privileged syscall capability gating returning -EPERM without explicit grant verified in aosp-oracle-harness Family 3.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L2 (4 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l2-1-nvme-512e-sector-geometry
+    (:order 9)
+    (:surface-id "L2.1-nvme-512e-sector-geometry")
+    (:layer "L2")
+    (:parent-surface-id "L2-nvme-512e-storage-fs")
+    (:title "NVMe 512e logical sector enforcement (512 B logical / 4096 B physical; 4Kn rejected)")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:system/core/fs_mgr")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["F1"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateB_liveQemu" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "512e NVMe logical/physical sector geometry (512 B / 4096 B) verified live via QEMU QMP nvme0 and fail-closed 4Kn refusal across manifest, QEMU, and accept harnesses.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l2-2-gpt-14-partition-ab-table
+    (:order 10)
+    (:surface-id "L2.2-gpt-14-partition-ab-table")
+    (:layer "L2")
+    (:parent-surface-id "L2-nvme-512e-storage-fs")
+    (:title "Exact 14-partition A/B GPT geometry over 256,060,514,304 B NVMe disk")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:system/core/fs_mgr")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["F1" "A3" "H1"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateB_liveQemu" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "Exact 256,060,514,304 B 14-partition A/B GPT image with protective MBR, primary/backup CRC32 headers, and FAT32 EFI partition built and verified live in QEMU/OVMF.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l2-3-dm-verity-super-ro
+    (:order 11)
+    (:surface-id "L2.3-dm-verity-super-ro")
+    (:layer "L2")
+    (:parent-surface-id "L2-nvme-512e-storage-fs")
+    (:title "super dynamic partition layout and dm-verity read-only integrity")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:system/core/fs_mgr")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["F2" "G1"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves Android super lp_metadata RO binary geometry, dm-verity v1 superblock + multi-level SHA-256 Merkle root integrity (bitflip refusal), and Treble VINTF AIDL/binder compatibility matrix enforcement; physical 7735HS mount still requires owner gate.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l2-4-userdata-fscrypt-awai-wnfs
+    (:order 12)
+    (:surface-id "L2.4-userdata-fscrypt-awai-wnfs")
+    (:layer "L2")
+    (:parent-surface-id "L2-nvme-512e-storage-fs")
+    (:title "userdata encryption at rest, USB storage mounting, and Awai FS (WNFS) durability")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:system/core/fs_mgr")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["F2" "F5" "G3" "H4"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L3 (3 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l3-1-uefi-gop-preboot-framebuffer
+    (:order 13)
+    (:surface-id "L3.1-uefi-gop-preboot-framebuffer")
+    (:layer "L3")
+    (:parent-surface-id "L3-radeon680m-drm-gop")
+    (:title "UEFI GOP pre-boot framebuffer handoff and early console output")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:android/desktop/pc-ab-device/pc-firmware.py")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["A1"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateB_liveQemu" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "Pre-boot UEFI GOP display topology (bochs-display 0x1234:0x1111 under EDK2 OVMF q35) verified live via QMP PCI inspection.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l3-2-yellow-carp-12-blobs-firmware
+    (:order 14)
+    (:surface-id "L3.2-yellow-carp-12-blobs-firmware")
+    (:layer "L3")
+    (:parent-surface-id "L3-radeon680m-drm-gop")
+    (:title "AMD Radeon 680M Yellow Carp 12-blob amdgpu firmware loading verification")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:android/desktop/pc-ab-device/pc-firmware.py")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["A1" "A2"])
+    (:category :requiresPhysical7735hsOrThirdPartyReadback)
+    (:evidence-gates ["gateA_manifest" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "All 12 amdgpu/yellow_carp_*.bin blobs are pinned in manifest/hardware spec, but loading them into physical AMD Radeon 680M (Yellow Carp RDNA2) silicon strictly requires physical 7735HS hardware and third-party readback.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l3-3-rdna2-kms-drm-vulkan-output
+    (:order 15)
+    (:surface-id "L3.3-rdna2-kms-drm-vulkan-output")
+    (:layer "L3")
+    (:parent-surface-id "L3-radeon680m-drm-gop")
+    (:title "RDNA2 KMS/DRM display modesetting, hotplug survival, external display scaling, and audio")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:android/desktop/pc-ab-device/pc-firmware.py")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["A2" "I3" "I4"])
+    (:category :requiresPhysical7735hsOrThirdPartyReadback)
+    (:evidence-gates ["gateA_manifest" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "RDNA2 KMS/DRM modesetting, physical display hotplug survival, external display scaling, and hardware audio output cannot be emulated by QEMU bochs-display and strictly require physical 7735HS readback.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L4 (3 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l4-1-realtek-r8169-physical-nic
+    (:order 16)
+    (:surface-id "L4.1-realtek-r8169-physical-nic")
+    (:layer "L4")
+    (:parent-surface-id "L4-nic-r8169-e1000e-netd")
+    (:title "Realtek r8169 primary physical GbE driver bring-up and DHCP lease")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:packages/modules/Connectivity")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["F4" "C9"])
+    (:category :requiresPhysical7735hsOrThirdPartyReadback)
+    (:evidence-gates ["gateA_manifest" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "Realtek r8169 primary physical GbE driver bring-up and real link DHCP lease strictly require physical 7735HS hardware and third-party readback.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l4-2-intel-e1000e-igc-nic
+    (:order 17)
+    (:surface-id "L4.2-intel-e1000e-igc-nic")
+    (:layer "L4")
+    (:parent-surface-id "L4-nic-r8169-e1000e-netd")
+    (:title "Intel e1000e (QEMU mimic and PCIe) and igc NIC driver parity + Wi-Fi/BT inventory")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:packages/modules/Connectivity")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["F3" "F4" "F6"])
+    (:category :requiresPhysical7735hsOrThirdPartyReadback)
+    (:evidence-gates ["gateA_manifest" "gateB_liveQemu" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "QEMU verifies e1000e PCI presence (0x8086:0x10d3) and PXE fallback, but physical Intel igc NIC, Wi-Fi (F3), and Bluetooth (F6) verification strictly require physical 7735HS hardware and third-party readback.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l4-3-green-cross-default-egress-off
+    (:order 18)
+    (:surface-id "L4.3-green-cross-default-egress-off")
+    (:layer "L4")
+    (:parent-surface-id "L4-nic-r8169-e1000e-netd")
+    (:title "Connectivity netd and Green-Cross ADR-2608130100 fail-closed default-egress-off gate")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:packages/modules/Connectivity")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["E2" "G4"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateB_liveQemu" "gateC_secureBootAvb2"])
+    (:rationale "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L5 (4 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l5-1-binder-parcel-ipc-framing
+    (:order 19)
+    (:surface-id "L5.1-binder-parcel-ipc-framing")
+    (:layer "L5")
+    (:parent-surface-id "L5-binder-selinux-grant")
+    (:title "Binder IPC Parcel header framing and transaction boundary verification")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/libs/binder")
+    (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
+    (:mapped-scorecard-rows ["G2"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "Binder IPC Parcel header framing and transaction boundary verification proven in aosp-oracle-harness Family 4.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l5-2-selinux-enforcing-baseline
+    (:order 20)
+    (:surface-id "L5.2-selinux-enforcing-baseline")
+    (:layer "L5")
+    (:parent-surface-id "L5-binder-selinux-grant")
+    (:title "SELinux Enforcing context intersection mapped to kotoba.grant capability policy")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/libs/binder")
+    (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
+    (:mapped-scorecard-rows ["G2" "G4"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "SELinux Enforcing context intersection mapped to kotoba.grant capability policy proven in oracle Family 4 and 5-way Green-Cross verifier.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l5-3-kotoba-grant-default-deny
+    (:order 21)
+    (:surface-id "L5.3-kotoba-grant-default-deny")
+    (:layer "L5")
+    (:parent-surface-id "L5-binder-selinux-grant")
+    (:title "kotoba.grant default-deny permission broker (data-not-authority)")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/libs/binder")
+    (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
+    (:mapped-scorecard-rows ["G4" "D7"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "kotoba.grant default-deny permission broker (data-not-authority) proven in oracle Family 4 and 5-way Green-Cross verifier.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l5-4-credential-cards-keystore
+    (:order 22)
+    (:surface-id "L5.4-credential-cards-keystore")
+    (:layer "L5")
+    (:parent-surface-id "L5-binder-selinux-grant")
+    (:title "ADR-0093 Credential Cards keystore-bound signing, passkey auth, and raw-key export refusal")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/libs/binder")
+    (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
+    (:mapped-scorecard-rows ["B1" "B2" "B3" "G5"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
+    (:rationale "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L6 (3 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l6-1-apk-sig-block-v2-framing
+    (:order 23)
+    (:surface-id "L6.1-apk-sig-block-v2-framing")
+    (:layer "L6")
+    (:parent-surface-id "L6-apk-v2-dex-art-compat")
+    (:title "APK Signing Block v2 framing, magic validation, and digest tamper refusal")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:art/libdexfile")
+    (:oracle-vector-family "apk-signing-block-v2-framing")
+    (:mapped-scorecard-rows ["G1"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateJ_zygoteArtDexOracle"])
+    (:rationale "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5 AND live Cuttlefish pm + v2/v3 APK Signing Block inspection (Gate J).")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l6-2-dex-035-039-041-adler32
+    (:order 24)
+    (:surface-id "L6.2-dex-035-039-041-adler32")
+    (:layer "L6")
+    (:parent-surface-id "L6-apk-v2-dex-art-compat")
+    (:title "DEX 035/039/041 header, file_size, and Adler-32 integrity verification")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:art/libdexfile")
+    (:oracle-vector-family "dex-header-and-adler32")
+    (:mapped-scorecard-rows ["G1" "G2"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateJ_zygoteArtDexOracle"])
+    (:rationale "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus live gad Cuttlefish dalvikvm64 bit-exact execution parity against 16-opcode aosp_dex_art_vm (5/5 positive, 4/4 negative fail-closed) proven in oracle Family 6 and Gate J.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l6-3-art-kotoba-isolation-boundary
+    (:order 25)
+    (:surface-id "L6.3-art-kotoba-isolation-boundary")
+    (:layer "L6")
+    (:parent-surface-id "L6-apk-v2-dex-art-compat")
+    (:title "Kotoba/Amu selfhost-only isolation boundary with zero Otehon runtime fallback (AWAI-160)")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:art/libdexfile")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["G2" "E7"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateD_aospOracleAndLineage24Matrix" "gateF_lineage24GapSurfaceVerifiers" "gateJ_zygoteArtDexOracle"])
+    (:rationale "Gate F proves ART OAT/VDEX/DEX 041 alignment and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation AND Gate J verifies live gad Cuttlefish zygote64/system_server privilege topology, app_process64 ELF64, and dalvikvm64 differential isolation with zero Otehon runtime fallback.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L7 (3 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l7-1-surfaceflinger-wayland-hwc
+    (:order 26)
+    (:surface-id "L7.1-surfaceflinger-wayland-hwc")
+    (:layer "L7")
+    (:parent-surface-id "L7-surfaceflinger-wayland-hwc")
+    (:title "SurfaceFlinger / Wayland-HWC compositor surface management and window controls")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["C2" "C3" "C4" "C5" "C10"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves SurfaceFlinger BufferQueue slot FSM, 64B-aligned sealed DMA-BUF W^X framebuffers, HWComposer viewport-clipped damage rects, cross-UID isolation, and monotonic Wayland wl_surface commit serials; physical RDNA2 display output stays gated at L3.3.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l7-2-input-kbd-pointer-ime-jp
+    (:order 27)
+    (:surface-id "L7.2-input-kbd-pointer-ime-jp")
+    (:layer "L7")
+    (:parent-surface-id "L7-surfaceflinger-wayland-hwc")
+    (:title "Keyboard, pointer/wheel, touchpad gestures, text editing, and Japanese IME input")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["D1" "D2" "D3" "D4" "D5" "D6"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateG_uiShellHeadlessContracts" "gateH_cuttlefishInteractiveGui"])
+    (:rationale "Gate G proves headless evdev/HID/touchpad/UTF-8/Japanese IME protocol contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (vsoc_x86_64_only, 127.0.0.1:6520) SurfaceFlinger/HWComposer active layers, input/IME layers, active display bounds/refresh, and non-blank PNG screencap metadata (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l7-3-clipboard-dnd-a11y-scaling
+    (:order 28)
+    (:surface-id "L7.3-clipboard-dnd-a11y-scaling")
+    (:layer "L7")
+    (:parent-surface-id "L7-surfaceflinger-wayland-hwc")
+    (:title "Permissioned clipboard, drag-and-drop, high-contrast, screen reader, low-vision scaling, keyboard-only nav")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["D7" "D8" "I5" "I6" "I7" "I8"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves permissioned focused clipboard & ADR-0093 MIME filtering, narrowed DnD URI grants, WCAG 2.1 contrast/a11y tree acyclicity, and AudioFlinger/TinyALSA/MediaCodec bounded ring-buffer zero-C sandbox invariants.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L8 (4 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l8-1-ams-wms-window-lifecycle
+    (:order 29)
+    (:surface-id "L8.1-ams-wms-window-lifecycle")
+    (:layer "L8")
+    (:parent-surface-id "L8-systemserver-lineage24")
+    (:title "ActivityManagerService and WindowManagerService process/window lifecycle parity")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["C1" "C2" "C3" "C4" "C5" "C7"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l8-2-pms-ims-power-connectivity
+    (:order 30)
+    (:surface-id "L8.2-pms-ims-power-connectivity")
+    (:layer "L8")
+    (:parent-surface-id "L8-systemserver-lineage24")
+    (:title "PackageManager, InputManager, PowerManager (suspend/resume, battery), and ConnectivityService")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["C8" "C9" "I1" "I2"])
+    (:category :requiresPhysical7735hsOrThirdPartyReadback)
+    (:evidence-gates ["gateA_manifest" "gateE_p5AcceptAndPhysicalHandoff"])
+    (:rationale "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l8-3-lineage-sdk-trust-privacy
+    (:order 31)
+    (:surface-id "L8.3-lineage-sdk-trust-privacy")
+    (:layer "L8")
+    (:parent-surface-id "L8-systemserver-lineage24")
+    (:title "LineageOS 24 lineage-sdk and Trust / Privacy Guard differential semantics")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["G4" "C7" "C8"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves LineageOS 24 Trust GREEN & Privacy Guard default-deny semantics plus Netd DNS-over-TLS (RFC 7858 TLS 1.3 SPKI pin) and eBPF default-DROP egress-off bytecode verification (ADR-2608130100).")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l8-4-seedvault-lineage-updater
+    (:order 32)
+    (:surface-id "L8.4-seedvault-lineage-updater")
+    (:layer "L8")
+    (:parent-surface-id "L8-systemserver-lineage24")
+    (:title "LineageOS 24 Seedvault backup/restore and A/B signed Updater differential contract")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["H1" "H2" "H4"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateC_secureBootAvb2" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves APEX/PackageManager ZIP CRC-32 + Ed25519 signature & anti-downgrade gate, Seedvault AES-256-GCM encrypted backup chunks, and LineageOS CrAU v2 signed A/B OTA payload verification.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; --- L9 (4 surfaces) ---
+  (instance :aiueos/Lineage24VerificationSurface :surface/l9-1-awai-home-meiji-shell
+    (:order 33)
+    (:surface-id "L9.1-awai-home-meiji-shell")
+    (:layer "L9")
+    (:parent-surface-id "L9-awai-meiji-manimani")
+    (:title "Awai Home (network.awai.home) Meiji launcher, dock, notifications, and settings shell")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:apps/meiji")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["C1" "C7" "C8" "C9" "C10"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateG_uiShellHeadlessContracts" "gateH_cuttlefishInteractiveGui"])
+    (:rationale "Gate G proves Awai Home (network.awai.home) headless Meiji launcher/dock/notification/settings 5-way capability grant contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) active com.android.systemui, network.awai.home, com.android.launcher3 processes, packages, and live window focus (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l9-2-itonami-store-signed-cid
+    (:order 34)
+    (:surface-id "L9.2-itonami-store-signed-cid")
+    (:layer "L9")
+    (:parent-surface-id "L9-awai-meiji-manimani")
+    (:title "Itonami Store (network.awai.store) signed content-addressed application admission")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:apps/meiji")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["G1" "E7"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves Itonami Store (network.awai.store) DAG-CBOR CIDv1 content-addressed admission, Ed25519 publisher trust & CRL revocation, capability budget enforcement, and Green-Cross egress-off checks.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l9-3-manimani-bots-workspace
+    (:order 35)
+    (:surface-id "L9.3-manimani-bots-workspace")
+    (:layer "L9")
+    (:parent-surface-id "L9-awai-meiji-manimani")
+    (:title "Manimani Bots (network.itonami.app) primary Awai VM front-door workspace and receipts")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:apps/meiji")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["E7" "C1" "B1"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
+    (:rationale "Gate F proves Manimani Bots (network.itonami.app) OSDK Decision Receipt DAG-CBOR hash-chain continuity, Ed25519 signatures, strict requiresOwner=true isolation, ADR-0093 zero-secret custody, and Green-Cross egress-off.")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (instance :aiueos/Lineage24VerificationSurface :surface/l9-4-browser-cssom-dapp-launch
+    (:order 36)
+    (:surface-id "L9.4-browser-cssom-dapp-launch")
+    (:layer "L9")
+    (:parent-surface-id "L9-awai-meiji-manimani")
+    (:title "Shared Browser/CSSOM HTTPS, JavaScript, tabs, file picker, media playback, and dapp launch")
+    (:otehon-oracle-ref "network-awai/awai-os@913c6baa:apps/meiji")
+    (:oracle-vector-family nil)
+    (:mapped-scorecard-rows ["E1" "E2" "E3" "E4" "E5" "E6" "E7"])
+    (:category :implementedInOracleOrQemu)
+    (:evidence-gates ["gateA_manifest" "gateG_uiShellHeadlessContracts" "gateH_cuttlefishInteractiveGui"])
+    (:rationale "Gate G proves shared Browser/WebView 157 headless HTTPS/CSP/file-picker/codec/Green-Cross contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) com.android.webview 157.x valid provider, org.chromium.webview_shell, and sandboxed WebView renderer processes (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).")
+    (:status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  ; ============================================================================
+  ; 5. 10-Gate P5 Readiness ActionContracts (Data != Authority) & Instances
+  ; ============================================================================
+
+  (action :action/run-gate-a
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/DistributionProfile :aiueos/HardwareProfile :aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/manifest})
+    (:capabilities #{:host/verify-manifest})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate A: builds and verifies the P5 RAM-live manifest CID binding profile, hardware, 55 scorecard rows, and 36 surfaces."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-a
+    (:order 1)
+    (:gate "A")
+    (:gate-key "gateA_manifest")
+    (:title "P5 RAM-Live Manifest (55 Scorecard Rows, 36 Surfaces, 12 Blobs, 14 GPT)")
+    (:action-ref :action/run-gate-a)
+    (:tool-path "tools/build-7735hs-p5-manifest.mts")
+    (:committed-evidence-path nil)
+    (:expected-receipt-cid-type :cid/p5-7735hs-ram-live-manifest)
+    (:evidence-levels ["design"])
+    (:child-receipt-keys ["manifest"])
+    (:negative-failure-codes ["ERR_SOURCE_HASH_TAMPER"
+                              "ERR_MANIFEST_DIGEST_MISMATCH"
+                              "ERR_DISK_SIZE_MISMATCH"
+                              "ERR_GPT_LAYOUT_MISMATCH"
+                              "ERR_SECTOR_SIZE_NOT_512E"
+                              "ERR_SECURE_BOOT_KEY_MISMATCH"
+                              "ERR_YELLOW_CARP_FIRMWARE_MISMATCH"
+                              "ERR_NIC_INVENTORY_MISMATCH"
+                              "ERR_SCORECARD_WEIGHT_SUM"
+                              "ERR_SCORECARD_ROWS_INCOMPLETE"
+                              "ERR_SURFACE_COUNT_MISMATCH"
+                              "ERR_PHYSICAL_GATE_VIOLATION"
+                              "ERR_RETIRED_LINUX_VM_PREMISE"
+                              "ERR_OTEHON_RUNTIME_FALLBACK"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-b
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/HardwareProfile :aiueos/P5ReadinessGate])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/qemu-ovmf})
+    (:capabilities #{:host/verify-qemu-ovmf})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate B: verifies QEMU q35 + EDK2 OVMF + 512e 14-part NVMe GPT + QMP PCI/block/serial telemetry."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-b
+    (:order 2)
+    (:gate "B")
+    (:gate-key "gateB_liveQemu")
+    (:title "Live QEMU / EDK2 OVMF + 512e 14-Part NVMe QMP Smoke")
+    (:action-ref :action/run-gate-b)
+    (:tool-path "tools/run-7735hs-live-qemu.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-live-qemu-20261215.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-live-qemu-ovmf-receipt)
+    (:evidence-levels ["qemu"])
+    (:child-receipt-keys ["liveQemuDryRun" "liveQemuCommitted"])
+    (:negative-failure-codes ["ERR_SECTOR_SIZE_NOT_512E"
+                              "ERR_GPT_LAYOUT_INVALID"
+                              "ERR_GPT_VERIFY_FAILED"
+                              "ERR_QMP_PCI_TOPOLOGY_INCOMPLETE"
+                              "ERR_QMP_BLOCK_INCOMPLETE"
+                              "ERR_RETIRED_LINUX_VM_PREMISE"
+                              "ERR_OTEHON_RUNTIME_FALLBACK"
+                              "ERR_EVIDENCE_CONFLATION"
+                              "ERR_FORBIDDEN_PHYSICAL_HOST"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-c
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/DistributionProfile :aiueos/HardwareProfile])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/secure-boot-avb2})
+    (:capabilities #{:host/verify-secure-boot-avb2})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate C: verifies UEFI Secure Boot chain, AVB 2.0 rollback, A/B slot failover, Green-Cross, and Credential Cards crypto-sim."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-c
+    (:order 3)
+    (:gate "C")
+    (:gate-key "gateC_secureBootAvb2")
+    (:title "UEFI Secure Boot, AVB 2.0, A/B Failover & Green-Cross Crypto-Sim")
+    (:action-ref :action/run-gate-c)
+    (:tool-path "tools/verify-7735hs-secure-boot-avb.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-secureboot-avb2-20261215.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-secureboot-avb2-receipt)
+    (:evidence-levels ["crypto-sim"])
+    (:child-receipt-keys ["secureBootAvbDryRun" "secureBootAvbCommitted"])
+    (:negative-failure-codes ["ERR_SB_UNTRUSTED_PK_ROOT"
+                              "ERR_SB_UNTRUSTED_KEK_SIGNER"
+                              "ERR_SB_UNTRUSTED_DB_SIGNER"
+                              "ERR_SB_DBX_REVOKED"
+                              "ERR_AVB_ROLLBACK_DOWNGRADE"
+                              "ERR_AB_FAILOVER_FAILED"
+                              "ERR_NO_BOOTABLE_SLOT"
+                              "ERR_GREEN_CROSS_EGRESS_FORBIDDEN"
+                              "ERR_CREDENTIAL_CARD_KEY_EXPORT_FORBIDDEN"
+                              "ERR_ADR0093_SECRET_LEAK_DETECTED"
+                              "ERR_PHYSICAL_GATE_VIOLATION"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-d
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/AospCompatProfileAnchor :aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/aosp-oracle})
+    (:capabilities #{:host/verify-aosp-oracle})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate D: runs the 6-family 23-case AOSP/LineageOS 24 Golden Differential Oracle and builds the 36-surface conformance matrix."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-d
+    (:order 4)
+    (:gate "D")
+    (:gate-key "gateD_aospOracleAndLineage24Matrix")
+    (:title "AOSP Golden Differential Oracle (6 Families / 23 Cases) & 36-Surface Matrix")
+    (:action-ref :action/run-gate-d)
+    (:tool-path "tools/aosp-oracle-harness.mts")
+    (:committed-evidence-path nil)
+    (:expected-receipt-cid-type :cid/compat-oracle-receipt)
+    (:evidence-levels ["cuttlefish-oracle"])
+    (:child-receipt-keys ["aospOracle"])
+    (:negative-failure-codes ["ERR_PROFILE_CHARTER_INVALID"
+                              "ERR_AVB_ROLLBACK_DOWNGRADE"
+                              "ERR_NO_BOOTABLE_SLOT"
+                              "ERR_SYSCALL_WX_EACCES"
+                              "ERR_SYSCALL_CAP_EPERM"
+                              "ERR_SYSCALL_ENOSYS"
+                              "ERR_BINDER_INVALID_PARCEL"
+                              "ERR_SELINUX_DENY"
+                              "ERR_GRANT_DEFAULT_DENY"
+                              "ERR_CREDENTIAL_CARD_KEY_EXPORT_FORBIDDEN"
+                              "ERR_APK_SIG_BLOCK_DIGEST_MISMATCH"
+                              "ERR_DEX_ADLER32_MISMATCH"
+                              "ERR_QEMU_CONFLATED_WITH_CTS"
+                              "ERR_RETIRED_LINUX_VM_PREMISE"
+                              "ERR_OTEHON_RUNTIME_FALLBACK"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-e
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/DistributionProfile :aiueos/HardwareProfile])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/p5-accept})
+    (:capabilities #{:host/verify-p5-accept})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate E: verifies qemu-mimic and cuttlefish-diff P5 acceptance baselines plus the fail-closed physical handoff schema."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-e
+    (:order 5)
+    (:gate "E")
+    (:gate-key "gateE_p5AcceptAndPhysicalHandoff")
+    (:title "P5 Accept (qemu-mimic & cuttlefish-diff) + Physical Handoff Schema")
+    (:action-ref :action/run-gate-e)
+    (:tool-path "tools/p5-7735hs-accept.mts")
+    (:committed-evidence-path nil)
+    (:expected-receipt-cid-type :cid/p5-7735hs-acceptance-receipt)
+    (:evidence-levels ["qemu" "cuttlefish-oracle"])
+    (:child-receipt-keys ["p5AcceptQemuMimic" "p5AcceptCuttlefishDiff"])
+    (:negative-failure-codes ["ERR_EVIDENCE_CONFLATION"
+                              "ERR_SECTOR_SIZE_NOT_512E"
+                              "ERR_THIRD_PARTY_READBACK_REQUIRED"
+                              "ERR_THIRD_PARTY_SELF_ATTESTATION"
+                              "ERR_THIRD_PARTY_DIGEST_MISMATCH"
+                              "ERR_SCORECARD_WEIGHT_SUM"
+                              "ERR_SCORECARD_ROWS_INCOMPLETE"
+                              "ERR_CPUID_MISMATCH"
+                              "ERR_SMBIOS_UUID_MISMATCH"
+                              "ERR_RETIRED_LINUX_VM_PREMISE"
+                              "ERR_OTEHON_RUNTIME_FALLBACK"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-f
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/gap-surfaces})
+    (:capabilities #{:host/verify-gap-surfaces})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate F: executes the 11-surface 76-check LineageOS 24 protocol gap verifiers."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-f
+    (:order 6)
+    (:gate "F")
+    (:gate-key "gateF_lineage24GapSurfaceVerifiers")
+    (:title "LineageOS 24 Gap-Surface Protocol Verifiers (11 Surfaces, 76 Checks)")
+    (:action-ref :action/run-gate-f)
+    (:tool-path "tools/verify-lineageos24-gap-surfaces.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-lineageos24-gap-closure-20261215.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-lineageos24-gap-closure-receipt)
+    (:evidence-levels ["protocol-verifier"])
+    (:child-receipt-keys ["lineage24GapClosureDryRun" "lineage24GapClosureCommitted"])
+    (:negative-failure-codes ["ERR_CPIO_BAD_MAGIC"
+                              "ERR_APEX_BAD_SIGNATURE"
+                              "ERR_APEX_VERSION_DOWNGRADE"
+                              "ERR_AMS_ILLEGAL_TRANSITION"
+                              "ERR_A11Y_CONTRAST_TOO_LOW"
+                              "ERR_CLIPBOARD_PERMISSION_DENIED"
+                              "ERR_AWAI160_NON_SELFHOST_RUNTIME"
+                              "ERR_ADR0093_KEY_EXPORT_FORBIDDEN"
+                              "ERR_PHYSICAL_GATE_VIOLATION"
+                              "ERR_RETIRED_LINUX_VM_PREMISE"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-g
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/ui-shell-contracts})
+    (:capabilities #{:host/verify-ui-shell-contracts})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate G: verifies headless UI/Shell/WebView 157 protocol contracts across L7.2, L9.1, and L9.4 without GUI score inflation."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-g
+    (:order 7)
+    (:gate "G")
+    (:gate-key "gateG_uiShellHeadlessContracts")
+    (:title "UI / Shell / WebView 157 Headless Protocol Contracts (3 Surfaces, 32 Checks)")
+    (:action-ref :action/run-gate-g)
+    (:tool-path "tools/verify-lineageos24-ui-shell-contracts.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-ui-shell-contracts-20261215.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-ui-shell-contracts-receipt)
+    (:evidence-levels ["headless-protocol-contract"])
+    (:child-receipt-keys ["uiShellContractsDryRun" "uiShellContractsCommitted"])
+    (:negative-failure-codes ["ERR_ANTI_INFLATION_GUI_UNVERIFIED"
+                              "ERR_EVDEV_INVALID_KEY_VALUE"
+                              "ERR_UTF8_MALFORMED_SEQUENCE"
+                              "ERR_BROWSER_HTTP_DOWNGRADE_FORBIDDEN"
+                              "ERR_CSP_UNSAFE_DIRECTIVE_FORBIDDEN"
+                              "ERR_FILE_PICKER_PATH_TRAVERSAL"
+                              "ERR_DAPP_CAPABILITY_UNGRANTED"
+                              "ERR_WEBVIEW_VERSION_TOO_OLD"
+                              "ERR_ADR0093_KEY_EXPORT_FORBIDDEN"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-h
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/OtehonOracle :aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/cuttlefish-gui})
+    (:capabilities #{:host/verify-cuttlefish-gui})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate H: verifies live Android 17 Awai OS Cuttlefish interactive GUI on bare-metal KVM gad (3/3 closing L7.2, L9.1, L9.4)."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-h
+    (:order 8)
+    (:gate "H")
+    (:gate-key "gateH_cuttlefishInteractiveGui")
+    (:title "Live Android 17 Awai OS Cuttlefish Interactive GUI (3/3: L7.2, L9.1, L9.4)")
+    (:action-ref :action/run-gate-h)
+    (:tool-path "tools/verify-cuttlefish-interactive-gui.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-cuttlefish-gui-live-20261215.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-cuttlefish-gui-live-receipt)
+    (:evidence-levels ["cuttlefish"])
+    (:child-receipt-keys ["cuttlefishGuiDryRun" "cuttlefishGuiCommitted"])
+    (:negative-failure-codes ["ERR_FORBIDDEN_ADB_SERIAL"
+                              "ERR_FORBIDDEN_PHYSICAL_HOST"
+                              "ERR_CUTTLEFISH_DEVICE_MISMATCH"
+                              "ERR_CUTTLEFISH_RELEASE_MISMATCH"
+                              "ERR_SCREENCAP_BLANK_OR_LOW_ENTROPY"
+                              "ERR_L72_DISPLAY_NOT_ON"
+                              "ERR_L91_WINDOW_FOCUS_MISSING"
+                              "ERR_WEBVIEW_VERSION_TOO_OLD"
+                              "ERR_PHYSICAL_GATE_VIOLATION"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-i
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/HardwareProfile :aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/live-ovmf-secboot})
+    (:capabilities #{:host/verify-live-ovmf-secboot})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate I: verifies live gad KVM EDK2 OVMF UEFI Secure Boot 3/3 positive signed and unsigned/1-byte tampered refusal with ZERO_PRIVATE_KEYS."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-i
+    (:order 9)
+    (:gate "I")
+    (:gate-key "gateI_liveOvmfSecureBoot")
+    (:title "Live gad KVM EDK2 OVMF UEFI Secure Boot (3/3 Trials, ZERO_PRIVATE_KEYS)")
+    (:action-ref :action/run-gate-i)
+    (:tool-path "tools/verify-live-ovmf-secureboot.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-live-ovmf-secureboot-20261215.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-live-ovmf-secureboot-receipt)
+    (:evidence-levels ["qemu"])
+    (:child-receipt-keys ["liveOvmfSecureBootDryRun" "liveOvmfSecureBootCommitted"])
+    (:negative-failure-codes ["ERR_INVALID_PE32PLUS_IMAGE"
+                              "ERR_POSITIVE_SIGNED_TRIAL_FAILED"
+                              "ERR_NEGATIVE_TRIAL_EXECUTED_UNEXPECTEDLY"
+                              "ERR_NEGATIVE_TRIAL_MISSING_REFUSAL_EVIDENCE"
+                              "ERR_TAMPER_DIFF_MISMATCH"
+                              "ERR_ADR0093_SECRET_LEAK_DETECTED"
+                              "ERR_PHYSICAL_GATE_VIOLATION"
+                              "ERR_RETIRED_LINUX_VM_PREMISE"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-j
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/OtehonOracle :aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/zygote-art-dex-oracle})
+    (:capabilities #{:host/verify-zygote-art-dex-oracle})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate J: verifies live gad Cuttlefish Zygote64, ART dalvikvm64, 16-opcode DEX 035 parity (5/5 positive, 4/4 negative), and APK v2+v3 signing blocks."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-j
+    (:order 10)
+    (:gate "J")
+    (:gate-key "gateJ_zygoteArtDexOracle")
+    (:title "Live gad Cuttlefish Zygote64 / ART dalvikvm64 / DEX 035 / APK v2+v3 Oracle")
+    (:action-ref :action/run-gate-j)
+    (:tool-path "tools/verify-zygote-art-dex-oracle.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-zygote-art-oracle-20261216.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-zygote-art-oracle-receipt)
+    (:evidence-levels ["cuttlefish"])
+    (:child-receipt-keys ["zygoteArtOracleDryRun" "zygoteArtOracleCommitted"])
+    (:negative-failure-codes ["ERR_ZYGOTE_TOPOLOGY_INVALID"
+                              "ERR_ZYGOTE_CAPABILITY_ESCALATION"
+                              "ERR_APP_PROCESS_ELF_INVALID"
+                              "ERR_DALVIKVM_PARITY_MISMATCH"
+                              "ERR_DALVIKVM_NEGATIVE_NOT_REFUSED"
+                              "ERR_DEX_ADLER32_MISMATCH"
+                              "ERR_DEX_ILLEGAL_OPCODE"
+                              "ERR_APK_V1_ONLY_REFUSED"
+                              "ERR_APK_SIGNER_DOWNGRADE_REFUSED"
+                              "ERR_REMOTE_TMP_CLEANUP_FAILED"
+                              "ERR_PHYSICAL_GATE_VIOLATION"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true)))

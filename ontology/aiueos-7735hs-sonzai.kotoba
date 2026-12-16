@@ -1,0 +1,620 @@
+; Canonical Pure Kotoba S-Form Ontology SSOT for AIUEOS 7735HS x LineageOS 24
+; Conforms strictly to kotoba/oac/v1 and kotoba.sonzai/v1 (lang/pure-form.ipldsch).
+; No EDN reader tags, no Clojure reader macros, no ambient macros, no host interop.
+;
+; References: KOTOBA-1045, KOTOBA-1036, KOTOBA-1051, KOTOBA-1052, KOTOBA-296,
+;             KOTOBA-985, AWAI-160, ADR-0011, ADR-0026-D18, ADR-2608130100, ADR-0093.
+
+(ontology aiueos.7735hs.sonzai
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:sonzai-version "kotoba.sonzai/v1")
+  (:status :accepted)
+  (:as-of "2026-12-16")
+  (:issue "KOTOBA-1045")
+  (:authority "kotoba-lang/aiueos")
+  (:iri-base "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#")
+  (:imports [])
+  (:prefixes
+    {:aiueos "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#"
+     :kotoba "https://kotoba-lang.org/ns/kotoba#"
+     :sonzai "https://kotoba-lang.org/ns/sonzai#"
+     :cid    "https://kotoba-lang.org/ns/cid#"})
+
+  ; ============================================================================
+  ; 1. Typed CID Datatype
+  ; ============================================================================
+
+  (datatype :cid/ontology
+    (:ipld-kind :link)
+    (:cid-kind :cid/ontology)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/source-form :cid/definition-v2 :cid/admission
+                      :cid/value :cid/evidence :cid/rule-set :cid/data-root
+                      :cid/derivation})
+    (:meaning "CIDv1 of a canonical closed Kotoba S-form ontology module block. Addresses schema data only; never grants authority."))
+
+  ; ============================================================================
+  ; 2. Domain Classes / ObjectTypes
+  ; ============================================================================
+
+  (class :aiueos/DistributionProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba/VersionedEntity])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#profile/{id}")
+    (:required [:aiueos/schema
+                :aiueos/profile-id
+                :aiueos/base
+                :aiueos/source-repository
+                :aiueos/hardware-profile-ref
+                :aiueos/otehon-oracle-ref
+                :aiueos/physical-score-pct
+                :aiueos/physical-acceptance-status
+                :aiueos/strict-hardware-verified
+                :aiueos/requires-owner-physical-gate
+                :aiueos/invariants
+                :aiueos/scorecard-v1-meta])
+    (:optional [:kotoba/display-name :aiueos/purpose :aiueos/linear])
+    (:meaning "Canonical AIUEOS 7735HS x LineageOS 24 distribution profile SSOT generating distributions/7735hs-lineageos24/profile.json."))
+
+  (class :aiueos/HardwareProfile
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#hardware/{id}")
+    (:required [:aiueos/schema
+                :aiueos/hardware-id
+                :aiueos/device-id
+                :aiueos/confirmed-physical-reference
+                :aiueos/architecture
+                :aiueos/physical-score-pct
+                :aiueos/physical-acceptance-status
+                :aiueos/strict-hardware-verified
+                :aiueos/requires-owner-physical-gate
+                :aiueos/cpu-spec
+                :aiueos/identity-spec
+                :aiueos/gpu-spec
+                :aiueos/storage-spec
+                :aiueos/network-spec
+                :aiueos/firmware-spec
+                :aiueos/qemu-mimic-profile])
+    (:optional [:kotoba/display-name :aiueos/linear-refs])
+    (:meaning "Owner-confirmed physical AMD Ryzen 7 7735HS reference machine SSOT generating distributions/7735hs-lineageos24/hardware-7735hs.json."))
+
+  (class :aiueos/OtehonOracle
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#oracle/{id}")
+    (:required [:aiueos/repository
+                :aiueos/lineageos-version
+                :aiueos/android-version
+                :aiueos/manifest-commit
+                :aiueos/project-count
+                :aiueos/reference-targets
+                :aiueos/role
+                :aiueos/runtime-fallback-allowed
+                :aiueos/oracle-vm])
+    (:optional [:kotoba/display-name])
+    (:meaning "Read-only Otehon differential oracle (network-awai/awai-os, LineageOS 24.0 / Android 17, commit 913c6baa, 1,264 projects). Never a runtime fallback or release route."))
+
+  (class :aiueos/GpuFirmwareBlob
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#gpu-blob/{id}")
+    (:required [:aiueos/order :aiueos/path :aiueos/subsystem])
+    (:optional [:kotoba/display-name])
+    (:meaning "Pinned AMD Radeon 680M Yellow Carp amdgpu firmware blob."))
+
+  (class :aiueos/GptPartition
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#gpt-partition/{id}")
+    (:required [:aiueos/number
+                :aiueos/name
+                :aiueos/first-lba
+                :aiueos/sectors
+                :aiueos/guid
+                :aiueos/type-guid])
+    (:optional [:kotoba/display-name])
+    (:meaning "Exact partition entry in the 14-partition A/B 512e NVMe GPT layout."))
+
+  (class :aiueos/CuttlefishCompatLayer
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#compat-layer/{id}")
+    (:required [:aiueos/order
+                :aiueos/surface-id
+                :aiueos/layer
+                :aiueos/name
+                :aiueos/weight-bp
+                :aiueos/otehon-oracle-ref])
+    (:optional [:kotoba/display-name])
+    (:meaning "Orthogonal architectural compatibility layer L0..L9 (100 bp each; sum = 1000 bp)."))
+
+  (class :aiueos/ScorecardRow
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-7735hs-sonzai#scorecard/{id}")
+    (:required [:aiueos/order
+                :aiueos/row-id
+                :aiueos/category
+                :aiueos/title
+                :aiueos/weight
+                :aiueos/required
+                :aiueos/required-level])
+    (:optional [:kotoba/display-name])
+    (:meaning "Canonical ChromeOS-grade Scorecard v1 row (55 rows; weights sum strictly to 100)."))
+
+  ; ============================================================================
+  ; 3. Properties & Relations
+  ; ============================================================================
+
+  (property :aiueos/physical-score-pct
+    (:domain :kotoba/Resource)
+    (:range :kotoba/I64)
+    (:cardinality :one)
+    (:identity-role :evidence)
+    (:meaning "KOTOBA-296 physical 7735HS score percentage; MUST remain strictly 0 without physical hardware + third-party readback."))
+
+  (property :aiueos/physical-acceptance-status
+    (:domain :kotoba/Resource)
+    (:range :kotoba/String)
+    (:cardinality :one)
+    (:identity-role :evidence)
+    (:meaning "KOTOBA-296 physical acceptance status; MUST remain unverified until physical hardware P5 pass."))
+
+  (property :aiueos/strict-hardware-verified
+    (:domain :kotoba/Resource)
+    (:range :kotoba/Bool)
+    (:cardinality :one)
+    (:identity-role :evidence)
+    (:meaning "KOTOBA-296 strict hardware verified flag; MUST remain false in pre-hardware SSoT."))
+
+  (property :aiueos/requires-owner-physical-gate
+    (:domain :kotoba/Resource)
+    (:range :kotoba/Bool)
+    (:cardinality :one)
+    (:identity-role :classification)
+    (:meaning "KOTOBA-296 / KOTOBA-1036 owner physical gate flag; MUST remain true."))
+
+  (property :aiueos/runtime-fallback-allowed
+    (:domain :aiueos/OtehonOracle)
+    (:range :kotoba/Bool)
+    (:cardinality :one)
+    (:identity-role :classification)
+    (:meaning "MUST ALWAYS BE false: Otehon (network-awai/awai-os) never serves as an AIUEOS runtime fallback or release route."))
+
+  (relation :aiueos/uses-hardware
+    (:domain :aiueos/DistributionProfile)
+    (:range :aiueos/HardwareProfile)
+    (:cardinality :many-to-one)
+    (:direction :directed)
+    (:inverse :aiueos/hardware-for-profile)
+    (:roles {:profile :aiueos/DistributionProfile :hardware :aiueos/HardwareProfile})
+    (:meaning "Binds the 7735HS distribution profile to its confirmed physical reference machine."))
+
+  (relation :aiueos/compared-against-oracle
+    (:domain :aiueos/DistributionProfile)
+    (:range :aiueos/OtehonOracle)
+    (:cardinality :many-to-one)
+    (:direction :directed)
+    (:inverse :aiueos/oracle-for-profile)
+    (:roles {:profile :aiueos/DistributionProfile :oracle :aiueos/OtehonOracle})
+    (:meaning "Binds the distribution profile to its read-only LineageOS 24 Otehon differential oracle."))
+
+  (relation :aiueos/has-gpu-blob
+    (:domain :aiueos/HardwareProfile)
+    (:range :aiueos/GpuFirmwareBlob)
+    (:cardinality :one-to-many)
+    (:direction :directed)
+    (:inverse :aiueos/gpu-blob-of-hardware)
+    (:roles {:hardware :aiueos/HardwareProfile :blob :aiueos/GpuFirmwareBlob})
+    (:meaning "Lists the 12 mandatory Radeon 680M Yellow Carp amdgpu firmware blobs."))
+
+  (relation :aiueos/has-gpt-partition
+    (:domain :aiueos/HardwareProfile)
+    (:range :aiueos/GptPartition)
+    (:cardinality :one-to-many)
+    (:direction :directed)
+    (:inverse :aiueos/gpt-partition-of-hardware)
+    (:roles {:hardware :aiueos/HardwareProfile :partition :aiueos/GptPartition})
+    (:meaning "Lists the 14 mandatory A/B GPT partitions on the 512e 256 GB NVMe reference disk."))
+
+  (relation :aiueos/has-compat-layer
+    (:domain :aiueos/DistributionProfile)
+    (:range :aiueos/CuttlefishCompatLayer)
+    (:cardinality :one-to-many)
+    (:direction :directed)
+    (:inverse :aiueos/compat-layer-of-profile)
+    (:roles {:profile :aiueos/DistributionProfile :layer :aiueos/CuttlefishCompatLayer})
+    (:meaning "Lists the 10 orthogonal Cuttlefish compatibility layers L0..L9 summing to 1000 bp."))
+
+  (relation :aiueos/has-scorecard-row
+    (:domain :aiueos/DistributionProfile)
+    (:range :aiueos/ScorecardRow)
+    (:cardinality :one-to-many)
+    (:direction :directed)
+    (:inverse :aiueos/scorecard-row-of-profile)
+    (:roles {:profile :aiueos/DistributionProfile :row :aiueos/ScorecardRow})
+    (:meaning "Lists the 55 ChromeOS-grade Scorecard v1 rows summing to weight 100."))
+
+  ; ============================================================================
+  ; 4. Fail-Closed KOTOBA-296, AWAI-160, ADR-0011 & Hardware Invariants
+  ; ============================================================================
+
+  (invariant :aiueos/kotoba-296-physical-score-ceiling
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/physical-score-ceiling-violated)
+    (:meaning "Per KOTOBA-296, physicalScorePct MUST remain 0, physicalAcceptanceStatus MUST remain unverified, strictHardwareVerified MUST remain false, and requiresOwnerPhysicalGate MUST remain true without physical 7735HS boot + third-party readback."))
+
+  (invariant :aiueos/otehon-never-runtime-fallback
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/otehon-runtime-fallback)
+    (:meaning "Per AWAI-160 and ADR-0026 D18, runtimeFallbackAllowed MUST be false, noAospRuntimeFallback MUST be true, runtimeFallbackToLineageOs MUST be false, and noOtehonInReleaseRoute MUST be true."))
+
+  (invariant :aiueos/android-vm-only-adr0011
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/retired-linux-vm-premise)
+    (:meaning "Per ADR-0011, oracle VM kind MUST be awai-vm-android (Android 17 Cuttlefish on bare-metal KVM gad 100.82.98.110), noLinuxVmPremise MUST be true, and awai-vm-linux / lima-linux remain retired."))
+
+  (invariant :aiueos/nvme-512e-only-reject-4kn
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/nvme-512e-gpt-mismatch)
+    (:meaning "Reference NVMe storage MUST be 256,060,514,304 B 512e (512 B logical / 4096 B physical, reject4Kn=true) with 14 monotonic non-overlapping A/B GPT partitions."))
+
+  (invariant :aiueos/yellow-carp-12-blobs-and-secure-boot
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/gpu-secboot-nic-mismatch)
+    (:meaning "Hardware MUST declare all 12 amdgpu/yellow_carp_*.bin blobs, UEFI Secure Boot PK-v1/KEK-v1/db-v1/db-v2, and NIC drivers r8169/e1000e/igc."))
+
+  (invariant :aiueos/scorecard-v1-weight-conservation
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/scorecard-weight-mismatch)
+    (:meaning "Scorecard v1 MUST contain exactly 55 required rows whose weights sum strictly to 100."))
+
+  (invariant :aiueos/cuttlefish-layers-weight-conservation
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/compat-layer-weight-mismatch)
+    (:meaning "Cuttlefish compatibility layers L0..L9 MUST contain exactly 10 layers whose weightBp values sum strictly to 1000."))
+
+  ; ============================================================================
+  ; 5. Otehon Oracle Baseline (Read-Only Differential Oracle Only)
+  ; ============================================================================
+
+  (instance :aiueos/OtehonOracle :oracle/awai-os-lineageos24
+    (:display-name "LineageOS 24.0 / Android 17 Awai OS Otehon Differential Oracle")
+    (:repository "network-awai/awai-os")
+    (:lineageos-version "24.0")
+    (:android-version "17")
+    (:manifest-commit "913c6baa")
+    (:project-count 1264)
+    (:reference-targets ["lineage_virtio_x86_64"
+                         "lineage_Generic_x86_64_awai_ab"
+                         "lamu"])
+    (:role "read-only-differential-oracle")
+    (:runtime-fallback-allowed false)
+    (:oracle-vm {:vm-kind "awai-vm-android"
+                 :runtime "android-17-cuttlefish"
+                 :hypervisor "bare-metal-kvm"
+                 :host-alias "gad"
+                 :host-ip "100.82.98.110"
+                 :retired-vm-kinds ["awai-vm-linux" "lima-linux"]}))
+
+  ; ============================================================================
+  ; 6. Distribution Profile Instance (7735hs-lineageos24)
+  ; ============================================================================
+
+  (instance :aiueos/DistributionProfile :profile/7735hs-lineageos24
+    (:display-name "AIUEOS 7735HS x LineageOS 24 Distribution Profile")
+    (:schema "aiueos.distribution.profile.v1")
+    (:profile-id "7735hs-lineageos24")
+    (:base "aiueos")
+    (:source-repository "kotoba-lang/aiueos")
+    (:core "shared")
+    (:configuration-owner "kotoba-lang")
+    (:purpose "Physical AMD Ryzen 7 7735HS (x86_64) reference distribution profile with read-only LineageOS 24 (network-awai/awai-os) Otehon differential oracle and KOTOBA-1036 P5 acceptance contract.")
+    (:hardware-profile-ref :hardware/amd-ryzen-7-7735hs-ref)
+    (:otehon-oracle-ref :oracle/awai-os-lineageos24)
+    (:physical-acceptance-status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true)
+    (:linear {:epic "KOTOBA-1045"
+              :p5-physical-acceptance "KOTOBA-1036"
+              :track-5-framework-lineage "KOTOBA-1051"
+              :track-6-oracle-qa "KOTOBA-1052"
+              :verification-charter "KOTOBA-296"
+              :selfhost-boundary "AWAI-160"
+              :handan-toc-scope "codex:KOTOBA-1045"})
+    (:physical-reference-machine
+      {:hardware-spec-path "distributions/7735hs-lineageos24/hardware-7735hs.json"
+       :cpu "AMD Ryzen 7 7735HS"
+       :architecture "x86_64"
+       :codename "Rembrandt-R"
+       :gpu "AMD Radeon 680M (Yellow Carp RDNA2)"
+       :storage "256 GB (256,060,514,304 B) 512e NVMe, 14-partition A/B GPT"
+       :uefi-secure-boot-keys ["PK-v1" "KEK-v1" "db-v1" "db-v2"]
+       :physical-acceptance-status "unverified"
+       :physical-score-pct 0})
+    (:invariants
+      {:selfhost-language "kotoba"
+       :selfhost-compiler "amu"
+       :selfhost-only true
+       :no-aosp-runtime-fallback true
+       :runtime-fallback-to-lineage-os false
+       :no-otehon-in-release-route true
+       :no-linux-vm-premise true
+       :adr-refs ["network-awai/network-awai-apex#ADR-0026-D18"
+                  "ADR-0011"
+                  "ADR-2608130100"
+                  "ADR-0093"]
+       :verification-separation
+       {:rule-id "KOTOBA-296"
+        :unverified-equals-unachieved true
+        :qemu-never-counts-as-physical true
+        :cuttlefish-never-counts-as-physical true
+        :require-third-party-readback-for-physical-p5 true
+        :require-512e-logical-sectors true
+        :harness-path "tools/p5-7735hs-accept.mts"}})
+    (:scorecard-v1-meta
+      {:schema "aiueos.chromeos-scorecard.v1"
+       :linear-ref "KOTOBA-1036"
+       :verification-charter "KOTOBA-296"
+       :required-row-count 55
+       :required-weight-sum 100})
+    (:component-installation "not-performed-by-descriptor")
+    (:admission "inherited-common-contracts")
+    (:qualification "requires-physical-7735hs-p5-and-third-party-readback"))
+
+  ; ============================================================================
+  ; 7. Physical Reference Machine Instance (hardware-7735hs.json)
+  ; ============================================================================
+
+  (instance :aiueos/HardwareProfile :hardware/amd-ryzen-7-7735hs-ref
+    (:display-name "AMD Ryzen 7 7735HS Physical Reference Machine")
+    (:schema "aiueos.hardware.profile.v1")
+    (:hardware-id "amd-ryzen-7-7735hs-ref")
+    (:device-id "7735hs-shipment-1")
+    (:confirmed-physical-reference true)
+    (:architecture "x86_64")
+    (:linear-refs ["KOTOBA-1045" "KOTOBA-1036" "KOTOBA-296"])
+    (:physical-acceptance-status "unverified")
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true)
+    (:cpu-spec
+      {:vendor "AuthenticAMD"
+       :model-name "AMD Ryzen 7 7735HS"
+       :codename "Rembrandt-R"
+       :microarchitecture "Zen 3+"
+       :isa "x86_64"
+       :cores 8
+       :threads 16
+       :cpuid {:family 25
+               :family-hex "0x19"
+               :model 68
+               :model-hex "0x44"
+               :stepping 1
+               :hypervisor-bit-must-be-zero true}
+       :sev-snp-supported false
+       :sev-snp-note "Consumer Rembrandt-R APU BIOS does not expose EPYC RMP/SEV-SNP; relies on UEFI Secure Boot, TPM2 measured boot, and AVB 2.0."})
+    (:identity-spec
+      {:smbios-uuid "E17C4588-8669-66FC-1CAF-0C47A9609D20"
+       :nvme-wwids ["eui.541d614daac9849c"
+                    "eui.9c84c9aa4d611d54"]})
+    (:gpu-spec
+      {:vendor "AMD"
+       :model-name "AMD Radeon 680M"
+       :codename "Yellow Carp"
+       :architecture "RDNA2"
+       :compute-units 12
+       :driver "amdgpu"
+       :linux-firmware-release "20261019"
+       :linux-firmware-revision "a2dcb924f0897368b0b4f305cbf9808cdda90ce0"
+       :yellow-carp-firmware-blob-count 12
+       :companion-mainline-blobs ["amdgpu/vcn_3_1_2.bin"
+                                  "amdgpu/psp_13_0_8_asd.bin"
+                                  "amdgpu/psp_13_0_8_ta.bin"
+                                  "amdgpu/psp_13_0_8_toc.bin"]})
+    (:storage-spec
+      {:interface "NVMe"
+       :capacity-gb 256
+       :disk-bytes 256060514304
+       :sector-format "512e"
+       :logical-sector-bytes 512
+       :physical-sector-bytes 4096
+       :reject-4kn true
+       :gpt-scheme "A/B"
+       :gpt-disk-guid "DE8E770F-775E-4D96-8ACD-E3AF4ED8DF1D"
+       :gpt-partition-count 14})
+    (:network-spec
+      {:ethernet-drivers ["r8169" "e1000e" "igc"]
+       :primary-physical-nic {:vendor "Realtek"
+                              :driver "r8169"
+                              :firmware-family "rtl_nic/rtl8168*.fw"}
+       :supported-intel-nics ["e1000e" "igc"]
+       :qemu-mimic-nic "e1000e"})
+    (:firmware-spec
+      {:type "UEFI"
+       :secure-boot {:required true
+                     :key-hierarchy ["PK-v1" "KEK-v1" "db-v1" "db-v2"]
+                     :key-class "product"
+                     :cert-naming-prefix "7735hs-"}
+       :display {:pre-boot "UEFI-GOP"
+                 :runtime "amdgpu-kms-drm"}})
+    (:qemu-mimic-profile
+      {:machine "q35"
+       :firmware "OVMF"
+       :storage {:device "nvme"
+                 :logical-block-size 512
+                 :physical-block-size 4096
+                 :sector-format "512e"}
+       :nic "e1000e"
+       :display "gop"
+       :evidence-level "qemu"
+       :physical-score-pct 0
+       :never-counts-as-physical-acceptance true}))
+
+  ; ============================================================================
+  ; 8. 12 Radeon 680M (Yellow Carp) Firmware Blobs
+  ; ============================================================================
+
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-01 (:order 1) (:path "amdgpu/yellow_carp_asd.bin") (:subsystem "PSP/ASD"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-02 (:order 2) (:path "amdgpu/yellow_carp_ce.bin") (:subsystem "GFX/CE"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-03 (:order 3) (:path "amdgpu/yellow_carp_dmcub.bin") (:subsystem "DCN/DMCUB"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-04 (:order 4) (:path "amdgpu/yellow_carp_me.bin") (:subsystem "GFX/ME"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-05 (:order 5) (:path "amdgpu/yellow_carp_mec.bin") (:subsystem "GFX/MEC"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-06 (:order 6) (:path "amdgpu/yellow_carp_mec2.bin") (:subsystem "GFX/MEC2"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-07 (:order 7) (:path "amdgpu/yellow_carp_pfp.bin") (:subsystem "GFX/PFP"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-08 (:order 8) (:path "amdgpu/yellow_carp_rlc.bin") (:subsystem "GFX/RLC"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-09 (:order 9) (:path "amdgpu/yellow_carp_sdma.bin") (:subsystem "SDMA"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-10 (:order 10) (:path "amdgpu/yellow_carp_ta.bin") (:subsystem "PSP/TA"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-11 (:order 11) (:path "amdgpu/yellow_carp_toc.bin") (:subsystem "PSP/TOC"))
+  (instance :aiueos/GpuFirmwareBlob :gpu/yellow-carp-12 (:order 12) (:path "amdgpu/yellow_carp_vcn.bin") (:subsystem "VCN"))
+
+  ; ============================================================================
+  ; 9. 14-Partition A/B 512e NVMe GPT Geometry
+  ; ============================================================================
+
+  (instance :aiueos/GptPartition :gpt/p01-efi (:number 1) (:name "EFI") (:first-lba 2048) (:sectors 262144) (:guid "622834EC-24EA-4836-8754-89340ED29701") (:type-guid "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"))
+  (instance :aiueos/GptPartition :gpt/p02-super (:number 2) (:name "super") (:first-lba 264192) (:sectors 25165824) (:guid "F815C365-0909-4162-82BF-9A2C04A3C054") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p03-misc (:number 3) (:name "misc") (:first-lba 25430016) (:sectors 2048) (:guid "41574149-0000-4D49-8000-000000000001") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p04-persist (:number 4) (:name "persist") (:first-lba 25432064) (:sectors 131072) (:guid "ED661B26-D4AA-432A-A3D8-FB30D64602A5") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p05-awai-ab-metadata (:number 5) (:name "awai_ab_metadata") (:first-lba 25563136) (:sectors 131072) (:guid "47EDFB22-F1C0-4778-B6B1-D4516686B12F") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p06-firmware (:number 6) (:name "firmware") (:first-lba 25694208) (:sectors 131072) (:guid "55430777-30B7-42B5-BEFB-193C1CF41631") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p07-vendor-boot-a (:number 7) (:name "vendor_boot_a") (:first-lba 25825280) (:sectors 262144) (:guid "41574149-0000-5642-8000-00000000000A") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p08-vendor-boot-b (:number 8) (:name "vendor_boot_b") (:first-lba 26087424) (:sectors 262144) (:guid "41574149-0000-5642-8000-00000000000B") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p09-boot-a (:number 9) (:name "boot_a") (:first-lba 26349568) (:sectors 262144) (:guid "41574149-0000-424F-8000-00000000000A") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p10-boot-b (:number 10) (:name "boot_b") (:first-lba 26611712) (:sectors 262144) (:guid "41574149-0000-424F-8000-00000000000B") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p11-vbmeta-a (:number 11) (:name "vbmeta_a") (:first-lba 26873856) (:sectors 2048) (:guid "41D4B046-C4D6-47AE-BDAB-008F4C7949F0") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p12-vbmeta-b (:number 12) (:name "vbmeta_b") (:first-lba 26875904) (:sectors 2048) (:guid "61BAC683-5973-48DE-9FA0-3CB393665268") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p13-userdata (:number 13) (:name "userdata") (:first-lba 26877952) (:sectors 33554432) (:guid "C42BD061-D6F4-4882-9FDD-A52D1E2B6F48") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+  (instance :aiueos/GptPartition :gpt/p14-awai-boot-state (:number 14) (:name "awai_boot_state") (:first-lba 60432384) (:sectors 2048) (:guid "309E3A64-635C-4E0B-A1E6-B80F0783EE0C") (:type-guid "0FC63DAF-8483-4772-8E79-3D69D8477DE4"))
+
+  ; ============================================================================
+  ; 10. 10 Orthogonal Cuttlefish Compatibility Layers (1000 bp)
+  ; ============================================================================
+
+  (instance :aiueos/CuttlefishCompatLayer :layer/l0-uefi-avb2-ab-boot (:order 1) (:surface-id "L0-uefi-avb2-ab-boot") (:layer "L0") (:name "UEFI Secure Boot + AVB 2.0 vbmeta + 14-part A/B boot_control") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:bootable/libbootloader+avb"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l1-gki-syscall-wx-caps (:order 2) (:surface-id "L1-gki-syscall-wx-caps") (:layer "L1") (:name "GKI x86_64/aarch64 syscall W^X (-EACCES) & capability gating") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:kernel/virt/virtio"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l2-nvme-512e-storage-fs (:order 3) (:surface-id "L2-nvme-512e-storage-fs") (:layer "L2") (:name "NVMe 512e block layer, dm-verity, userdata encryption & Awai FS (WNFS)") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:system/core/fs_mgr"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l3-radeon680m-drm-gop (:order 4) (:surface-id "L3-radeon680m-drm-gop") (:layer "L3") (:name "UEFI GOP & Radeon 680M Yellow Carp RDNA2 KMS/Vulkan display stack") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:android/desktop/pc-ab-device/pc-firmware.py"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l4-nic-r8169-e1000e-netd (:order 5) (:surface-id "L4-nic-r8169-e1000e-netd") (:layer "L4") (:name "Ethernet (r8169 / e1000e / igc), DHCP & Green-Cross egress-off policy") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:packages/modules/Connectivity"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l5-binder-selinux-grant (:order 6) (:surface-id "L5-binder-selinux-grant") (:layer "L5") (:name "Binder IPC Parcel framing, SELinux -> kotoba.grant default-deny & Credential Cards") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/libs/binder"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l6-apk-v2-dex-art-compat (:order 7) (:surface-id "L6-apk-v2-dex-art-compat") (:layer "L6") (:name "APK Signing Block v2 framing & DEX (035/039/041) verification") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:art/libdexfile"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l7-surfaceflinger-wayland-hwc (:order 8) (:surface-id "L7-surfaceflinger-wayland-hwc") (:layer "L7") (:name "SurfaceFlinger / Wayland-HWC compositor & input pipeline") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/native/services/surfaceflinger"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l8-systemserver-lineage24 (:order 9) (:surface-id "L8-systemserver-lineage24") (:layer "L8") (:name "SystemServer (AMS/WMS/PMS/IMS/Power/Connectivity) & LineageOS 24 extensions") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:frameworks/base+lineage-sdk"))
+  (instance :aiueos/CuttlefishCompatLayer :layer/l9-awai-meiji-manimani (:order 10) (:surface-id "L9-awai-meiji-manimani") (:layer "L9") (:name "Awai Home, Itonami Store, Manimani Bots, Green-Cross & Credential Cards") (:weight-bp 100) (:otehon-oracle-ref "network-awai/awai-os@913c6baa:apps/meiji"))
+
+  ; ============================================================================
+  ; 11. 55 ChromeOS-Grade Scorecard v1 Rows (KOTOBA-1036, Weight Sum = 100)
+  ; ============================================================================
+
+  (instance :aiueos/ScorecardRow :scorecard/a1 (:order 1) (:row-id "A1") (:category "boot") (:title "Firmware to desktop on the reference machine") (:weight 3) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/a2 (:order 2) (:row-id "A2") (:category "boot") (:title "Desktop survives a display change") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/a3 (:order 3) (:row-id "A3") (:category "boot") (:title "Install from USB") (:weight 3) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/a4 (:order 4) (:row-id "A4") (:category "boot") (:title "A second install is refused") (:weight 1) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/a5 (:order 5) (:row-id "A5") (:category "boot") (:title "First-run setup") (:weight 1) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/b1 (:order 6) (:row-id "B1") (:category "identity") (:title "Sign in with a device-bound passkey") (:weight 3) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/b2 (:order 7) (:row-id "B2") (:category "identity") (:title "Lock and unlock the screen") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/b3 (:order 8) (:row-id "B3") (:category "identity") (:title "Sign out") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c1 (:order 9) (:row-id "C1") (:category "shell") (:title "Launch an app from the launcher and the dock") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c2 (:order 10) (:row-id "C2") (:category "shell") (:title "Move, resize, focus and raise windows") (:weight 4) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c3 (:order 11) (:row-id "C3") (:category "shell") (:title "Switch windows from the keyboard") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c4 (:order 12) (:row-id "C4") (:category "shell") (:title "Maximize and restore") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c5 (:order 13) (:row-id "C5") (:category "shell") (:title "Minimize, and a list of open windows") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c7 (:order 14) (:row-id "C7") (:category "shell") (:title "Notifications") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c8 (:order 15) (:row-id "C8") (:category "shell") (:title "Settings") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c9 (:order 16) (:row-id "C9") (:category "shell") (:title "Status area: network, power, clock") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/c10 (:order 17) (:row-id "C10") (:category "shell") (:title "Interaction states and feedback") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d1 (:order 18) (:row-id "D1") (:category "input") (:title "Keyboard") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d2 (:order 19) (:row-id "D2") (:category "input") (:title "Pointer and wheel") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d3 (:order 20) (:row-id "D3") (:category "input") (:title "Touchpad gestures") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d4 (:order 21) (:row-id "D4") (:category "input") (:title "Japanese input") (:weight 3) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d5 (:order 22) (:row-id "D5") (:category "input") (:title "Other layouts and input methods") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d6 (:order 23) (:row-id "D6") (:category "input") (:title "Text editing") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d7 (:order 24) (:row-id "D7") (:category "input") (:title "Copy and paste with permission") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/d8 (:order 25) (:row-id "D8") (:category "input") (:title "Drag and drop") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/e1 (:order 26) (:row-id "E1") (:category "web") (:title "Render a web page with the shared Browser/CSSOM") (:weight 7) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/e2 (:order 27) (:row-id "E2") (:category "web") (:title "HTTPS pages") (:weight 3) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/e3 (:order 28) (:row-id "E3") (:category "web") (:title "JavaScript execution") (:weight 3) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/e4 (:order 29) (:row-id "E4") (:category "web") (:title "Tabs, history and bookmarks") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/e5 (:order 30) (:row-id "E5") (:category "web") (:title "Download, upload and file picker") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/e6 (:order 31) (:row-id "E6") (:category "web") (:title "Audio and video playback") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/e7 (:order 32) (:row-id "E7") (:category "web") (:title "Run an Itonami dapp from the launcher") (:weight 3) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/f1 (:order 33) (:row-id "F1") (:category "storage") (:title "Internal storage (NVMe)") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/f2 (:order 34) (:row-id "F2") (:category "storage") (:title "A durable file system") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/f3 (:order 35) (:row-id "F3") (:category "storage") (:title "Wi-Fi") (:weight 3) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/f4 (:order 36) (:row-id "F4") (:category "storage") (:title "Ethernet and DHCP") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/f5 (:order 37) (:row-id "F5") (:category "storage") (:title "USB storage") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/f6 (:order 38) (:row-id "F6") (:category "storage") (:title "Bluetooth") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/g1 (:order 39) (:row-id "G1") (:category "security") (:title "Verified boot and signed images") (:weight 3) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/g2 (:order 40) (:row-id "G2") (:category "security") (:title "Per-app isolation") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/g3 (:order 41) (:row-id "G3") (:category "security") (:title "Data encrypted at rest") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/g4 (:order 42) (:row-id "G4") (:category "security") (:title "Permission broker") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/g5 (:order 43) (:row-id "G5") (:category "security") (:title "Key lifecycle and revocation") (:weight 1) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/h1 (:order 44) (:row-id "H1") (:category "update") (:title "Signed update download and apply") (:weight 3) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/h2 (:order 45) (:row-id "H2") (:category "update") (:title "Rollback after a bad update") (:weight 3) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/h3 (:order 46) (:row-id "H3") (:category "update") (:title "Recovery mode and recovery image") (:weight 2) (:required true) (:required-level "release"))
+  (instance :aiueos/ScorecardRow :scorecard/h4 (:order 47) (:row-id "H4") (:category "update") (:title "Backup and restore of user data") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i1 (:order 48) (:row-id "I1") (:category "power") (:title "Suspend and resume") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i2 (:order 49) (:row-id "I2") (:category "power") (:title "Battery and power management") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i3 (:order 50) (:row-id "I3") (:category "power") (:title "Display scaling and external displays") (:weight 2) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i4 (:order 51) (:row-id "I4") (:category "power") (:title "Audio output") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i5 (:order 52) (:row-id "I5") (:category "power") (:title "High-contrast mode") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i6 (:order 53) (:row-id "I6") (:category "power") (:title "Screen reader") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i7 (:order 54) (:row-id "I7") (:category "power") (:title "Text and UI scaling for low vision") (:weight 1) (:required true) (:required-level "device"))
+  (instance :aiueos/ScorecardRow :scorecard/i8 (:order 55) (:row-id "I8") (:category "power") (:title "Everything reachable by keyboard alone") (:weight 1) (:required true) (:required-level "device"))
+
+  ; ============================================================================
+  ; 12. Deterministic Projection Contracts (with explicit :loss-declaration)
+  ; ============================================================================
+
+  (projection :proj/distribution-profile-json
+    (:target "distributions/7735hs-lineageos24/profile.json")
+    (:source-classes [:aiueos/DistributionProfile :aiueos/OtehonOracle :aiueos/CuttlefishCompatLayer :aiueos/ScorecardRow])
+    (:deterministic true)
+    (:loss-declaration ["JSON projection omits Kotoba keyword/symbol tags, n-ary relation roles, and IPLD DAG-CBOR ontology structure while preserving 100% byte-identical profile JSON."])
+    (:meaning "Deterministic JSON projection generating distributions/7735hs-lineageos24/profile.json."))
+
+  (projection :proj/hardware-7735hs-json
+    (:target "distributions/7735hs-lineageos24/hardware-7735hs.json")
+    (:source-classes [:aiueos/HardwareProfile :aiueos/GpuFirmwareBlob :aiueos/GptPartition])
+    (:deterministic true)
+    (:loss-declaration ["JSON projection omits Kotoba keyword/symbol tags and physical-gate ontology invariants while preserving 100% byte-identical hardware-7735hs JSON."])
+    (:meaning "Deterministic JSON projection generating distributions/7735hs-lineageos24/hardware-7735hs.json."))
+
+  (projection :proj/sonzai-7735hs-contract-ts
+    (:target "tools/generated/sonzai-7735hs-contract.mts")
+    (:source-classes [:aiueos/DistributionProfile :aiueos/HardwareProfile :aiueos/OtehonOracle :aiueos/Lineage24VerificationSurface :aiueos/P5ReadinessGate])
+    (:deterministic true)
+    (:loss-declaration ["TypeScript projection freezes ontology graph snapshots as read-only constants stamped with :cid/ontology; Data != Authority remains enforced by host verifiers."])
+    (:meaning "Deterministic TypeScript contract projection for the 10-Gate 7735HS + AOSP/LineageOS 24 suite."))
+
+  (projection :proj/sonzai-architecture-md
+    (:target "docs/sonzai-aiueos-architecture.generated.md")
+    (:source-classes [:aiueos/DistributionProfile :aiueos/HardwareProfile :aiueos/OtehonOracle :aiueos/Lineage24VerificationSurface :aiueos/P5ReadinessGate])
+    (:deterministic true)
+    (:loss-declaration ["Markdown design projection flattens S-form tree structures and IPLD tag-42 links into human-readable tables stamped with both :cid/ontology CIDs."])
+    (:meaning "Deterministic design document projection describing the OaC-driven 7735HS + AOSP/LineageOS 24 architecture."))
+
+  (projection :proj/sonzai-oac-driven-tests
+    (:target "tools/generated/sonzai-oac-driven.test.mts")
+    (:source-classes [:aiueos/DistributionProfile :aiueos/HardwareProfile :aiueos/Lineage24VerificationSurface :aiueos/P5ReadinessGate :aiueos/AospCompatProfileAnchor])
+    (:deterministic true)
+    (:loss-declaration ["Node test projection translates declarative OaC invariants into executable node:test assertions; tests verify parity and fail-closed ceilings without minting execution or physical-device authority."])
+    (:meaning "Deterministic automated test projection executed by node --test verifying SSOT parity and KOTOBA-296 invariants.")))
