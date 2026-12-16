@@ -1,0 +1,373 @@
+{
+  "receiptCid": "bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4",
+  "receiptCidType": ":cid/p5-7735hs-cometq-inventory-receipt",
+  "dagCborSha256": "43e6ef0ee4b069ab912dc2b86850e796ff43681d4bf664cd51c36d5b617c3a4f",
+  "dagCborByteLength": 8909,
+  "schema": "aiueos.7735hs-cometq-inventory-preflight.v1",
+  "cidType": ":cid/p5-7735hs-cometq-inventory-receipt",
+  "mode": "live-readonly",
+  "evidenceLevel": "pre-hardware-inventory-preflight",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "admissibleForPhysicalFlash": false,
+  "status": "blocked-unverified-inventory",
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "logicalSectorBytes": 512,
+  "physicalSectorBytes": 4096,
+  "reject4Kn": true,
+  "zeroNvmeWritesConfirmed": true,
+  "zeroOsFlashingConfirmed": true,
+  "zeroSecretReadsConfirmed": true,
+  "zeroPrivateKeyMaterialConfirmed": true,
+  "forbiddenTokensAbsent": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1036",
+    "KOTOBA-1045",
+    "KOTOBA-296"
+  ],
+  "policyRefs": [
+    "owner-gates-policy.mts#owned-device-verification",
+    "owner-gates-policy.mts#device-access-channel"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "authoritativeLocalHardwareAnchor": {
+    "profilePath": "distributions/7735hs-lineageos24/profile.json",
+    "hardwarePath": "distributions/7735hs-lineageos24/hardware-7735hs.json",
+    "deviceId": "7735hs-shipment-1",
+    "smbiosUuid": "E17C4588-8669-66FC-1CAF-0C47A9609D20",
+    "expectedAbi": "x86_64",
+    "diskBytes": 256060514304,
+    "sectorFormat": "512e",
+    "logicalSectorBytes": 512,
+    "physicalSectorBytes": 4096,
+    "reject4Kn": true,
+    "gptPartitionCount": 14,
+    "physicalAcceptanceStatus": "unverified",
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "networkReachability": {
+    "probeExecuted": true,
+    "nonDestructiveTcpConnectOnly": true,
+    "hostname": "glkvm.local",
+    "fallbackIp": "192.168.1.34",
+    "dnsLookup": {
+      "resolvedAddress": "192.168.1.34",
+      "error": null
+    },
+    "tcpProbes": [
+      {
+        "host": "glkvm.local",
+        "port": 443,
+        "reachable": true,
+        "latencyMs": 22,
+        "reason": null
+      },
+      {
+        "host": "glkvm.local",
+        "port": 80,
+        "reachable": true,
+        "latencyMs": 37,
+        "reason": null
+      },
+      {
+        "host": "192.168.1.34",
+        "port": 443,
+        "reachable": true,
+        "latencyMs": 8,
+        "reason": null
+      },
+      {
+        "host": "192.168.1.34",
+        "port": 80,
+        "reachable": true,
+        "latencyMs": 9,
+        "reason": null
+      }
+    ],
+    "anyEndpointReachable": true,
+    "observedAt": "2026-12-16T06:06:12.358Z"
+  },
+  "liveEvaluation": {
+    "ruleInput": {
+      "operation": "os-flash",
+      "deviceClass": "pc-7735hs-awai-os",
+      "deviceRegistryId": "7735hs-shipment-1",
+      "registeredOwnedDevice": true,
+      "compatibilityVerified": false,
+      "imageSha256": null,
+      "logicalSectorBytes": 512,
+      "vmKind": "awai-vm-android",
+      "stopConditionsDefined": true,
+      "stopConditions": [
+        "abort-if-4kn-sector-detected",
+        "abort-if-serial-or-image-hash-mismatch",
+        "abort-if-rollback-unverified",
+        "abort-if-nvme-or-uefi-keys-mismatch"
+      ],
+      "rollbackPathVerified": false,
+      "targetDeviceConfirmed": false,
+      "permanentHardwareStateChange": false,
+      "personalDataRecorded": false,
+      "secretsLogged": false,
+      "mutatesPort8788": false,
+      "touchesGftd": false,
+      "observedAt": "2026-12-16T06:06:12.358Z",
+      "deviceAccess": {
+        "channel": "comet-q",
+        "inventory": {
+          "inventoryId": null,
+          "inventoriedAt": null,
+          "serialSha256": null,
+          "abi": "x86_64",
+          "imageSha256": null
+        },
+        "observed": {
+          "serialSha256": null,
+          "abi": "x86_64",
+          "imageSha256": null
+        },
+        "observedAt": "2026-12-16T06:06:12.358Z",
+        "secretsLogged": false,
+        "mutatesPort8788": false,
+        "touchesGftd": false
+      }
+    },
+    "evaluation": {
+      "schema": "owner-gate-decision.v1",
+      "scope": "codex:I-1-owner-gates",
+      "version": "2026-12-16.2",
+      "linearKeys": [
+        "KOTOBA-296",
+        "KOTOBA-1036"
+      ],
+      "decision": "fail-closed-block",
+      "rule1Decision": "fail-closed-block",
+      "rule8Decision": "fail-closed-block",
+      "admissibleForPhysicalFlash": false,
+      "status": "blocked-unverified-inventory",
+      "missingOrUnverifiedFields": [
+        "compatibilityVerified",
+        "imageSha256",
+        "rollbackPathVerified",
+        "targetDeviceConfirmed",
+        "inventory.inventoryId",
+        "inventory.inventoriedAt",
+        "inventory.serialSha256",
+        "observed.serialSha256",
+        "inventory.imageSha256",
+        "observed.imageSha256"
+      ],
+      "blockCodes": [
+        "ERR_DEVICE_COMPATIBILITY_UNVERIFIED",
+        "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED",
+        "ERR_ROLLBACK_PATH_UNVERIFIED",
+        "ERR_TARGET_DEVICE_UNCONFIRMED",
+        "ERR_INVENTORY_ID_MISSING",
+        "ERR_INVENTORY_TIMESTAMP_INVALID",
+        "ERR_INVENTORY_SERIAL_UNVERIFIED"
+      ],
+      "blockReasons": [
+        "device-compatibility-unverified",
+        "image-hash-missing-or-malformed",
+        "os-flash: rollback path not verified",
+        "os-flash: target device not confirmed",
+        "device-access: device not inventoried (inventory id missing)",
+        "device-access: inventory timestamp invalid or missing",
+        "device-access: serial not confirmed by the inventory",
+        "device-access: image hash not confirmed by the inventory"
+      ],
+      "evaluatedAt": "2026-12-16T06:06:12.358Z",
+      "digest": "f9d74ec7be56db5b6031e1f802eaa1dd0ae6dcd1a981f88b7e947f241e0cb48c",
+      "rule8Digest": "910aa13df6c728735180559d4ba6c517432cd49986c0d83f59d5548019de8f4e",
+      "authority": "assessment-only",
+      "proposalOnly": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    }
+  },
+  "selfChecks": {
+    "allPassed": true,
+    "count": 10,
+    "checks": [
+      {
+        "checkId": "self-01-positive-valid-inventory-mock",
+        "expectedDecision": "agent-autonomous-execute",
+        "expectedStatus": "preflight-admissible-proposal-only",
+        "expectedAdmissible": true,
+        "expectedBlockCode": null,
+        "actualDecision": "agent-autonomous-execute",
+        "actualStatus": "preflight-admissible-proposal-only",
+        "actualAdmissible": true,
+        "actualBlockCodes": [],
+        "passed": true
+      },
+      {
+        "checkId": "self-02-reject-missing-serial",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_INVENTORY_SERIAL_UNVERIFIED",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_INVENTORY_SERIAL_UNVERIFIED"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-03-reject-serial-mismatch",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_INVENTORY_SERIAL_UNVERIFIED",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_INVENTORY_SERIAL_UNVERIFIED"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-04-reject-abi-mismatch",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_INVENTORY_ABI_MISMATCH",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_INVENTORY_ABI_MISMATCH"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-05-reject-missing-image-hash",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-06-reject-unverified-rollback",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_ROLLBACK_PATH_UNVERIFIED",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_ROLLBACK_PATH_UNVERIFIED"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-07-reject-undefined-stop-conditions",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_STOP_CONDITIONS_UNDEFINED",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_STOP_CONDITIONS_UNDEFINED"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-08-reject-4kn-sector-size",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_SECTOR_SIZE_NOT_512E",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_SECTOR_SIZE_NOT_512E"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-09-reject-retired-vm-premise",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_RETIRED_LINUX_VM_PREMISE",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_RETIRED_LINUX_VM_PREMISE"
+        ],
+        "passed": true
+      },
+      {
+        "checkId": "self-10-reject-stale-observation",
+        "expectedDecision": "fail-closed-block",
+        "expectedStatus": "blocked-unverified-inventory",
+        "expectedAdmissible": false,
+        "expectedBlockCode": "ERR_STALE_INVENTORY_OBSERVATION",
+        "actualDecision": "fail-closed-block",
+        "actualStatus": "blocked-unverified-inventory",
+        "actualAdmissible": false,
+        "actualBlockCodes": [
+          "ERR_STALE_INVENTORY_OBSERVATION"
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "summary": {
+    "preflightId": "7735hs-cometq-inventory",
+    "admissibleForPhysicalFlash": false,
+    "status": "blocked-unverified-inventory",
+    "cometQReachable": true,
+    "missingOrUnverifiedFieldCount": 10,
+    "missingOrUnverifiedFields": [
+      "compatibilityVerified",
+      "imageSha256",
+      "rollbackPathVerified",
+      "targetDeviceConfirmed",
+      "inventory.inventoryId",
+      "inventory.inventoriedAt",
+      "inventory.serialSha256",
+      "observed.serialSha256",
+      "inventory.imageSha256",
+      "observed.imageSha256"
+    ],
+    "selfCheckCount": 10,
+    "zeroNvmeWritesConfirmed": true,
+    "zeroOsFlashingConfirmed": true,
+    "zeroSecretReadsConfirmed": true,
+    "zeroPrivateKeyMaterialConfirmed": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "Non-destructive Rule (1) & Rule (8) Comet Q (glkvm.local/192.168.1.34) 7735HS inventory pre-flight completed with zero NVMe writes and zero OS flashing: cometQReachable=true, fail-closed status='blocked-unverified-inventory', admissibleForPhysicalFlash=false due to unverified inventory fields [compatibilityVerified, imageSha256, rollbackPathVerified, targetDeviceConfirmed, inventory.inventoryId, inventory.inventoriedAt, inventory.serialSha256, observed.serialSha256, inventory.imageSha256, observed.imageSha256]. Strictly KOTOBA-296: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true."
+}

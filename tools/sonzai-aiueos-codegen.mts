@@ -76,7 +76,7 @@ const EXPECTED_YELLOW_CARP_PATHS = [
 const EXPECTED_SECURE_BOOT_KEYS = ["PK-v1", "KEK-v1", "db-v1", "db-v2"] as const;
 const EXPECTED_NIC_DRIVERS = ["r8169", "e1000e", "igc"] as const;
 const EXPECTED_DISK_BYTES = 256_060_514_304;
-const EXPECTED_GATE_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"] as const;
+const EXPECTED_GATE_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"] as const;
 const I64_MIN = -(1n << 63n);
 const I64_MAX = (1n << 63n) - 1n;
 const BASE32_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
@@ -1166,6 +1166,29 @@ export interface ProjectionContractModel {
   meaning: string;
 }
 
+export interface PhysicalPreflightInventoryContractModel {
+  displayName: string;
+  preflightId: string;
+  title: string;
+  actionRef: string;
+  toolPath: string;
+  committedEvidencePath: string;
+  expectedReceiptCidType: string;
+  policyRules: string[];
+  targetDeviceClass: string;
+  expectedAbi: string;
+  allowedChannels: string[];
+  cometQHost: string;
+  cometQIp: string;
+  requiredInventoryFields: string[];
+  failClosedStatus: string;
+  zeroNvmeWrites: boolean;
+  zeroOsFlashing: boolean;
+  physicalScorePct: number;
+  strictHardwareVerified: boolean;
+  requiresOwnerPhysicalGate: boolean;
+}
+
 export interface SonzaiBundleModel {
   provenance: {
     hardwareAndProfile: OntologyProvenanceRecord;
@@ -1176,6 +1199,7 @@ export interface SonzaiBundleModel {
   aospCompatAnchor: AospCompatAnchorModel;
   surfaces: Lineage24SurfaceModel[];
   gates: P5ReadinessGateModel[];
+  physicalPreflightContracts: PhysicalPreflightInventoryContractModel[];
   gateActions: P5GateActionModel[];
   projections: ProjectionContractModel[];
 }
@@ -1458,6 +1482,7 @@ export function loadAndValidateSonzaiBundle(repoRoot: string): SonzaiBundleModel
   let anchorClauseMap: Map<string, PureForm> | null = null;
   const surfaces: Lineage24SurfaceModel[] = [];
   const gates: P5ReadinessGateModel[] = [];
+  const physicalPreflightContracts: PhysicalPreflightInventoryContractModel[] = [];
 
   for (const decl of modAosp.declarations) {
     if (decl.head === "projection") {
@@ -1510,6 +1535,29 @@ export function loadAndValidateSonzaiBundle(repoRoot: string): SonzaiBundleModel
         evidenceLevels: requireStringArray(inst.clauses.get("evidence-levels"), `${inst.idKw} :evidence-levels`),
         childReceiptKeys: requireStringArray(inst.clauses.get("child-receipt-keys"), `${inst.idKw} :child-receipt-keys`),
         negativeFailureCodes: requireStringArray(inst.clauses.get("negative-failure-codes"), `${inst.idKw} :negative-failure-codes`),
+        physicalScorePct: requireInt(inst.clauses.get("physical-score-pct"), `${inst.idKw} :physical-score-pct`),
+        strictHardwareVerified: requireBool(inst.clauses.get("strict-hardware-verified"), `${inst.idKw} :strict-hardware-verified`),
+        requiresOwnerPhysicalGate: requireBool(inst.clauses.get("requires-owner-physical-gate"), `${inst.idKw} :requires-owner-physical-gate`),
+      });
+    } else if (inst.classKw === "aiueos/PhysicalPreflightInventoryContract") {
+      physicalPreflightContracts.push({
+        displayName: requireString(inst.clauses.get("display-name"), `${inst.idKw} :display-name`),
+        preflightId: requireString(inst.clauses.get("preflight-id"), `${inst.idKw} :preflight-id`),
+        title: requireString(inst.clauses.get("title"), `${inst.idKw} :title`),
+        actionRef: `:${requireKeyword(inst.clauses.get("action-ref"), `${inst.idKw} :action-ref`)}`,
+        toolPath: requireString(inst.clauses.get("tool-path"), `${inst.idKw} :tool-path`),
+        committedEvidencePath: requireString(inst.clauses.get("committed-evidence-path"), `${inst.idKw} :committed-evidence-path`),
+        expectedReceiptCidType: `:${requireKeyword(inst.clauses.get("expected-receipt-cid-type"), `${inst.idKw} :expected-receipt-cid-type`)}`,
+        policyRules: requireStringArray(inst.clauses.get("policy-rules"), `${inst.idKw} :policy-rules`),
+        targetDeviceClass: requireString(inst.clauses.get("target-device-class"), `${inst.idKw} :target-device-class`),
+        expectedAbi: requireString(inst.clauses.get("expected-abi"), `${inst.idKw} :expected-abi`),
+        allowedChannels: requireStringArray(inst.clauses.get("allowed-channels"), `${inst.idKw} :allowed-channels`),
+        cometQHost: requireString(inst.clauses.get("cometq-host"), `${inst.idKw} :cometq-host`),
+        cometQIp: requireString(inst.clauses.get("cometq-ip"), `${inst.idKw} :cometq-ip`),
+        requiredInventoryFields: requireStringArray(inst.clauses.get("required-inventory-fields"), `${inst.idKw} :required-inventory-fields`),
+        failClosedStatus: requireString(inst.clauses.get("fail-closed-status"), `${inst.idKw} :fail-closed-status`),
+        zeroNvmeWrites: requireBool(inst.clauses.get("zero-nvme-writes"), `${inst.idKw} :zero-nvme-writes`),
+        zeroOsFlashing: requireBool(inst.clauses.get("zero-os-flashing"), `${inst.idKw} :zero-os-flashing`),
         physicalScorePct: requireInt(inst.clauses.get("physical-score-pct"), `${inst.idKw} :physical-score-pct`),
         strictHardwareVerified: requireBool(inst.clauses.get("strict-hardware-verified"), `${inst.idKw} :strict-hardware-verified`),
         requiresOwnerPhysicalGate: requireBool(inst.clauses.get("requires-owner-physical-gate"), `${inst.idKw} :requires-owner-physical-gate`),
@@ -1764,6 +1812,7 @@ export function loadAndValidateSonzaiBundle(repoRoot: string): SonzaiBundleModel
     aospCompatAnchor,
     surfaces,
     gates,
+    physicalPreflightContracts,
     gateActions,
     projections,
   };
@@ -1773,8 +1822,15 @@ export function loadAndValidateSonzaiBundle(repoRoot: string): SonzaiBundleModel
 }
 
 function enforceDomainInvariants(bundle: SonzaiBundleModel): void {
-  const { distributionProfile: p, hardwareProfile: hw, aospCompatAnchor: anchor, surfaces, gates, gateActions } =
-    bundle;
+  const {
+    distributionProfile: p,
+    hardwareProfile: hw,
+    aospCompatAnchor: anchor,
+    surfaces,
+    gates,
+    physicalPreflightContracts,
+    gateActions,
+  } = bundle;
 
   // 1. KOTOBA-296 anti-conflation & physical gate ceiling
   if (
@@ -1945,14 +2001,14 @@ function enforceDomainInvariants(bundle: SonzaiBundleModel): void {
   }
   const scorecardIds = new Set(p.scorecardV1.rows.map((r) => r.id));
 
-  // 8. 10 P5 Readiness Gates (Gates A-J, 18 child receipts)
+  // 8. 11 P5 Readiness Gates (Gates A-K, 20 child receipts)
   const actionIds = new Set(gateActions.map((a) => a.actionId));
   const gateKeySet = new Set<string>();
   let totalChildReceipts = 0;
-  if (gates.length !== 10) {
+  if (gates.length !== 11) {
     throw new SonzaiCodegenError(
       "ERR_GATE_CONTRACT_INVARIANT",
-      `Expected 10 P5 Readiness Gates (A..J); got ${gates.length}.`,
+      `Expected 11 P5 Readiness Gates (A..K); got ${gates.length}.`,
     );
   }
   for (let i = 0; i < gates.length; i++) {
@@ -1997,11 +2053,51 @@ function enforceDomainInvariants(bundle: SonzaiBundleModel): void {
     totalChildReceipts += g.childReceiptKeys.length;
     gateKeySet.add(g.gateKey);
   }
-  if (totalChildReceipts !== 18) {
+  if (totalChildReceipts !== 20) {
     throw new SonzaiCodegenError(
       "ERR_GATE_CONTRACT_INVARIANT",
-      `Expected 18 total child receipts across Gates A..J; got ${totalChildReceipts}.`,
+      `Expected 20 total child receipts across Gates A..K; got ${totalChildReceipts}.`,
     );
+  }
+
+  // 8b. Rule (1)/(8) Non-Destructive Comet Q & Lab LAN Physical Pre-Flight Contract
+  if (physicalPreflightContracts.length !== 1) {
+    throw new SonzaiCodegenError(
+      "ERR_PREFLIGHT_INVENTORY_INVARIANT",
+      `Expected 1 PhysicalPreflightInventoryContract; got ${physicalPreflightContracts.length}.`,
+    );
+  }
+  const requiredPreflightFields = ["serialSha256", "abi", "imageSha256", "stopConditions", "rollbackPathVerified"];
+  for (const pf of physicalPreflightContracts) {
+    if (!actionIds.has(pf.actionRef)) {
+      throw new SonzaiCodegenError(
+        "ERR_PREFLIGHT_INVENTORY_INVARIANT",
+        `Pre-flight contract ${pf.preflightId} references undeclared action '${pf.actionRef}'.`,
+      );
+    }
+    if (
+      pf.zeroNvmeWrites !== true ||
+      pf.zeroOsFlashing !== true ||
+      pf.expectedAbi !== "x86_64" ||
+      pf.failClosedStatus !== "blocked-unverified-inventory" ||
+      !pf.allowedChannels.includes("comet-q") ||
+      requiredPreflightFields.some((f) => !pf.requiredInventoryFields.includes(f))
+    ) {
+      throw new SonzaiCodegenError(
+        "ERR_PREFLIGHT_INVENTORY_INVARIANT",
+        `Pre-flight contract ${pf.preflightId} violates Rule (1)/(8) non-destructive fail-closed invariants.`,
+      );
+    }
+    if (
+      pf.physicalScorePct !== 0 ||
+      pf.strictHardwareVerified !== false ||
+      pf.requiresOwnerPhysicalGate !== true
+    ) {
+      throw new SonzaiCodegenError(
+        "ERR_KOTOBA296_PHYSICAL_SCORE_VIOLATION",
+        `Pre-flight contract ${pf.preflightId} violates KOTOBA-296 ceiling invariants.`,
+      );
+    }
   }
 
   // 9. 36 LineageOS 24 Verification Surfaces (31 / 0 / 5)
@@ -2337,8 +2433,17 @@ function renderContractTs(
   profileSha256: string,
   hardwareSha256: string,
 ): string {
-  const { provenance, distributionProfile: dp, hardwareProfile: hw, aospCompatAnchor, surfaces, gates, gateActions, projections } =
-    bundle;
+  const {
+    provenance,
+    distributionProfile: dp,
+    hardwareProfile: hw,
+    aospCompatAnchor,
+    surfaces,
+    gates,
+    physicalPreflightContracts,
+    gateActions,
+    projections,
+  } = bundle;
   const counts = {
     total: surfaces.length,
     implementedInOracleOrQemu: surfaces.filter((s) => s.category === "implementedInOracleOrQemu").length,
@@ -2488,6 +2593,31 @@ export const EXPECTED_CHILD_RECEIPT_COUNT = ${expectedChildReceiptCount} as cons
 
 export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = ${JSON.stringify(gates, null, 2)} as const;
 
+export interface SonzaiPhysicalPreflightInventoryContract {
+  readonly displayName: string;
+  readonly preflightId: string;
+  readonly title: string;
+  readonly actionRef: string;
+  readonly toolPath: string;
+  readonly committedEvidencePath: string;
+  readonly expectedReceiptCidType: string;
+  readonly policyRules: readonly string[];
+  readonly targetDeviceClass: string;
+  readonly expectedAbi: "x86_64";
+  readonly allowedChannels: readonly string[];
+  readonly cometQHost: string;
+  readonly cometQIp: string;
+  readonly requiredInventoryFields: readonly string[];
+  readonly failClosedStatus: "blocked-unverified-inventory";
+  readonly zeroNvmeWrites: true;
+  readonly zeroOsFlashing: true;
+  readonly physicalScorePct: 0;
+  readonly strictHardwareVerified: false;
+  readonly requiresOwnerPhysicalGate: true;
+}
+
+export const PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS: readonly SonzaiPhysicalPreflightInventoryContract[] = ${JSON.stringify(physicalPreflightContracts, null, 2)} as const;
+
 export const P5_GATE_ACTIONS = ${JSON.stringify(gateActions, null, 2)} as const;
 
 export const SONZAI_PROJECTIONS = ${JSON.stringify(projections, null, 2)} as const;
@@ -2499,7 +2629,8 @@ function renderArchitectureMd(
   profileSha256: string,
   hardwareSha256: string,
 ): string {
-  const { provenance, distributionProfile: dp, hardwareProfile: hw, surfaces, gates, projections } = bundle;
+  const { provenance, distributionProfile: dp, hardwareProfile: hw, surfaces, gates, physicalPreflightContracts, projections } =
+    bundle;
   const implCount = surfaces.filter((s) => s.category === "implementedInOracleOrQemu").length;
   const gapCount = surfaces.filter((s) => s.category === "remainingPreHardwareEngineeringGap").length;
   const physCount = surfaces.filter((s) => s.category === "requiresPhysical7735hsOrThirdPartyReadback").length;
@@ -2523,6 +2654,13 @@ function renderArchitectureMd(
     .map(
       (p) =>
         `| \`${p.id}\` | \`${p.target}\` | ${p.lossDeclaration.join("; ")} |`,
+    )
+    .join("\n");
+
+  const preflightRows = physicalPreflightContracts
+    .map(
+      (pf) =>
+        `| \`${pf.preflightId}\` | \`${pf.actionRef}\` | \`${pf.toolPath}\` | \`${pf.cometQHost}\` (\`${pf.cometQIp}\`) | \`${pf.failClosedStatus}\` | \`zeroNvmeWrites=${pf.zeroNvmeWrites}\`, \`zeroOsFlashing=${pf.zeroOsFlashing}\` |`,
     )
     .join("\n");
 
@@ -2554,11 +2692,17 @@ Generated Config Parity SHA-256:
 
 ---
 
-## 3. 10-Gate P5 Readiness Suite Traceability Matrix (Gates A–J, ${childCount} Child Receipts)
+## 3. 11-Gate P5 Readiness Suite Traceability Matrix (Gates A–K, ${childCount} Child Receipts)
 
 | Gate | Key | Action (\`Data != Authority\`) | Tool | Expected CID Type | Evidence Levels | Child Receipts | Sample Fail-Closed Codes |
 |---|---|---|---|---|---|---|---|
 ${gateRows}
+
+### 3.1 Non-Destructive Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight (Zero NVMe Writes)
+
+| Pre-Flight ID | Action (\`Data != Authority\`) | Tool | Comet Q Target | Fail-Closed Status | Safety Invariants |
+|---|---|---|---|---|---|
+${preflightRows}
 
 ---
 
@@ -2587,7 +2731,9 @@ ${projRows}
 \`\`\`text
 node tools/sonzai-aiueos-codegen.mts --check
 node --test tools/*.test.mts tools/generated/*.test.mts
-node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261215.json
+node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261216.json
+node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
+node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
 \`\`\`
 `;
 }
@@ -2630,6 +2776,7 @@ import {
   OTEHON_ORACLE_BASELINE,
   P5_GATE_ACTIONS,
   P5_READINESS_GATES,
+  PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS,
   REFERENCE_HARDWARE_7735HS,
   SCORECARD_V1_SUMMARY,
   SONZAI_ONTOLOGY_PROVENANCE,
@@ -2737,13 +2884,13 @@ test("OaC-driven 36 LineageOS 24 verification surfaces match build-7735hs-p5-man
   }
 });
 
-test("OaC-driven 10-Gate (A-J) registry and 18 child receipts match readiness suite and committed evidence receipt", () => {
-  assert.equal(P5_READINESS_GATES.length, 10);
-  assert.equal(P5_GATE_ACTIONS.length, 10);
-  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 18);
+test("OaC-driven 11-Gate (A-K) registry and 20 child receipts match readiness suite and committed evidence receipt", () => {
+  assert.equal(P5_READINESS_GATES.length, 11);
+  assert.equal(P5_GATE_ACTIONS.length, 12);
+  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 20);
 
   const compositeReceipt = JSON.parse(
-    readFileSync(resolve(REPO_ROOT, "docs/evidence/7735hs-p5-readiness-20261215.json"), "utf8"),
+    readFileSync(resolve(REPO_ROOT, "docs/evidence/7735hs-p5-readiness-20261216.json"), "utf8"),
   ) as ReadinessSuiteOutput;
 
   assert.equal(
@@ -2780,7 +2927,46 @@ test("OaC-driven 10-Gate (A-J) registry and 18 child receipts match readiness su
     assert.equal(gate.strictHardwareVerified, false);
     assert.equal(gate.requiresOwnerPhysicalGate, true);
   }
-  assert.equal(childKeyCount, 18);
+  assert.equal(childKeyCount, 20);
+});
+
+test("OaC-driven Rule (1)/(8) Comet Q 7735HS inventory pre-flight contract matches committed evidence receipt", () => {
+  assert.equal(PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS.length, 1);
+  const pf = PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS[0];
+  assert.equal(pf.preflightId, "7735hs-cometq-inventory");
+  assert.equal(pf.expectedAbi, "x86_64");
+  assert.equal(pf.failClosedStatus, "blocked-unverified-inventory");
+  assert.equal(pf.zeroNvmeWrites, true);
+  assert.equal(pf.zeroOsFlashing, true);
+  assert.equal(pf.physicalScorePct, 0);
+  assert.equal(pf.strictHardwareVerified, false);
+  assert.equal(pf.requiresOwnerPhysicalGate, true);
+  assert.match(sha256File(pf.committedEvidencePath), /^[0-9a-f]{64}$/);
+
+  const preflightReceipt = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, pf.committedEvidencePath), "utf8"),
+  ) as {
+    receiptCidType: string;
+    admissibleForPhysicalFlash: boolean;
+    status: string;
+    zeroNvmeWritesConfirmed: boolean;
+    zeroOsFlashingConfirmed: boolean;
+    zeroSecretReadsConfirmed: boolean;
+    zeroPrivateKeyMaterialConfirmed: boolean;
+    physicalScorePct: number;
+    strictHardwareVerified: boolean;
+    requiresOwnerPhysicalGate: boolean;
+  };
+  assert.equal(preflightReceipt.receiptCidType, pf.expectedReceiptCidType);
+  assert.equal(preflightReceipt.admissibleForPhysicalFlash, false);
+  assert.equal(preflightReceipt.status, "blocked-unverified-inventory");
+  assert.equal(preflightReceipt.zeroNvmeWritesConfirmed, true);
+  assert.equal(preflightReceipt.zeroOsFlashingConfirmed, true);
+  assert.equal(preflightReceipt.zeroSecretReadsConfirmed, true);
+  assert.equal(preflightReceipt.zeroPrivateKeyMaterialConfirmed, true);
+  assert.equal(preflightReceipt.physicalScorePct, 0);
+  assert.equal(preflightReceipt.strictHardwareVerified, false);
+  assert.equal(preflightReceipt.requiresOwnerPhysicalGate, true);
 });
 
 test("OaC-driven AOSP compat profile.kotoba parses cleanly as L0 pure S-form and matches anchor invariants", () => {

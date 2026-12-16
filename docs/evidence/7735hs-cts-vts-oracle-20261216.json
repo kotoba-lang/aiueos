@@ -1,0 +1,340 @@
+{
+  "receiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
+  "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "dagCborSha256": "efb954e30998cba3d463e1b827146e42b7ca22fa1d3a6d23d2e8ae9631e14e1a",
+  "dagCborByteLength": 7999,
+  "schema": "aiueos.7735hs-cts-vts-oracle-receipt.v1",
+  "cidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "mode": "live-gad-cuttlefish",
+  "evidenceLevel": "cuttlefish",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "requiresOwnerPhysicalGate": true,
+  "vmKind": "awai-vm-android",
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "noLinuxVmPremise": true,
+  "logicalSectorBytes": 512,
+  "physicalSectorBytes": 4096,
+  "reject4Kn": true,
+  "noMacOsGuiVerification": true,
+  "nonDestructiveReadOnly": true,
+  "zeroPrivateKeyMaterialConfirmed": true,
+  "forbiddenTokensAbsent": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1052",
+    "KOTOBA-1045",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "adrRefs": [
+    "ADR-0026-D18",
+    "ADR-0011",
+    "ADR-2608130100",
+    "ADR-0093"
+  ],
+  "crossVerification": {
+    "manifestCid": "bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem",
+    "profileSha256": "a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1",
+    "hardwareSha256": "b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252"
+  },
+  "adbTargetGuard": {
+    "allowedSerial": "127.0.0.1:6520",
+    "requiredProductDevice": "vsoc_x86_64_only",
+    "requiredBuildRelease": "17",
+    "requiredCpuAbi": "x86_64",
+    "strictRefusalOnOtherSerials": true
+  },
+  "offlineSubsetContractBaseline": {
+    "subsetDomainCount": 4,
+    "dexOpcodeCount": 16,
+    "dexPositiveCaseCount": 5,
+    "dexNegativeCaseCount": 4,
+    "requiredBinderServicesCount": 9,
+    "requiredLinkerNamespacesCount": 2
+  },
+  "liveExecution": {
+    "executed": true,
+    "status": "live-cuttlefish-cts-vts-subset-verified",
+    "nonDestructiveReadOnly": true,
+    "targetIdentity": {
+      "sshHost": "gad",
+      "serial": "127.0.0.1:6520",
+      "productDevice": "vsoc_x86_64_only",
+      "buildRelease": "17",
+      "buildFingerprint": "generic/aosp_cf_x86_64_only_phone/vsoc_x86_64_only:17/CP4A.261205.010/eng:userdebug/test-keys",
+      "cpuAbi": "x86_64",
+      "avbVersion": "1.4"
+    },
+    "k1BinderSelinuxGrant": {
+      "passed": true,
+      "serviceCount": 365,
+      "requiredServicesPresent": {
+        "SurfaceFlinger": true,
+        "activity": true,
+        "package": true,
+        "window": true,
+        "webviewupdate": true,
+        "display": true,
+        "input": true,
+        "connectivity": true,
+        "android.system.keystore2.IKeystoreService/default": true
+      },
+      "selinuxEnforceMode": "Enforcing",
+      "shellSecurityContext": "u:r:shell:s0",
+      "kotobaGrantParityVerified": {
+        "explicitGrantAdmitted": true,
+        "ungrantedCapabilityDenied": true,
+        "privilegeEscalationDenied": true,
+        "permissiveSelinuxDenied": true
+      }
+    },
+    "k2BionicLinkerPtTls": {
+      "passed": true,
+      "linker64": {
+        "path": "/apex/com.android.runtime/bin/linker64",
+        "byteLength": 2488192,
+        "sha256": "453dd2998da344e472ea928720c13dd6138054c65996c639f503791b348b6c4b",
+        "elfClass": 2,
+        "elfData": 1,
+        "elfType": 3,
+        "elfMachine": 62,
+        "phnum": 10,
+        "loadSegmentCount": 4,
+        "wxLoadViolations": 0,
+        "hasPtDynamic": true,
+        "hasPtTls": false,
+        "ptTlsMemSz": 0,
+        "ptTlsAlign": 0,
+        "hasPtGnuRelro": true,
+        "hasPtGnuStack": true,
+        "ptGnuStackExecutable": false
+      },
+      "libc64": {
+        "path": "/apex/com.android.runtime/lib64/bionic/libc.so",
+        "byteLength": 1232072,
+        "sha256": "e66679fbd6498bc44616853ada025cdc8c64c4c39e4292597da5baf7b7a78e7d",
+        "elfClass": 2,
+        "elfData": 1,
+        "elfType": 3,
+        "elfMachine": 62,
+        "phnum": 11,
+        "loadSegmentCount": 4,
+        "wxLoadViolations": 0,
+        "hasPtDynamic": true,
+        "hasPtTls": true,
+        "ptTlsMemSz": 8,
+        "ptTlsAlign": 8,
+        "hasPtGnuRelro": true,
+        "hasPtGnuStack": true,
+        "ptGnuStackExecutable": false
+      },
+      "ldConfigPath": "/linkerconfig/ld.config.txt",
+      "ldConfigByteLength": 290011,
+      "ldConfigSha256": "a95b5c57b9f29800dc7c899dd2dc5dce1471cb1d9c1c5ffd623c86858f299433",
+      "systemSectionPresent": true,
+      "defaultNamespaceIsolated": true,
+      "defaultNamespaceVisible": true,
+      "requiredNamespacesPresent": {
+        "com_android_art": true,
+        "com_android_runtime": true
+      },
+      "additionalNamespaceCount": 28
+    },
+    "k3ZygoteArtApk": {
+      "passed": true,
+      "servicemanagerPid": 414,
+      "zygote64Pid": 612,
+      "systemServerPid": 862,
+      "webviewZygotePid": 1235,
+      "surfaceFlingerPid": 701,
+      "dalvikvm64Path": "/apex/com.android.art/bin/dalvikvm64",
+      "dalvikvmVersionOutput": "ART version 2.1.0 x86_64",
+      "liveSystemApk": {
+        "apkPath": "/system/app/BookmarkProvider/BookmarkProvider.apk",
+        "apkByteLength": 21041,
+        "apkSha256": "0834633a76a2b9b9dc7298a95b575d865491bb1d7c214cc71355ac08c2b83a9a",
+        "schemeIdsHex": [
+          "0x7109871a",
+          "0xf05368c0",
+          "0x42726577"
+        ],
+        "hasV2Scheme": true,
+        "hasV3Scheme": true
+      },
+      "offlineDex035Parity": {
+        "opcodeCount": 16,
+        "positiveCaseCount": 5,
+        "negativeCaseCount": 4,
+        "allPositiveAndNegativeVerified": true
+      },
+      "apkPolicyRefusalsVerified": {
+        "v1OnlyRefused": true,
+        "sizeMismatchRefused": true,
+        "signerDowngradeRefused": true
+      }
+    },
+    "k4SurfaceFlingerWebViewGreenCross": {
+      "passed": true,
+      "hwcDisplayLine": "Display 4619827353912518656 (HWC display 0): port=0 pnpId=GGL screenPartStatus=UNSUPPORTED displayName=\"CrosvmDisplay\"",
+      "displayName": "CrosvmDisplay",
+      "displayWidth": 1920,
+      "displayHeight": 1080,
+      "densityDpi": 160,
+      "webViewPackageName": "com.android.webview",
+      "webViewVersionName": "157.0.8103.78",
+      "webViewMajorVersion": 157,
+      "webViewProviderValid": true,
+      "webViewPackageDirty": false,
+      "relrosFinished": 1,
+      "greenCrossEgressOff": {
+        "defaultRouteAbsent": true,
+        "ipv4RouteCount": 1,
+        "ipv6RouteCount": 0,
+        "routeSummary": [
+          "192.168.97.0/30 dev buried_eth0 proto kernel scope link src 192.168.97.2"
+        ]
+      },
+      "adbSafetyBoundary": {
+        "serial": "127.0.0.1:6520",
+        "productDevice": "vsoc_x86_64_only",
+        "buildRelease": "17",
+        "cpuAbi": "x86_64",
+        "avbVersion": "1.4",
+        "nonDestructiveReadOnly": true
+      }
+    },
+    "verifiedSurfaceIds": [
+      "L0.4-ram-live-initramfs-boot",
+      "L4.3-green-cross-default-egress-off",
+      "L5.1-binder-parcel-ipc-framing",
+      "L5.2-selinux-enforcing-baseline",
+      "L5.3-kotoba-grant-default-deny",
+      "L6.1-apk-sig-block-v2-framing",
+      "L6.2-dex-035-039-041-adler32",
+      "L6.3-art-kotoba-isolation-boundary",
+      "L7.1-surfaceflinger-wayland-hwc",
+      "L9.4-browser-cssom-dapp-launch"
+    ]
+  },
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 13,
+    "checks": [
+      {
+        "checkId": "neg-01-reject-physical-adb-serial",
+        "expectedErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "actualErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "passed": true
+      },
+      {
+        "checkId": "neg-02-reject-non-vsoc-device",
+        "expectedErrorCode": "ERR_CUTTLEFISH_DEVICE_MISMATCH",
+        "actualErrorCode": "ERR_CUTTLEFISH_DEVICE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-03-reject-non-android-17",
+        "expectedErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "actualErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "neg-04-reject-selinux-permissive",
+        "expectedErrorCode": "ERR_SELINUX_NOT_ENFORCING",
+        "actualErrorCode": "ERR_SELINUX_NOT_ENFORCING",
+        "passed": true
+      },
+      {
+        "checkId": "neg-05-reject-kotoba-grant-ungranted",
+        "expectedErrorCode": "ERR_KOTOBA_GRANT_DEFAULT_DENY",
+        "actualErrorCode": "ERR_KOTOBA_GRANT_DEFAULT_DENY",
+        "passed": true
+      },
+      {
+        "checkId": "neg-06-reject-elf64-rwx-load",
+        "expectedErrorCode": "ERR_ELF64_WX_VIOLATION",
+        "actualErrorCode": "ERR_ELF64_WX_VIOLATION",
+        "passed": true
+      },
+      {
+        "checkId": "neg-07-reject-elf64-exec-stack",
+        "expectedErrorCode": "ERR_ELF64_EXEC_STACK_FORBIDDEN",
+        "actualErrorCode": "ERR_ELF64_EXEC_STACK_FORBIDDEN",
+        "passed": true
+      },
+      {
+        "checkId": "neg-08-reject-missing-pt-tls",
+        "expectedErrorCode": "ERR_BIONIC_PT_TLS_MISSING",
+        "actualErrorCode": "ERR_BIONIC_PT_TLS_MISSING",
+        "passed": true
+      },
+      {
+        "checkId": "neg-09-reject-non-isolated-namespace",
+        "expectedErrorCode": "ERR_LINKER_NAMESPACE_NOT_ISOLATED",
+        "actualErrorCode": "ERR_LINKER_NAMESPACE_NOT_ISOLATED",
+        "passed": true
+      },
+      {
+        "checkId": "neg-10-reject-apk-v1-only",
+        "expectedErrorCode": "ERR_APK_V1_ONLY_REFUSED",
+        "actualErrorCode": "ERR_APK_V1_ONLY_REFUSED",
+        "passed": true
+      },
+      {
+        "checkId": "neg-11-reject-webview-below-157",
+        "expectedErrorCode": "ERR_WEBVIEW_VERSION_TOO_OLD",
+        "actualErrorCode": "ERR_WEBVIEW_VERSION_TOO_OLD",
+        "passed": true
+      },
+      {
+        "checkId": "neg-12-reject-greencross-default-route",
+        "expectedErrorCode": "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
+        "actualErrorCode": "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
+        "passed": true
+      },
+      {
+        "checkId": "neg-13-reject-physical-score-nonzero",
+        "expectedErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "actualErrorCode": "ERR_PHYSICAL_GATE_VIOLATION",
+        "passed": true
+      }
+    ]
+  },
+  "summary": {
+    "gateId": "K",
+    "passed": true,
+    "subsetDomainCount": 4,
+    "passedDomainCount": 4,
+    "verifiedSurfaceIds": [
+      "L0.4-ram-live-initramfs-boot",
+      "L4.3-green-cross-default-egress-off",
+      "L5.1-binder-parcel-ipc-framing",
+      "L5.2-selinux-enforcing-baseline",
+      "L5.3-kotoba-grant-default-deny",
+      "L6.1-apk-sig-block-v2-framing",
+      "L6.2-dex-035-039-041-adler32",
+      "L6.3-art-kotoba-isolation-boundary",
+      "L7.1-surfaceflinger-wayland-hwc",
+      "L9.4-browser-cssom-dapp-launch"
+    ],
+    "binderServiceCount": 365,
+    "selinuxEnforcing": true,
+    "bionicPtTlsVerified": true,
+    "linkerNamespaceIsolated": true,
+    "dalvikvmArtVerified": true,
+    "liveApkV2V3Verified": true,
+    "webView157Healthy": true,
+    "greenCrossDefaultRouteAbsent": true,
+    "negativeSelfCheckCount": 13,
+    "nonDestructiveReadOnly": true,
+    "zeroPrivateKeyMaterialConfirmed": true,
+    "forbiddenTokensAbsent": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "Gate K live read-only CTS/VTS subset differential oracle verified on gad Android 17 Cuttlefish (vsoc_x86_64_only, 127.0.0.1:6520): 4/4 subset domains passed (K1 365 Binder services + SELinux Enforcing + kotoba.grant default-deny; K2 linker64 W^X/RELRO + libc.so PT_TLS + isolated linker namespaces; K3 Zygote64/system_server + ART dalvikvm64 + BookmarkProvider.apk v2/v3; K4 SurfaceFlinger HWC display 0 + WebView 157.0.8103.78 + Green-Cross default-route absent). Strictly pre-hardware: evidenceLevel='cuttlefish', physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1052)."
+}

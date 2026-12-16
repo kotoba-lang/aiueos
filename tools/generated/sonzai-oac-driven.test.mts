@@ -1,7 +1,7 @@
 // DO NOT EDIT BY HAND.
 // Generated deterministically by tools/sonzai-aiueos-codegen.mts from canonical S-form ontologies:
 //   - ontology/aiueos-7735hs-sonzai.kotoba (:cid/ontology = bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u)
-//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreie354fgyg5gi5mdqs2vqpka5a2q2f6u2wkhwzms6uns73bnvi7tj4)
+//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreifk4wrdb32cizxfwjyguvu2jtcn3ywzaumm77rh2e5gzatxhotrvu)
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -34,6 +34,7 @@ import {
   OTEHON_ORACLE_BASELINE,
   P5_GATE_ACTIONS,
   P5_READINESS_GATES,
+  PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS,
   REFERENCE_HARDWARE_7735HS,
   SCORECARD_V1_SUMMARY,
   SONZAI_ONTOLOGY_PROVENANCE,
@@ -141,13 +142,13 @@ test("OaC-driven 36 LineageOS 24 verification surfaces match build-7735hs-p5-man
   }
 });
 
-test("OaC-driven 10-Gate (A-J) registry and 18 child receipts match readiness suite and committed evidence receipt", () => {
-  assert.equal(P5_READINESS_GATES.length, 10);
-  assert.equal(P5_GATE_ACTIONS.length, 10);
-  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 18);
+test("OaC-driven 11-Gate (A-K) registry and 20 child receipts match readiness suite and committed evidence receipt", () => {
+  assert.equal(P5_READINESS_GATES.length, 11);
+  assert.equal(P5_GATE_ACTIONS.length, 12);
+  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 20);
 
   const compositeReceipt = JSON.parse(
-    readFileSync(resolve(REPO_ROOT, "docs/evidence/7735hs-p5-readiness-20261215.json"), "utf8"),
+    readFileSync(resolve(REPO_ROOT, "docs/evidence/7735hs-p5-readiness-20261216.json"), "utf8"),
   ) as ReadinessSuiteOutput;
 
   assert.equal(
@@ -184,7 +185,46 @@ test("OaC-driven 10-Gate (A-J) registry and 18 child receipts match readiness su
     assert.equal(gate.strictHardwareVerified, false);
     assert.equal(gate.requiresOwnerPhysicalGate, true);
   }
-  assert.equal(childKeyCount, 18);
+  assert.equal(childKeyCount, 20);
+});
+
+test("OaC-driven Rule (1)/(8) Comet Q 7735HS inventory pre-flight contract matches committed evidence receipt", () => {
+  assert.equal(PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS.length, 1);
+  const pf = PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS[0];
+  assert.equal(pf.preflightId, "7735hs-cometq-inventory");
+  assert.equal(pf.expectedAbi, "x86_64");
+  assert.equal(pf.failClosedStatus, "blocked-unverified-inventory");
+  assert.equal(pf.zeroNvmeWrites, true);
+  assert.equal(pf.zeroOsFlashing, true);
+  assert.equal(pf.physicalScorePct, 0);
+  assert.equal(pf.strictHardwareVerified, false);
+  assert.equal(pf.requiresOwnerPhysicalGate, true);
+  assert.match(sha256File(pf.committedEvidencePath), /^[0-9a-f]{64}$/);
+
+  const preflightReceipt = JSON.parse(
+    readFileSync(resolve(REPO_ROOT, pf.committedEvidencePath), "utf8"),
+  ) as {
+    receiptCidType: string;
+    admissibleForPhysicalFlash: boolean;
+    status: string;
+    zeroNvmeWritesConfirmed: boolean;
+    zeroOsFlashingConfirmed: boolean;
+    zeroSecretReadsConfirmed: boolean;
+    zeroPrivateKeyMaterialConfirmed: boolean;
+    physicalScorePct: number;
+    strictHardwareVerified: boolean;
+    requiresOwnerPhysicalGate: boolean;
+  };
+  assert.equal(preflightReceipt.receiptCidType, pf.expectedReceiptCidType);
+  assert.equal(preflightReceipt.admissibleForPhysicalFlash, false);
+  assert.equal(preflightReceipt.status, "blocked-unverified-inventory");
+  assert.equal(preflightReceipt.zeroNvmeWritesConfirmed, true);
+  assert.equal(preflightReceipt.zeroOsFlashingConfirmed, true);
+  assert.equal(preflightReceipt.zeroSecretReadsConfirmed, true);
+  assert.equal(preflightReceipt.zeroPrivateKeyMaterialConfirmed, true);
+  assert.equal(preflightReceipt.physicalScorePct, 0);
+  assert.equal(preflightReceipt.strictHardwareVerified, false);
+  assert.equal(preflightReceipt.requiresOwnerPhysicalGate, true);
 });
 
 test("OaC-driven AOSP compat profile.kotoba parses cleanly as L0 pure S-form and matches anchor invariants", () => {

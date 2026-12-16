@@ -1,24 +1,24 @@
 # AIUEOS 7735HS P5 Physical Acceptance Handoff Runbook / 7735HS 実機 P5 受入ハンドオフ手順書
 
 - **Scope / スコープ**: `codex:KOTOBA-1045`, `KOTOBA-1050`, `KOTOBA-1036`, `KOTOBA-1051`, `KOTOBA-1052`, `KOTOBA-296`, `AWAI-160`
-- **Composite Readiness Evidence / 統合レディネス証跡**: [`docs/evidence/7735hs-p5-readiness-20261215.json`](./evidence/7735hs-p5-readiness-20261215.json)
-- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreiart5dqhvavcetvnbucltbndvvw3i3pzhgu2y2w5i2veo326rygx4`
-- **DAG-CBOR SHA-256**: `119f4703d41511275686825cc2d1d6b6da36fc9cd4d6356ea35523b7af4706bf` (`58,613` bytes)
-- **Current Physical Status / 現在の実機状態 (`KOTOBA-296`)**: `physicalScorePct: 0` | `strictHardwareVerified: false` | `physicalAcceptanceClaimed: false` | `requiresOwnerPhysicalGate: true`
+- **Composite Readiness Evidence / 統合レディネス証跡**: [`docs/evidence/7735hs-p5-readiness-20261216.json`](./evidence/7735hs-p5-readiness-20261216.json)
+- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreiaqyactu3cfck27cpl6z2qnd3ic3pbdq6qive6m6qz2uqbtarl2qe`
+- **DAG-CBOR SHA-256**: `10c0053a6c4512b5f13d7ecea0d1ed02dbc2387a08a93ccf433aa40330457a81` (`63,018` bytes DAG-CBOR; file SHA-256 `55a3b1416353ee80cb9d9cc261d5396200b2b2dce8cd0490d8dd9d72c77493d5`, `86,279` bytes)
+- **Current Physical Status / 現在の実機状態 (`KOTOBA-296`)**: `physicalScorePct: 0` | `strictHardwareVerified: false` | `physicalAcceptanceClaimed: false` | `requiresOwnerPhysicalGate: true` | **Comet Q Pre-Flight (`KOTOBA-1036` Rule 1/8)**: `admissibleForPhysicalFlash: false` (`blocked-unverified-inventory`)
 
 > **Anti-Conflation Notice / 非混同原則 (`KOTOBA-296` / `KOTOBA-1036`)**:
-> Pre-hardware verification (QEMU/OVMF, live EDK2 OVMF UEFI Secure Boot on `gad` KVM, Android 17 Cuttlefish `awai-vm-android` interactive GUI and live Zygote64 / ART `dalvikvm64` / DEX `035` / APK v2+v3 differential oracle, crypto-sim, golden differential vectors, protocol verifiers, headless UI/Shell/WebView protocol contracts) **never** counts toward physical 7735HS acceptance (`physicalScorePct` MUST remain `0` until real AMD Ryzen 7 7735HS execution + independent third-party readback). Gate H live Cuttlefish GUI (`3/3`) and Gate J live Zygote/ART/DEX/APK differential oracle deepen pre-hardware parity within `implementedInOracleOrQemu` (**31 / 0 / 5**) with zero physical score inflation.
-> 実機前検証（QEMU/OVMF・`gad` KVM ライブ EDK2 OVMF UEFI Secure Boot・Android 17 Cuttlefish 対話型 GUI および Zygote64 / ART `dalvikvm64` / DEX `035` / APK v2+v3 差分オラクル・暗号検証・ゴールデンベクタ・プロトコル検証・ヘッドレス UI/Shell/WebView 契約検証）は実機受入スコアに一切算入されません。Gate H（`3/3`）および Gate J ライブ `dalvikvm64` 差分検証を含め適合内訳は **31 / 0 / 5** であり、実機 AMD Ryzen 7 7735HS での実行および独立した第三者リードバック（`verifierId !== executorId`）完了まで `physicalScorePct: 0`・`strictHardwareVerified: false`・`requiresOwnerPhysicalGate: true` を維持します。
+> Pre-hardware verification (QEMU/OVMF, live EDK2 OVMF UEFI Secure Boot on `gad` KVM, Android 17 Cuttlefish `awai-vm-android` interactive GUI, live Zygote64 / ART `dalvikvm64` / DEX `035` / APK v2+v3 differential oracle, live read-only CTS/VTS subset differential oracle, non-destructive Rule (1)/(8) Comet Q inventory pre-flight, crypto-sim, golden differential vectors, protocol verifiers, headless UI/Shell/WebView protocol contracts) **never** counts toward physical 7735HS acceptance (`physicalScorePct` MUST remain `0` until real AMD Ryzen 7 7735HS execution + independent third-party readback). Gates H, J, and K plus the non-destructive Comet Q Rule (1)/(8) pre-flight deepen pre-hardware parity within `implementedInOracleOrQemu` (**31 / 0 / 5**) with zero OS flashing, zero NVMe writes, and zero physical score inflation.
+> 実機前検証（QEMU/OVMF・`gad` KVM ライブ EDK2 OVMF UEFI Secure Boot・Android 17 Cuttlefish 対話型 GUI・Zygote64 / ART `dalvikvm64` / DEX `035` / APK v2+v3 差分オラクル・ライブ読み取り専用 CTS/VTS サブセット差分オラクル・非破壊 Rule (1)/(8) Comet Q インベントリプリフライト・暗号検証・ゴールデンベクタ・プロトコル検証・ヘッドレス UI/Shell/WebView 契約検証）は実機受入スコアに一切算入されません。Gate H（`3/3`）・Gate J・Gate K および非破壊 Comet Q プリフライト（`blocked-unverified-inventory`）を含め適合内訳は **31 / 0 / 5** であり、OS フラッシュゼロ・NVMe 書込ゼロ・実機 AMD Ryzen 7 7735HS での実行および独立した第三者リードバック（`verifierId !== executorId`）完了まで `physicalScorePct: 0`・`strictHardwareVerified: false`・`requiresOwnerPhysicalGate: true` を維持します。
 
 ---
 
 ## 1. Verified Child Receipt CIDs / 検証済み子レシート CID 一覧
 
-All 10 sub-gates (Gates A–J, 18 verified child receipts) are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
+All 11 sub-gates (Gates A–K, 20 verified child receipts) plus the non-destructive Rule (1)/(8) Comet Q inventory pre-flight are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) and [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
 
 | Gate | Role | Tool / Committed Artifact | CIDv1 (`bafyrei...`) | Evidence Level | `physicalScorePct` |
 |---|---|---|---|---|---:|
-| **Composite** | 10-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261215.json` | `bafyreiart5dqhvavcetvnbucltbndvvw3i3pzhgu2y2w5i2veo326rygx4` | `pre-hardware-composite` | `0` |
+| **Composite** | 11-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261216.json` | `bafyreiaqyactu3cfck27cpl6z2qnd3ic3pbdq6qive6m6qz2uqbtarl2qe` | `pre-hardware-composite` | `0` |
 | **Gate A** | P5 RAM-Live Manifest | `tools/build-7735hs-p5-manifest.mts` | `bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem` | `design` | `0` |
 | **Gate B (dry-run)** | Live QEMU/OVMF Dry-Run | `tools/run-7735hs-live-qemu.mts --dry-run` | `bafyreigcsql2n3fovfa6er7wljj244pqm3tfxs66thglxttugoitd3sdxe` | `qemu` | `0` |
 | **Gate B (live)** | Live QEMU/OVMF Evidence | `docs/evidence/7735hs-live-qemu-20261215.json` | `bafyreidpu7m6qwq7zuhfytekow7bwprfrvn767of7fwohkh7zvwoonvnya` | `qemu` | `0` |
@@ -37,6 +37,10 @@ All 10 sub-gates (Gates A–J, 18 verified child receipts) are orchestrated prog
 | **Gate I (live)** | Live `gad` KVM OVMF UEFI Secure Boot (`3/3` trials, `ZERO_PRIVATE_KEYS`) | `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json` | `bafyreig3dlw2fcchx2tbnepeyfnkjz5scm23xlvj3oiutgspw2st6o5bba` | `qemu` | `0` |
 | **Gate J (dry-run)** | Zygote/ART/DEX/APK Differential Oracle Dry-Run (`16` opcodes, `14` negative checks) | `tools/verify-zygote-art-dex-oracle.mts --mode dry-run` | `bafyreiadtkhgysvbetsqw6prng4nhzaldh5myhozecbhuvhc7uzcm7emka` | `cuttlefish` | `0` |
 | **Gate J (live)** | Live `gad` Cuttlefish Zygote64 / `dalvikvm64` (`5/5` parity, `4/4` refused) / APK v2+v3 | `docs/evidence/7735hs-zygote-art-oracle-20261216.json` | `bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u` | `cuttlefish` | `0` |
+| **Gate K (dry-run)** | CTS/VTS Subset Differential Oracle Dry-Run (`4` domains, `13` negative checks) | `tools/verify-cts-vts-differential-oracle.mts --mode dry-run` | `bafyreibx5k377335otpjxec6aiwzsgjf3lu3nh73u2z5eaj6cie3l4phge` | `cuttlefish` | `0` |
+| **Gate K (live)** | Live `gad` Cuttlefish Read-Only CTS/VTS Differential Oracle (`4/4` domains, `365` Binder) | `docs/evidence/7735hs-cts-vts-oracle-20261216.json` | `bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi` | `cuttlefish` | `0` |
+| **Pre-Flight (dry-run)** | Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight Dry-Run | `tools/probe-7735hs-cometq-inventory.mts --mode dry-run` | `bafyreibd4gj5m6xbgmmkrcr2fron3pzqwbhwqw5kwcfrbysi4hcdmx6naa` | `pre-hardware-inventory-preflight` | `0` |
+| **Pre-Flight (live read-only)** | Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes) | `docs/evidence/7735hs-cometq-inventory-20261216.json` | `bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4` | `pre-hardware-inventory-preflight` | `0` |
 
 **Canonical Source SHA-256 Bindings**:
 - `distributions/7735hs-lineageos24/profile.json`: `a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1`
@@ -48,6 +52,8 @@ All 10 sub-gates (Gates A–J, 18 verified child receipts) are orchestrated prog
 - `docs/evidence/7735hs-cuttlefish-gui-live-20261215.json`: `f00d773cd2294177662c1f2b141f75633212b61521f746b5a3cd6f085f90075c`
 - `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json`: `54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5`
 - `docs/evidence/7735hs-zygote-art-oracle-20261216.json`: `4e06e909ad78d2f759896b312e3de4287841fad4f3536037e6f4ac4a27491681`
+- `docs/evidence/7735hs-cts-vts-oracle-20261216.json`: `793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042`
+- `docs/evidence/7735hs-cometq-inventory-20261216.json`: `82409d019dcb46bbaaa4fb4ec2db36c6ab4009d469ea22dc0025bea1df1c9ccb`
 
 ---
 
@@ -57,15 +63,17 @@ Zero score inflation (`physicalScorePct: 0` for all 36 surfaces; `network-awai/a
 
 | Category / 分類 | Count | Meaning / 意味 |
 |---|---:|---|
-| `implementedInOracleOrQemu` | **31 / 36** | Verified across golden differential oracle, live QEMU/OVMF, Gate C Secure Boot/AVB2/Green-Cross crypto-sim, Gate I live EDK2 OVMF UEFI Secure Boot (`gad` KVM positive signed + unsigned/tampered Access Denied), Gate F protocol verifiers, Gate G headless UI/Shell/WebView contracts (`3/3`), and Gate H live Android 17 Awai OS Cuttlefish (`127.0.0.1:6520`, `vsoc_x86_64_only`) interactive GUI (`3/3` closing `L7.2`, `L9.1`, `L9.4`). Still `0%` physical score. |
+| `implementedInOracleOrQemu` | **31 / 36** | Verified across golden differential oracle, live QEMU/OVMF, Gate C Secure Boot/AVB2/Green-Cross crypto-sim, Gate I live EDK2 OVMF UEFI Secure Boot (`gad` KVM positive signed + unsigned/tampered Access Denied), Gate F protocol verifiers, Gate G headless UI/Shell/WebView contracts (`3/3`), Gate H live Android 17 Awai OS Cuttlefish (`127.0.0.1:6520`, `vsoc_x86_64_only`) interactive GUI (`3/3` closing `L7.2`, `L9.1`, `L9.4`), Gate J live Zygote64/ART/DEX/APK parity, and Gate K live read-only CTS/VTS subset differential oracle (`4/4` domains). Still `0%` physical score. |
 | `remainingPreHardwareEngineeringGap` | **0 / 36** | All pre-hardware engineering gaps closed (`L7.2`, `L9.1`, `L9.4` proven live in Gate H Cuttlefish interactive GUI: `interactiveCuttlefishGuiVerifiedCount: 3`, `headlessProtocolContractVerifiedCount: 3`). |
 | `requiresPhysical7735hsOrThirdPartyReadback` | **5 / 36** | Strictly requires physical AMD Ryzen 7 7735HS silicon/peripherals & third-party readback (`L3.2` Yellow Carp 12-blob amdgpu, `L3.3` RDNA2 KMS/hotplug/audio, `L4.1` Realtek `r8169`, `L4.2` Wi-Fi/BT/Intel `igc`, `L8.2` ACPI suspend/resume & power). |
 
-**Explicit Gate G + Gate H + Gate I + Gate J Verification Coverage (`KOTOBA-296`)**:
+**Explicit Gate G + Gate H + Gate I + Gate J + Gate K + Rule (1)/(8) Pre-Flight Coverage (`KOTOBA-296` / `KOTOBA-1036`)**:
 - **Gate G Headless Protocol Contracts (`3/3`)**: `L7.2` (`evdev`/HID/touchpad normalizer, bounded RFC 3629 UTF-8 editor, Japanese IME FSM), `L9.1` (Awai Home `network.awai.home` Meiji launcher/dock/notification/settings 5-way grant intersection), `L9.4` (Browser/WebView 157 strict HTTPS-only, CSP, file-picker jail, VP9/AV1/Opus headers, Green-Cross `egress-off` dApp launch).
 - **Gate H Live Android 17 Cuttlefish Interactive GUI (`3/3` on `gad` `127.0.0.1:6520` `vsoc_x86_64_only`)**: `L7.2` SurfaceFlinger/HWComposer (`93` layers, `CrosvmDisplay` `1920x1080@60Hz`, non-blank PNG screencap metadata `445,671` B, Shannon entropy `7.9846` bits/B, `240` distinct sampled colors, SHA-256 `9f9b4fcf...`, zero raw PNG committed), `L9.1` live `com.android.systemui` + `network.awai.home` + `com.android.launcher3` + active window focus, `L9.4` live `com.android.webview` `157.0.8103.78` valid provider + `org.chromium.webview_shell` + sandboxed renderer.
 - **Gate I Live `gad` KVM EDK2 OVMF UEFI Secure Boot (`3/3` trials, `ZERO_PRIVATE_KEYS`)**: Positive `sbsign`-signed freestanding `x86_64` PE32+ EFI executed under `q35,smm=on` + `OVMF_CODE_4M.secboot.fd` (readonly) + isolated `OVMF_VARS_4M.snakeoil.fd` copy printing `AIUEOS_OVMF_SECBOOT_SIGNED_EXEC_OK` (`exitCode=0`); Negative A (unsigned EFI) refused with `Access Denied`; Negative B (1-byte tampered `.text` at `0x200`) refused with `Access Denied`.
 - **Gate J Live `gad` Cuttlefish Zygote64 / ART `dalvikvm64` / DEX `035` / APK v2+v3 Differential Oracle (`KOTOBA-1050`)**: J1 `zygote64` (`PID 612`, `PPID 1`, `root`), `system_server` (`PID 862`, `PPID 612`, `system`), `app_process64` ELF64 `EM_X86_64`; J2 `5/5` positive DEX `035` bit-exact stdout parity between live `/apex/com.android.art/bin/dalvikvm64` and pure-TS 16-opcode `aosp_dex_art_vm` + `4/4` negative DEX cases (`corrupt-adler32`, `invalid-magic`, `truncated-code-item`, `illegal-opcode`) rejected fail-closed by both (`exitCode=1`), with `/data/local/tmp/aiueos-art-oracle` cleanup verified absent; J3 live `pm list packages` (`156` packages) + `/system/app/BookmarkProvider/BookmarkProvider.apk` `"APK Sig Block 42"` v2 (`0x7109871a`) + v3 (`0xf05368c0`) framing + v1-only / size-mismatch / signer-downgrade refusal.
+- **Gate K Live `gad` Cuttlefish Read-Only CTS/VTS Subset Differential Oracle (`KOTOBA-1045` / `KOTOBA-1052`, `4/4` domains, `10` surfaces, `13` negative self-checks)**: Strictly targets `127.0.0.1:6520` (`vsoc_x86_64_only`, Android `17`) in read-only mode covering K1 Binder service registry (`365` services), `getenforce === "Enforcing"`, and `kotoba.grant` default-deny; K2 Bionic `/apex/com.android.runtime/bin/linker64` ELF64 W^X/`PT_GNU_RELRO`/non-exec stack + `libc.so` `PT_TLS` + `/linkerconfig/ld.config.txt` namespace isolation (`com_android_art`, `com_android_runtime`); K3 live Zygote64/ART `/apex/com.android.art/bin/dalvikvm64` + offline DEX `035` parity + APK v2/v3 signing block verification; K4 SurfaceFlinger HWC display + WebView >= `157` provider + Green-Cross default egress-off boundary.
+- **Non-Destructive Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight (`KOTOBA-1036`, `blocked-unverified-inventory`)**: Read-only probe of Comet Q (`glkvm.local` / `192.168.1.34` TCP `443` & `80` reachable) + authoritative local hardware anchor (`deviceId: 7735hs-shipment-1`, `abi: x86_64`, `512e`) evaluated against `owner-gates-policy.mts` Rules (1) & (8). Because `serialSha256`, `imageSha256`, `rollbackPathVerified`, `targetDeviceConfirmed`, and `inventory.inventoryId` cannot be verified without guessing, physical flashing fails closed with `admissibleForPhysicalFlash: false`, `status: "blocked-unverified-inventory"`, `zeroNvmeWritesConfirmed: true`, `zeroOsFlashingConfirmed: true`.
 
 ---
 
@@ -75,6 +83,7 @@ Perform these **read-only** checks on the physical reference machine (`7735hs-sh
 
 | # | Check ID | EN (Exact Expected Value) | JA (確認項目・フェイルクローズ条件) |
 |---|---|---|---|
+| 0 | `preflight-00-cometq-inventory-rule8` | Run [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (`owner-gates-policy.mts` Rules 1 & 8) for Comet Q (`glkvm.local` / `192.168.1.34`) & Lab LAN inventory (`serialSha256`, `ABI=x86_64`, `imageSha256`, `stopConditions`, `rollbackPathVerified`) with **zero NVMe writes and zero OS flashing**. Fail closed as `blocked-unverified-inventory` (`admissibleForPhysicalFlash: false`) if ANY field cannot be verified without guessing. | 2026-12-16 Rule (1)/(8) に従い Comet Q / Lab LAN インベントリ（シリアル・ABI・イメージハッシュ・停止条件・ロールバック経路）を非破壊検証。1 項目でも未確認なら `blocked-unverified-inventory` で即遮断。 |
 | 1 | `preflight-01-identity-cpuid` | Verify SMBIOS UUID `E17C4588-8669-66FC-1CAF-0C47A9609D20` and CPUID `AuthenticAMD`, Family `25` (`0x19`), Model `68` (`0x44`), `8C/16T`, `hypervisorPresent: false`. | SMBIOS UUID と CPUID を読取り専用で確認。ハイパーバイザビット立上りまたは不一致時は即拒否。 |
 | 2 | `preflight-02-nvme-512e-gpt` | Confirm NVMe disk size `256,060,514,304` B, **512e** (`logicalSectorBytes: 512`, `physicalSectorBytes: 4096`), and exact 14-part A/B GPT (`diskGuid: DE8E770F-775E-4D96-8ACD-E3AF4ED8DF1D`). **Refuse 4Kn (`4096` B logical).** | NVMe 容量・**512e（論理 512 B）**・14 パーティション A/B GPT を確認。**4Kn ディスクはフェイルクローズ拒否。** |
 | 3 | `preflight-03-uefi-secure-boot` | Confirm UEFI Secure Boot enabled with product keys `PK-v1`, `KEK-v1`, `db-v1`, `db-v2` enrolled (read-only EFI variable check). | UEFI Secure Boot 有効化および `PK-v1` / `KEK-v1` / `db-v1` / `db-v2` 登録を確認（秘密鍵は一切出力しない）。 |
@@ -89,13 +98,16 @@ Perform these **read-only** checks on the physical reference machine (`7735hs-sh
 ### 4.1 Pre-Hardware Readiness Verification (Any Workstation / CI)
 
 ```text
-# Verify committed composite readiness receipt and all child CIDs (exit 0)
-node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261215.json
+# Verify Sonzai OaC generated artifacts have zero drift (exit 0)
+node tools/sonzai-aiueos-codegen.mts --check
 
-# Run full readiness suite dry-run across all 10 sub-gates (zero files written)
+# Verify committed 11-gate composite readiness receipt and all 20 child CIDs (exit 0)
+node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261216.json
+
+# Run full readiness suite dry-run across all 11 sub-gates (zero files written)
 node tools/run-7735hs-p5-readiness-suite.mts --dry-run
 
-# Verify individual committed evidence files and manifest
+# Verify individual committed evidence files, Rule (1)/(8) Comet Q pre-flight, and manifest
 node tools/build-7735hs-p5-manifest.mts --dry-run
 node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json
 node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json
@@ -103,7 +115,9 @@ node tools/verify-lineageos24-ui-shell-contracts.mts --verify docs/evidence/7735
 node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-cuttlefish-gui-live-20261215.json
 node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json
 node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json
-node --test tools/*.test.mts
+node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
+node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
+node --test tools/*.test.mts tools/generated/*.test.mts
 ```
 
 ### 4.2 Owner Physical 7735HS Acceptance Run (`KOTOBA-1036`, Owner Gate Only)

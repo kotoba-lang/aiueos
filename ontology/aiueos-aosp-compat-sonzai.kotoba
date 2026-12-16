@@ -1,5 +1,6 @@
 ; Canonical Pure Kotoba S-Form Ontology SSOT for AIUEOS AOSP/LineageOS 24 Compatibility
-; & 10-Gate P5 Readiness Suite (36 Verification Surfaces, Gates A-J, KOTOBA-296).
+; & 11-Gate P5 Readiness Suite (36 Verification Surfaces, Gates A-K, KOTOBA-296)
+; & Rule (1)/(8) Non-Destructive Comet Q 7735HS Inventory Pre-Flight.
 ; Conforms strictly to kotoba/oac/v1 and kotoba.sonzai/v1 (lang/pure-form.ipldsch).
 ; No EDN reader tags, no Clojure reader macros, no ambient macros, no host interop.
 ;
@@ -23,7 +24,7 @@
      :cid    "https://kotoba-lang.org/ns/cid#"})
 
   ; ============================================================================
-  ; 1. Disjoint Typed CID Datatypes (Ontology + All 10 Gate Receipt Kinds)
+  ; 1. Disjoint Typed CID Datatypes (Ontology + All 11 Gate & Pre-Flight CIDs)
   ; ============================================================================
 
   (datatype :cid/ontology
@@ -41,6 +42,8 @@
                       :cid/p5-7735hs-cuttlefish-gui-live-receipt
                       :cid/p5-7735hs-live-ovmf-secureboot-receipt
                       :cid/p5-7735hs-zygote-art-oracle-receipt
+                      :cid/p5-7735hs-cts-vts-oracle-receipt
+                      :cid/p5-7735hs-cometq-inventory-receipt
                       :cid/p5-7735hs-readiness-suite-receipt})
     (:meaning "CIDv1 of this canonical pure S-form ontology module."))
 
@@ -124,13 +127,29 @@
     (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
     (:meaning "Gate J live gad Cuttlefish Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 oracle receipt CIDv1."))
 
+  (datatype :cid/p5-7735hs-cts-vts-oracle-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-cts-vts-oracle-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle receipt CIDv1."))
+
+  (datatype :cid/p5-7735hs-cometq-inventory-receipt
+    (:ipld-kind :link)
+    (:cid-kind :cid/p5-7735hs-cometq-inventory-receipt)
+    (:codec :dag-cbor)
+    (:multihash :sha2-256)
+    (:disjoint-from #{:cid/ontology :cid/p5-7735hs-readiness-suite-receipt})
+    (:meaning "Non-destructive Rule (1)/(8) Comet Q and Lab LAN 7735HS inventory pre-flight receipt CIDv1."))
+
   (datatype :cid/p5-7735hs-readiness-suite-receipt
     (:ipld-kind :link)
     (:cid-kind :cid/p5-7735hs-readiness-suite-receipt)
     (:codec :dag-cbor)
     (:multihash :sha2-256)
     (:disjoint-from #{:cid/ontology :cid/p5-7735hs-ram-live-manifest})
-    (:meaning "Composite 10-Gate P5 pre-hardware readiness suite receipt CIDv1."))
+    (:meaning "Composite 11-Gate P5 pre-hardware readiness suite receipt CIDv1."))
 
   ; ============================================================================
   ; 2. Domain Classes, Properties, Relations & Fail-Closed Invariants
@@ -179,7 +198,34 @@
                 :aiueos/strict-hardware-verified
                 :aiueos/requires-owner-physical-gate])
     (:optional [:kotoba/display-name])
-    (:meaning "One of the 10 pre-hardware P5 Readiness Suite gates (Gates A-J, 18 child receipts)."))
+    (:meaning "One of the 11 pre-hardware P5 Readiness Suite gates (Gates A-K, 20 child receipts)."))
+
+  (class :aiueos/PhysicalPreflightInventoryContract
+    (:extends [:kotoba/Resource])
+    (:implements [])
+    (:identity-kind :kotoba/Keyword)
+    (:iri-template "https://kotoba-lang.org/ns/aiueos-aosp-compat-sonzai#preflight/{id}")
+    (:required [:aiueos/preflight-id
+                :aiueos/title
+                :aiueos/action-ref
+                :aiueos/tool-path
+                :aiueos/committed-evidence-path
+                :aiueos/expected-receipt-cid-type
+                :aiueos/policy-rules
+                :aiueos/target-device-class
+                :aiueos/expected-abi
+                :aiueos/allowed-channels
+                :aiueos/cometq-host
+                :aiueos/cometq-ip
+                :aiueos/required-inventory-fields
+                :aiueos/fail-closed-status
+                :aiueos/zero-nvme-writes
+                :aiueos/zero-os-flashing
+                :aiueos/physical-score-pct
+                :aiueos/strict-hardware-verified
+                :aiueos/requires-owner-physical-gate])
+    (:optional [:kotoba/display-name])
+    (:meaning "Non-destructive Rule (1)/(8) Comet Q and Lab LAN 7735HS inventory pre-flight contract (blocked-unverified-inventory fail-closed)."))
 
   (class :aiueos/AospCompatProfileAnchor
     (:extends [:kotoba/Resource])
@@ -229,17 +275,23 @@
     (:code :aiueos/surface-partition-mismatch)
     (:meaning "All 36 LineageOS 24 verification surfaces MUST partition strictly to 31 implementedInOracleOrQemu, 0 remainingPreHardwareEngineeringGap, and 5 requiresPhysical7735hsOrThirdPartyReadback."))
 
-  (invariant :aiueos/ten-gates-no-physical-promotion
+  (invariant :aiueos/eleven-gates-no-physical-promotion
     (:layer :L1)
     (:severity :reject)
     (:code :aiueos/gate-evidence-level-inflation)
-    (:meaning "Gates A-J (18 child receipts) MUST keep physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true, and NEVER emit evidenceLevel device or release."))
+    (:meaning "Gates A-K (20 child receipts) MUST keep physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true, and NEVER emit evidenceLevel device or release."))
+
+  (invariant :aiueos/cometq-inventory-fail-closed-rule8
+    (:layer :L1)
+    (:severity :reject)
+    (:code :aiueos/preflight-inventory-unverified)
+    (:meaning "Per 2026-12-16 owner-gates-policy.mts Rules (1) & (8), Comet Q and Lab LAN 7735HS inventory pre-flight MUST stay zero-NVMe-write, zero-OS-flash, and fail closed as blocked-unverified-inventory whenever serial, ABI=x86_64, imageSha256, stopConditions, or rollbackPathVerified cannot be deterministically verified."))
 
   (invariant :aiueos/actions-obey-data-not-authority
     (:layer :L1)
     (:severity :reject)
     (:code :oac/authority-mint-from-cid)
-    (:meaning "Every Gate A-J ActionContract MUST declare non-empty :capabilities matching :effect-row, :authority-source :host-grant-intersection, :modes containing :validate-only, and :receipt-required true."))
+    (:meaning "Every Gate A-K and Pre-Flight ActionContract MUST declare non-empty :capabilities matching :effect-row, :authority-source :host-grant-intersection, :modes containing :validate-only, and :receipt-required true."))
 
   ; ============================================================================
   ; 3. Anchor Binding distributions/aosp-compat/profile.kotoba
@@ -342,8 +394,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["A1" "A3" "A4" "A5" "H3"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateB_liveQemu" "gateF_lineage24GapSurfaceVerifiers"])
-    (:rationale "Live QEMU/OVMF enumerates 512e NVMe (AIUEOS7735HS) and Gate F proves SVR4 newc CPIO initramfs framing, Bionic ELF64 ET_DYN linker64 W^X/RELRO/RUNPATH contracts, USB second-install refusal, and recovery userdata isolation; physical 7735HS boot still requires owner gate.")
+    (:evidence-gates ["gateB_liveQemu" "gateF_lineage24GapSurfaceVerifiers" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Live QEMU/OVMF enumerates 512e NVMe (AIUEOS7735HS), Gate F proves SVR4 newc CPIO initramfs framing, Bionic ELF64 ET_DYN linker64 W^X/RELRO/RUNPATH contracts, USB second-install refusal, and recovery userdata isolation, AND Gate K proves live gad Cuttlefish linker64 W^X/RELRO, libc.so PT_TLS, and isolated linker namespaces; physical 7735HS boot still requires owner gate.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -584,8 +636,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["E2" "G4"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateB_liveQemu" "gateC_secureBootAvb2"])
-    (:rationale "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on.")
+    (:evidence-gates ["gateB_liveQemu" "gateC_secureBootAvb2" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND live gad Cuttlefish IPv4/IPv6 default-route absence check (Gate K).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -602,8 +654,8 @@
     (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
     (:mapped-scorecard-rows ["G2"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix"])
-    (:rationale "Binder IPC Parcel header framing and transaction boundary verification proven in aosp-oracle-harness Family 4.")
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Binder IPC Parcel header framing and transaction boundary verification proven in aosp-oracle-harness Family 4 AND live gad Cuttlefish 365-service Binder registry inspection (Gate K).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -619,8 +671,8 @@
     (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
     (:mapped-scorecard-rows ["G2" "G4"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
-    (:rationale "SELinux Enforcing context intersection mapped to kotoba.grant capability policy proven in oracle Family 4 and 5-way Green-Cross verifier.")
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "SELinux Enforcing context intersection mapped to kotoba.grant capability policy proven in oracle Family 4, 5-way Green-Cross verifier, AND live gad Cuttlefish getenforce=Enforcing + u:r:shell:s0 parity (Gate K).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -636,8 +688,8 @@
     (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
     (:mapped-scorecard-rows ["G4" "D7"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
-    (:rationale "kotoba.grant default-deny permission broker (data-not-authority) proven in oracle Family 4 and 5-way Green-Cross verifier.")
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "kotoba.grant default-deny permission broker (data-not-authority) proven in oracle Family 4, 5-way Green-Cross verifier, AND live gad Cuttlefish Binder/SELinux default-deny differential checks (Gate K).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -671,8 +723,8 @@
     (:oracle-vector-family "apk-signing-block-v2-framing")
     (:mapped-scorecard-rows ["G1"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateJ_zygoteArtDexOracle"])
-    (:rationale "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5 AND live Cuttlefish pm + v2/v3 APK Signing Block inspection (Gate J).")
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateJ_zygoteArtDexOracle" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "APK Signing Block v2 magic, scheme ID 0x7109871a, size-header match, and tamper refusal proven in aosp-oracle-harness Family 5 AND live Cuttlefish pm + v2/v3 APK Signing Block inspection (Gate J & Gate K).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -688,8 +740,8 @@
     (:oracle-vector-family "dex-header-and-adler32")
     (:mapped-scorecard-rows ["G1" "G2"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateJ_zygoteArtDexOracle"])
-    (:rationale "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus live gad Cuttlefish dalvikvm64 bit-exact execution parity against 16-opcode aosp_dex_art_vm (5/5 positive, 4/4 negative fail-closed) proven in oracle Family 6 and Gate J.")
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateJ_zygoteArtDexOracle" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "DEX 035/039/041 magic, file_size, and Adler-32 integrity plus live gad Cuttlefish dalvikvm64 bit-exact execution parity against 16-opcode aosp_dex_art_vm (5/5 positive, 4/4 negative fail-closed) proven in oracle Family 6, Gate J, AND Gate K.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -705,8 +757,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["G2" "E7"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateA_manifest" "gateD_aospOracleAndLineage24Matrix" "gateF_lineage24GapSurfaceVerifiers" "gateJ_zygoteArtDexOracle"])
-    (:rationale "Gate F proves ART OAT/VDEX/DEX 041 alignment and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation AND Gate J verifies live gad Cuttlefish zygote64/system_server privilege topology, app_process64 ELF64, and dalvikvm64 differential isolation with zero Otehon runtime fallback.")
+    (:evidence-gates ["gateA_manifest" "gateD_aospOracleAndLineage24Matrix" "gateF_lineage24GapSurfaceVerifiers" "gateJ_zygoteArtDexOracle" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Gate F proves ART OAT/VDEX/DEX 041 alignment and AWAI-160 / ADR-0026 D18 Kotoba/Amu selfhost isolation AND Gate J + Gate K verify live gad Cuttlefish zygote64/system_server privilege topology, app_process64/linker64 ELF64, and dalvikvm64 differential isolation with zero Otehon runtime fallback.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -723,8 +775,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["C2" "C3" "C4" "C5" "C10"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
-    (:rationale "Gate F proves SurfaceFlinger BufferQueue slot FSM, 64B-aligned sealed DMA-BUF W^X framebuffers, HWComposer viewport-clipped damage rects, cross-UID isolation, and monotonic Wayland wl_surface commit serials; physical RDNA2 display output stays gated at L3.3.")
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Gate F proves SurfaceFlinger BufferQueue slot FSM, 64B-aligned sealed DMA-BUF W^X framebuffers, HWComposer viewport-clipped damage rects, cross-UID isolation, and monotonic Wayland wl_surface commit serials AND Gate K verifies live gad Cuttlefish SurfaceFlinger HWC display 0 + 1920x1080 display bounds; physical RDNA2 display output stays gated at L3.3.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -895,15 +947,15 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["E1" "E2" "E3" "E4" "E5" "E6" "E7"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateA_manifest" "gateG_uiShellHeadlessContracts" "gateH_cuttlefishInteractiveGui"])
-    (:rationale "Gate G proves shared Browser/WebView 157 headless HTTPS/CSP/file-picker/codec/Green-Cross contracts AND Gate H proves live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) com.android.webview 157.x valid provider, org.chromium.webview_shell, and sandboxed WebView renderer processes (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).")
+    (:evidence-gates ["gateA_manifest" "gateG_uiShellHeadlessContracts" "gateH_cuttlefishInteractiveGui" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Gate G proves shared Browser/WebView 157 headless HTTPS/CSP/file-picker/codec/Green-Cross contracts AND Gate H + Gate K prove live Android 17 Awai OS Cuttlefish (127.0.0.1:6520) com.android.webview 157.x valid provider, org.chromium.webview_shell, and sandboxed WebView renderer processes (interactiveCuttlefishGuiVerified=true); still 0% physical 7735HS score (KOTOBA-296).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
     (:requires-owner-physical-gate true))
 
   ; ============================================================================
-  ; 5. 10-Gate P5 Readiness ActionContracts (Data != Authority) & Instances
+  ; 5. 11-Gate P5 Readiness & Pre-Flight ActionContracts + Instances
   ; ============================================================================
 
   (action :action/run-gate-a
@@ -1279,6 +1331,85 @@
                               "ERR_APK_SIGNER_DOWNGRADE_REFUSED"
                               "ERR_REMOTE_TMP_CLEANUP_FAILED"
                               "ERR_PHYSICAL_GATE_VIOLATION"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/run-gate-k
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/OtehonOracle :aiueos/Lineage24VerificationSurface])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/cts-vts-differential-oracle})
+    (:capabilities #{:host/verify-cts-vts-differential-oracle})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off)."))
+
+  (instance :aiueos/P5ReadinessGate :gate/gate-k
+    (:order 11)
+    (:gate "K")
+    (:gate-key "gateK_ctsVtsDifferentialOracle")
+    (:title "Live gad Cuttlefish CTS/VTS Subset Differential Oracle (4 Domains, Read-Only)")
+    (:action-ref :action/run-gate-k)
+    (:tool-path "tools/verify-cts-vts-differential-oracle.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-cts-vts-oracle-20261216.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-cts-vts-oracle-receipt)
+    (:evidence-levels ["cuttlefish"])
+    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted"])
+    (:negative-failure-codes ["ERR_FORBIDDEN_ADB_SERIAL"
+                              "ERR_CUTTLEFISH_DEVICE_MISMATCH"
+                              "ERR_CUTTLEFISH_RELEASE_MISMATCH"
+                              "ERR_SELINUX_NOT_ENFORCING"
+                              "ERR_KOTOBA_GRANT_DEFAULT_DENY"
+                              "ERR_ELF64_WX_VIOLATION"
+                              "ERR_ELF64_EXEC_STACK_FORBIDDEN"
+                              "ERR_BIONIC_PT_TLS_MISSING"
+                              "ERR_LINKER_NAMESPACE_NOT_ISOLATED"
+                              "ERR_APK_V1_ONLY_REFUSED"
+                              "ERR_WEBVIEW_VERSION_TOO_OLD"
+                              "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED"
+                              "ERR_PHYSICAL_GATE_VIOLATION"])
+    (:physical-score-pct 0)
+    (:strict-hardware-verified false)
+    (:requires-owner-physical-gate true))
+
+  (action :action/probe-7735hs-cometq-inventory
+    (:params [[:repo-root :kotoba/String] [:mode :kotoba/Keyword]])
+    (:reads [:aiueos/HardwareProfile :aiueos/PhysicalPreflightInventoryContract])
+    (:writes [:kotoba/Fact])
+    (:effect-row #{:verify/cometq-inventory-preflight})
+    (:capabilities #{:host/probe-cometq-inventory-readonly})
+    (:consistency :validated)
+    (:modes #{:validate-only :validate-and-execute})
+    (:receipt-required true)
+    (:authority-source :host-grant-intersection)
+    (:meaning "Non-destructive Rule (1)/(8) Comet Q and Lab LAN 7735HS inventory pre-flight (zero NVMe writes, zero OS flashing, fail-closed blocked-unverified-inventory)."))
+
+  (instance :aiueos/PhysicalPreflightInventoryContract :preflight/7735hs-cometq-inventory
+    (:display-name "7735HS Comet Q & Lab LAN Rule (1)/(8) Inventory Pre-Flight Contract")
+    (:preflight-id "7735hs-cometq-inventory")
+    (:title "Non-Destructive Rule (1)/(8) Comet Q & Lab LAN 7735HS Inventory Pre-Flight Verifier")
+    (:action-ref :action/probe-7735hs-cometq-inventory)
+    (:tool-path "tools/probe-7735hs-cometq-inventory.mts")
+    (:committed-evidence-path "docs/evidence/7735hs-cometq-inventory-20261216.json")
+    (:expected-receipt-cid-type :cid/p5-7735hs-cometq-inventory-receipt)
+    (:policy-rules ["owner-gates-policy.mts#owned-device-verification"
+                    "owner-gates-policy.mts#device-access-channel"])
+    (:target-device-class "pc-7735hs-awai-os")
+    (:expected-abi "x86_64")
+    (:allowed-channels ["comet-q" "lab-lan"])
+    (:cometq-host "glkvm.local")
+    (:cometq-ip "192.168.1.34")
+    (:required-inventory-fields ["serialSha256"
+                                 "abi"
+                                 "imageSha256"
+                                 "stopConditions"
+                                 "rollbackPathVerified"])
+    (:fail-closed-status "blocked-unverified-inventory")
+    (:zero-nvme-writes true)
+    (:zero-os-flashing true)
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
     (:requires-owner-physical-gate true)))

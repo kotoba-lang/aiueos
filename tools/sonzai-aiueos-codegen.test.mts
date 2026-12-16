@@ -265,6 +265,16 @@ test("L1 domain invariants fail closed on KOTOBA-296 ceiling, Otehon fallback, L
     );
     expectCodegenError(() => loadAndValidateSonzaiBundle(dir), "ERR_GATE_CONTRACT_INVARIANT");
   }
+
+  {
+    const dir = makeIsolatedRepoCopy(t);
+    replaceOnce(
+      join(dir, ONTOLOGY_AOSP_COMPAT_REL_PATH),
+      "(:zero-os-flashing true)",
+      "(:zero-os-flashing false)",
+    );
+    expectCodegenError(() => loadAndValidateSonzaiBundle(dir), "ERR_PREFLIGHT_INVENTORY_INVARIANT");
+  }
 });
 
 test("Subprocess CLI enforces --check zero drift, refuses drift across all 5 targets, propagates SSOT edits, and rejects unknown flags", (t) => {
