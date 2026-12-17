@@ -1,0 +1,652 @@
+{
+  "receiptCid": "bafyreigprumg4y5bdbljneo7ewbbewnsenuwttiacfudv6unam4ok4sc5y",
+  "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "dagCborSha256": "cf8d186e63a118569691df25821259b2236969cd0011683afa8d0338e57242ee",
+  "dagCborByteLength": 19525,
+  "schema": "aiueos.7735hs-cts-vts-aiueos-subject-receipt.v1",
+  "cidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "gateId": "K",
+  "subject": "aiueos",
+  "mode": "live-gad-kvm",
+  "evidenceLevel": "kvm",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "devicePassCounted": false,
+  "requiresOwnerPhysicalGate": true,
+  "nonDestructiveReadOnly": true,
+  "noDeviceFlashed": true,
+  "shared6520Touched": false,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1052",
+    "KOTOBA-296"
+  ],
+  "baselineGateKReceiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
+  "kernelBoot": {
+    "host": "gad",
+    "accel": "kvm",
+    "hypervisorCommand": "qemu-system-x86_64 -enable-kvm -machine q35,accel=kvm -cpu host -m 128M -kernel KERNEL_M3_7735HS.ELF -device isa-debug-exit,iobase=0xf4,iosize=0x04 -display none -serial file:serial.log -monitor none -no-reboot",
+    "kotobaRepoCommit": "fc31c2c336cfb8dc4198e8958b8f863e64b3d1b3",
+    "kernelPath": "lib/kotoba.aiueos/os/aiueos/m3-zygote-art-kernel-link",
+    "kernelBytes": 370912,
+    "kernelSha256": "b32c62c1133f74913eabcd8fcc8e966ec189fda3cd75292c18487fb4c913250d",
+    "kotobaTextBytes": 333740,
+    "kotobaTextSharePct": 96.05,
+    "pureKotobaObjects": 17,
+    "exports": 133,
+    "qemuExitCode": 85,
+    "serialLog": "AIUEOS_M3_7735HS_BOOT hw_wx=4k_wp_nxe objects=17 exports=133\r\nAIUEOS_M3_M2_HW_OK exports=32\r\nAIUEOS_M3_M2_AOSP_OK exports=32\r\nAIUEOS_M3_BIONIC_ZYGOTE_OK exports=7\r\nAIUEOS_M3_DEX_ART_VM_OK exports=8\r\nAIUEOS_M3_APK_INSTALLER_OK exports=6\r\nAIUEOS_M3_TREBLE_HAL_OK exports=8\r\nAIUEOS_M3_SYSTEM_SERVER_OK exports=8\r\nAIUEOS_M3_SF_LINEAGE_MEIJI_OK exports=8\r\nAIUEOS_M3_O1_BOUNDARY_OK exports=24\r\nAIUEOS_M3_7735HS_PASS objects=17 exports=133 checks=145\r\n",
+    "elfHeaderAndPhdrsHex": "7f454c4602010100000000000000000002003e000100000000001000000000004000000000000000a0a6050000000000000000004000380004004000090008000100000005000000001000000000000000001000000000000000100000000000c94d050000000000c94d050000000000001000000000000001000000040000000060050000000000005015000000000000501500000000005818000000000000581800000000000000100000000000000100000006000000008005000000000000701500000000000070150000000000780500000000000008d200000000000000100000000000000400000004000000006005000000000000501500000000000050150000000000140000000000000014000000000000000400000000000000"
+  },
+  "domains": [
+    {
+      "domainId": "K1",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 4
+      },
+      "checks": [
+        {
+          "checkId": "k1-binder-required-services",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k1-selinux-enforcing",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k1-shell-security-context",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k1-kotoba-grant-default-deny",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K2",
+      "status": "pass",
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "notRun": 4
+      },
+      "checks": [
+        {
+          "checkId": "k2-elf64-header",
+          "result": "pass",
+          "expected": "ELF64 LSB x86_64 ET_EXEC/ET_DYN with a valid program header table",
+          "observed": "class=2 data=1 type=2 machine=62 phnum=4",
+          "reason": null
+        },
+        {
+          "checkId": "k2-elf64-wx-load-segments",
+          "result": "pass",
+          "expected": "no PT_LOAD segment both writable and executable",
+          "observed": "3 PT_LOAD, 0 W+X",
+          "reason": null
+        },
+        {
+          "checkId": "k2-elf64-non-exec-stack",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel image has no PT_GNU_STACK header; its stack is mapped by the boot page tables, not by a loader that reads PT_GNU_STACK."
+        },
+        {
+          "checkId": "k2-elf64-gnu-relro",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "PT_GNU_RELRO protects relocations a dynamic loader writes; the freestanding AIUEOS kernel image is statically linked and has no dynamic loader."
+        },
+        {
+          "checkId": "k2-libc-pt-tls",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "PT_TLS is a Bionic libc requirement; the freestanding AIUEOS kernel image has no libc and no thread-local storage."
+        },
+        {
+          "checkId": "k2-linker-namespaces-isolated",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Bionic linker or /linkerconfig namespaces yet."
+        }
+      ]
+    },
+    {
+      "domainId": "K3",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 4
+      },
+      "checks": [
+        {
+          "checkId": "k3-zygote64-system-server",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k3-dalvikvm64-version",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k3-dex-035-parity",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k3-apk-v2-v3-signing",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K4",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 8
+      },
+      "checks": [
+        {
+          "checkId": "k4-sf-hwc-display-0",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-display-size-density",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-webview-provider-current",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-webview-major-157",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-webview-provider-healthy",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-green-cross-main-table",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel brings up no network interface or routing table yet; there are no routes to inspect."
+        },
+        {
+          "checkId": "k4-green-cross-all-tables",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel brings up no network interface or routing table yet; there are no routes to inspect."
+        },
+        {
+          "checkId": "k4-green-cross-connectivity-per-network",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel brings up no network interface or routing table yet; there are no routes to inspect."
+        }
+      ]
+    },
+    {
+      "domainId": "K5",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 10
+      },
+      "checks": [
+        {
+          "checkId": "k5-gki-kmi-release",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-syscall-abi-machine",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-mmap-min-addr",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-aslr-full",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-kptr-restrict",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-vfs-required-filesystems",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-root-erofs-ro",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-data-nosuid-nodev",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-proc-hidepid",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-init-core-services-running",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K6",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 6
+      },
+      "checks": [
+        {
+          "checkId": "k6-vintf-device-manifest-target-level",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-vintf-manifest-fragments",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-framework-matrix-for-target-level",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-aidl-hal-instance-count",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-graphics-composer-audio-hal",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-connectivity-sensors-power-hal",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K7",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 7
+      },
+      "checks": [
+        {
+          "checkId": "k7-ams-persistent-system-process",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-wms-default-display",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-pms-system-packages",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-sdk-level",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-power-manager-awake",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-lineage-sdk-version",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-lineage-platform-packages",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K8",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 9
+      },
+      "checks": [
+        {
+          "checkId": "k8-ab-slot-suffix",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-ab-update",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-virtual-ab",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-boot-control-hal",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-vbmeta-digest-sha256",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-avb-version-1x",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-verified-boot-state-consistency",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-dm-verity-enforcing",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-locked-green-boot",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        }
+      ]
+    },
+    {
+      "domainId": "K9",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 6
+      },
+      "checks": [
+        {
+          "checkId": "k9-keystore2-keymint-stack",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-file-based-encryption",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-data-inlinecrypt",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-dmabuf-system-heap",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-ashmem-device",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-hardware-tee-key-custody",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    }
+  ],
+  "checkCounts": {
+    "pass": 2,
+    "fail": 0,
+    "notRun": 58
+  },
+  "kernelPolicyObservations": [
+    {
+      "marker": "AIUEOS_M3_M2_HW_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_M2_AOSP_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_BIONIC_ZYGOTE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_DEX_ART_VM_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_APK_INSTALLER_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_TREBLE_HAL_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_SYSTEM_SERVER_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_SF_LINEAGE_MEIJI_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_O1_BOUNDARY_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_7735HS_PASS",
+      "observed": true,
+      "countedAsCtsVts": false
+    }
+  ],
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 4,
+    "checks": [
+      {
+        "checkId": "asneg-01-rwx-load-segment",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-02-non-elf-image",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-03-not-run-counted-as-pass",
+        "expected": "ERR_WIDENED_COUNT_INFLATION",
+        "actual": "ERR_WIDENED_COUNT_INFLATION",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-04-m3-group-fail-not-observed",
+        "expected": "observed=false",
+        "actual": "observed=false",
+        "passed": true
+      }
+    ]
+  },
+  "note": "Gate K K1-K9 asked of AIUEOS itself: KERNEL_M3_7735HS.ELF (sha256 b32c62c1133f74913eabcd8fcc8e966ec189fda3cd75292c18487fb4c913250d, 17 pure-Kotoba objects) booted on an isolated gad KVM, exit 85. CTS/VTS checks 2 pass / 0 fail / 58 not-run (K1 not-run 0/0/4, K2 pass 2/0/4, K3 not-run 0/0/4, K4 not-run 0/0/8, K5 not-run 0/0/10, K6 not-run 0/0/6, K7 not-run 0/0/7, K8 not-run 0/0/9, K9 not-run 0/0/6); not-run is never counted. The M3 self-check markers are boot observations on synthetic vectors and never count as CTS/VTS. KOTOBA-296: physicalScorePct=0, strictHardwareVerified=false, devicePassCounted=false, requiresOwnerPhysicalGate=true."
+}
