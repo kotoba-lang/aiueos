@@ -1,8 +1,8 @@
 {
-  "receiptCid": "bafyreigb73r2fmiyafrtbfwyup4xmbana2zty6xs6hnhw53qrqfh42teee",
+  "receiptCid": "bafyreig2g5b2bgunwe7k2ma34yk7qw3puj2vbs4w2qmqaoq4qpmzmk4h44",
   "receiptCidType": ":cid/p5-7735hs-readiness-suite-receipt",
-  "dagCborSha256": "c1fee3a2b11801633096d8a3f976040d06b33c7af2f1da7b77708c0a7e6a6421",
-  "dagCborByteLength": 66449,
+  "dagCborSha256": "da3743a09a8db13ead301be615f85b6fa27550cb96d419003a1c83d9962b87e7",
+  "dagCborByteLength": 67857,
   "schema": "aiueos.7735hs-p5-readiness-receipt.v1",
   "cidType": ":cid/p5-7735hs-readiness-suite-receipt",
   "mode": "seal",
@@ -55,7 +55,9 @@
     "ctsVtsOracleEvidencePath": "docs/evidence/7735hs-cts-vts-oracle-20261216.json",
     "ctsVtsOracleEvidenceSha256": "793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042",
     "ctsVtsWidenedEvidencePath": "docs/evidence/7735hs-cts-vts-widened-20261218.json",
-    "ctsVtsWidenedEvidenceSha256": "40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b"
+    "ctsVtsWidenedEvidenceSha256": "40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b",
+    "ctsVtsK4RerunEvidencePath": "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json",
+    "ctsVtsK4RerunEvidenceSha256": "9e0e8ca1d7a5a0360fba71aff6d63d58041daeb7e3d43023450a6ab39d62da8c"
   },
   "childReceipts": {
     "manifest": {
@@ -104,9 +106,9 @@
       "gate": "C",
       "role": "secureboot-avb2-dry-run",
       "toolOrArtifact": "tools/verify-7735hs-secure-boot-avb.mts --dry-run",
-      "receiptCid": "bafyreihodedvrindnkj33u22s3gncxo6nsf4so43dyvcp4s7qyvoyr2cla",
+      "receiptCid": "bafyreifzmtxbwgbwcexjmwhlxvcyaniwblzhgpwawewitfyro4jrw6fo2m",
       "receiptCidType": ":cid/p5-7735hs-secureboot-avb2-receipt",
-      "dagCborSha256": "ee190758a1a36a93bdd35a96ccd15dde6c8bc93b9b1e2a27f25f862aec474258",
+      "dagCborSha256": "b964ee1b1836112e9658ebbd458035160af2733ec0b12c89971177131b78aed3",
       "dagCborByteLength": 6797,
       "evidenceLevel": "crypto-sim",
       "cidVerified": true,
@@ -314,10 +316,10 @@
       "gate": "K",
       "role": "cts-vts-differential-oracle-dry-run",
       "toolOrArtifact": "tools/verify-cts-vts-differential-oracle.mts --mode dry-run",
-      "receiptCid": "bafyreibx5k377335otpjxec6aiwzsgjf3lu3nh73u2z5eaj6cie3l4phge",
+      "receiptCid": "bafyreiecpu5a7r6y3w7tkdhmdwxmtjbjcfarfbbjibwfgo3frnapsgz6tm",
       "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
-      "dagCborSha256": "37eab7ffef7d74de9b905e022d991925dae9b69ffba6b3d2013e1209b5f1e731",
-      "dagCborByteLength": 4158,
+      "dagCborSha256": "827d3a0fc7d8ddbf350cec1daec9a4291141128429406c533b658b40f91b3e9b",
+      "dagCborByteLength": 4805,
       "evidenceLevel": "cuttlefish",
       "cidVerified": true,
       "physicalScorePct": 0,
@@ -346,6 +348,20 @@
       "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
       "dagCborSha256": "0f1b7e3831298e3aeb576bffca80a8a10c0c67aee16331a3c7285166c4cbc3ee",
       "dagCborByteLength": 13416,
+      "evidenceLevel": "cuttlefish",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "ctsVtsK4RerunCommitted": {
+      "gate": "K",
+      "role": "cts-vts-k4-green-cross-rerun-committed-stock-cuttlefish-evidence",
+      "toolOrArtifact": "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json",
+      "receiptCid": "bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24",
+      "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+      "dagCborSha256": "be240aae9b9070834d7947fbec43c239f4d9e51c571ecbd4c6e537fd80ee98d7",
+      "dagCborByteLength": 8726,
       "evidenceLevel": "cuttlefish",
       "cidVerified": true,
       "physicalScorePct": 0,
@@ -394,7 +410,7 @@
     },
     "gateC_secureBootAvb2": {
       "passed": true,
-      "dryRunReceiptCid": "bafyreihodedvrindnkj33u22s3gncxo6nsf4so43dyvcp4s7qyvoyr2cla",
+      "dryRunReceiptCid": "bafyreifzmtxbwgbwcexjmwhlxvcyaniwblzhgpwawewitfyro4jrw6fo2m",
       "committedReceiptCid": "bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e",
       "evidenceLevel": "crypto-sim",
       "uefiSecureBootKeyHierarchy": [
@@ -586,7 +602,7 @@
     },
     "gateK_ctsVtsDifferentialOracle": {
       "passed": true,
-      "dryRunReceiptCid": "bafyreibx5k377335otpjxec6aiwzsgjf3lu3nh73u2z5eaj6cie3l4phge",
+      "dryRunReceiptCid": "bafyreiecpu5a7r6y3w7tkdhmdwxmtjbjcfarfbbjibwfgo3frnapsgz6tm",
       "committedReceiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
       "committedMode": "live-gad-cuttlefish",
       "committedStatus": "live-cuttlefish-cts-vts-subset-verified",
@@ -602,9 +618,41 @@
       "dalvikvmVersionOutput": "ART version 2.1.0 x86_64",
       "liveApkHasV2AndV3Schemes": true,
       "webViewVersionName": "157.0.8103.78",
-      "greenCrossDefaultRouteAbsent": true,
+      "greenCrossBaselineCounted": false,
+      "greenCrossRouteSources": [
+        "main-table",
+        "all-tables",
+        "connectivity-per-network"
+      ],
       "subsetDomainCount": 4,
-      "passedDomainCount": 4,
+      "passedDomainCount": 3,
+      "baselineK4Status": "fail",
+      "k4RerunReceiptCid": "bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24",
+      "k4RerunReferenceBuildId": "17174557",
+      "k4RerunReferenceSerial": "127.0.0.1:6521",
+      "k4RerunRuns": [
+        {
+          "runId": "as-booted",
+          "status": "fail",
+          "pass": 5,
+          "fail": 3,
+          "notRun": 0
+        },
+        {
+          "runId": "egress-off-control",
+          "status": "fail",
+          "pass": 7,
+          "fail": 1,
+          "notRun": 0
+        }
+      ],
+      "k4RecordedReplay": {
+        "serial": "127.0.0.1:6520",
+        "status": "fail",
+        "pass": 1,
+        "fail": 1,
+        "notRun": 6
+      },
       "widenedReceiptCid": "bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y",
       "widenedReferenceBuildId": "17174557",
       "widenedReferenceSerial": "127.0.0.1:6521",
@@ -674,7 +722,6 @@
         "L0.4-ram-live-initramfs-boot",
         "L1.1-gki-x86_64-syscall-abi",
         "L2.4-userdata-fscrypt-awai-wnfs",
-        "L4.3-green-cross-default-egress-off",
         "L5.1-binder-parcel-ipc-framing",
         "L5.2-selinux-enforcing-baseline",
         "L5.3-kotoba-grant-default-deny",
@@ -1314,14 +1361,13 @@
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateB_liveQemu",
-          "gateC_secureBootAvb2",
-          "gateK_ctsVtsDifferentialOracle"
+          "gateC_secureBootAvb2"
         ],
         "mappedScorecardRows": [
           "E2",
           "G4"
         ],
-        "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND live gad Cuttlefish IPv4/IPv6 default-route absence check (Gate K).",
+        "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on. Gate K no longer backs this surface: its 2026-12-16 Cuttlefish verdict read the main routing table only, and the recorded 6520 ConnectivityService routes show a per-network 0.0.0.0/0 default route (K4 re-run, KOTOBA-1045).",
         "headlessProtocolContractVerified": false,
         "interactiveCuttlefishGuiVerified": false,
         "gapVerifierChecksPassed": false,
@@ -1996,7 +2042,7 @@
   "summary": {
     "allElevenGatesPassed": true,
     "gateCount": 11,
-    "verifiedChildReceiptCount": 21,
+    "verifiedChildReceiptCount": 22,
     "scorecardRowCount": 55,
     "scorecardWeightSum": 100,
     "lineage24SurfaceCount": 36,
@@ -2015,12 +2061,12 @@
     "liveOvmfSecureBootTrialsPassedCount": 3,
     "liveZygoteArtPositiveParityCount": 5,
     "liveZygoteArtNegativeRefusedCount": 4,
-    "liveCtsVtsSubsetDomainsPassedCount": 4,
-    "liveCtsVtsVerifiedSurfaceCount": 17,
+    "liveCtsVtsSubsetDomainsPassedCount": 3,
+    "liveCtsVtsVerifiedSurfaceCount": 16,
     "zeroPrivateKeyMaterialConfirmed": true,
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
     "requiresOwnerPhysicalGate": true
   },
-  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 21 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle 4/4 covering Binder/SELinux/kotoba.grant, linker64/libc PT_TLS/namespaces, Zygote/ART/APK v2+v3, and SurfaceFlinger/WebView157/Green-Cross egress-off, plus Gate K widened domains K5-K9 measured read-only on a stock Android 17 Cuttlefish reference with a recorded image hash, counted only where measured). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093)."
+  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 22 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle covering Binder/SELinux/kotoba.grant, linker64/libc PT_TLS/namespaces, Zygote/ART/APK v2+v3, and SurfaceFlinger/WebView157 (3/4 baseline domains still pass: the K4 Green-Cross verdict read the main routing table only and the recorded 6520 per-network default route fails the stricter K4 re-run, so L4.3 is no longer backed by Gate K), plus Gate K widened domains K5-K9 measured read-only on a stock Android 17 Cuttlefish reference with a recorded image hash, counted only where measured). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093)."
 }

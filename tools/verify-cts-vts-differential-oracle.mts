@@ -63,6 +63,7 @@ export const CTS_VTS_ORACLE_SURFACE_IDS = [
 ] as const;
 
 export type CtsVtsOracleSurfaceId = (typeof CTS_VTS_ORACLE_SURFACE_IDS)[number];
+export const GREEN_CROSS_SURFACE_ID = "L4.3-green-cross-default-egress-off" as const;
 
 const REQUIRED_BINDER_SERVICES = [
   "SurfaceFlinger",
@@ -221,6 +222,11 @@ export interface K4SurfaceFlingerWebViewGreenCrossEvidence {
     ipv4RouteCount: number;
     ipv6RouteCount: number;
     routeSummary: string[];
+    // Absent in receipts sealed before KOTOBA-1045 per-network routing check.
+    routeSourcesObserved?: GreenCrossRouteSource[];
+    allTablesRouteCount?: number;
+    perNetworkRouteCount?: number;
+    allowedSinkDefaultRoutes?: string[];
   };
   adbSafetyBoundary: {
     serial: typeof ALLOWED_GAD_CUTTLEFISH_SERIAL;
@@ -356,6 +362,9 @@ export interface LiveCtsVtsSnapshot {
   dumpsysWebViewUpdateRaw: string;
   ipRouteRaw: string;
   ip6RouteRaw: string;
+  ipRouteAllTablesRaw: string;
+  ip6RouteAllTablesRaw: string;
+  connectivityDumpRaw: string;
 }
 
 export type LiveCtsVtsCollectorFn = (input: {
@@ -1015,30 +1024,183 @@ export function parseK3ZygoteArtApkEvidence(input: {
 // Domain K4: SurfaceFlinger + WebView 157 + Green-Cross Egress-Off / ADB Guard
 // ---------------------------------------------------------------------------
 
+// Green-Cross allows no default route in any table. Android keeps a default
+// route on dummy0 (a discard-only sink) in its own table, and kernel route
+// types unreachable/blackhole/prohibit/throw never forward. Those are the only
+// default-shaped routes allowed. Split defaults (0.0.0.0/1 + 128.0.0.0/1, ::/1
+// + 8000::/1) count as default routes.
+export const GREEN_CROSS_ROUTE_SOURCES = [
+  "main-table",
+  "all-tables",
+  "connectivity-per-network",
+] as const;
+export type GreenCrossRouteSource = (typeof GREEN_CROSS_ROUTE_SOURCES)[number];
+export const GREEN_CROSS_SINK_INTERFACES = ["dummy0", "lo"] as const;
+const GREEN_CROSS_NON_FORWARDING_ROUTE_TYPES = ["unreachable", "blackhole", "prohibit", "throw"];
+const GREEN_CROSS_DEFAULT_DESTINATIONS = new Set([
+  "default",
+  "0.0.0.0/0",
+  "::/0",
+  "0.0.0.0/1",
+  "128.0.0.0/1",
+  "::/1",
+  "8000::/1",
+]);
+
+export interface GreenCrossPerNetworkSources {
+  ipRouteAllTablesRaw: string;
+  ip6RouteAllTablesRaw: string;
+  connectivityDumpRaw: string;
+}
+
+export interface GreenCrossSourceFinding {
+  source: GreenCrossRouteSource;
+  observedRouteCount: number;
+  violations: string[];
+  allowedSinkDefaultRoutes: string[];
+}
+
+function routeLines(raw: string): string[] {
+  return raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+}
+
+function isSinkOrNonForwardingDefault(line: string): boolean {
+  const tokens = line.split(/\s+/);
+  if (GREEN_CROSS_NON_FORWARDING_ROUTE_TYPES.includes(tokens[0].toLowerCase())) return true;
+  const devIdx = tokens.indexOf("dev");
+  const dev = devIdx >= 0 ? tokens[devIdx + 1] : "";
+  return (
+    !tokens.includes("via") &&
+    (GREEN_CROSS_SINK_INTERFACES as readonly string[]).includes(dev)
+  );
+}
+
+// One `ip route` line: a default-shaped destination must be a sink or a
+// non-forwarding type; any gateway must sit on the Cuttlefish host link.
+function classifyIpRouteLine(line: string): "ok" | "sink" | "violation" {
+  const tokens = line.split(/\s+/);
+  const typed = GREEN_CROSS_NON_FORWARDING_ROUTE_TYPES.includes(tokens[0].toLowerCase()) ||
+    ["local", "broadcast", "multicast", "anycast", "unicast"].includes(tokens[0].toLowerCase());
+  const dest = (typed ? tokens[1] : tokens[0]) ?? "";
+  if (GREEN_CROSS_DEFAULT_DESTINATIONS.has(dest.toLowerCase())) {
+    return isSinkOrNonForwardingDefault(line) ? "sink" : "violation";
+  }
+  if (/\bvia\s+(?!192\.168\.97\.)/i.test(line)) return "violation";
+  return "ok";
+}
+
+function evaluateIpRouteSource(source: GreenCrossRouteSource, lines: string[]): GreenCrossSourceFinding {
+  const violations: string[] = [];
+  const allowedSinkDefaultRoutes: string[] = [];
+  for (const line of lines) {
+    const c = classifyIpRouteLine(line);
+    if (c === "violation") violations.push(line);
+    if (c === "sink") allowedSinkDefaultRoutes.push(line);
+  }
+  return { source, observedRouteCount: lines.length, violations, allowedSinkDefaultRoutes };
+}
+
+// ConnectivityService keeps each network's routes in its own policy table;
+// `dumpsys connectivity` prints them as LinkProperties `Routes: [ a, b ]`
+// with entries `DEST -> GATEWAY IFACE ...`.
+export function parseConnectivityLinkPropertiesRoutes(raw: string): string[] {
+  const entries: string[] = [];
+  for (const m of raw.matchAll(/Routes:\s*\[([^\]]*)\]/g)) {
+    for (const e of m[1].split(",")) {
+      const t = e.trim();
+      if (t.length > 0) entries.push(t);
+    }
+  }
+  return entries;
+}
+
+function evaluateConnectivitySource(raw: string): GreenCrossSourceFinding {
+  const routes = parseConnectivityLinkPropertiesRoutes(raw);
+  const violations: string[] = [];
+  const allowedSinkDefaultRoutes: string[] = [];
+  for (const r of routes) {
+    const [dest, , gateway, iface] = r.split(/\s+/);
+    const unreachable = /\bunreachable\b|\bthrow\b/i.test(r);
+    if (GREEN_CROSS_DEFAULT_DESTINATIONS.has((dest ?? "").toLowerCase())) {
+      const sink =
+        unreachable ||
+        ((GREEN_CROSS_SINK_INTERFACES as readonly string[]).includes(iface ?? "") &&
+          (gateway === "0.0.0.0" || gateway === "::"));
+      (sink ? allowedSinkDefaultRoutes : violations).push(r);
+    }
+  }
+  const active = raw.match(/Active default network:\s*(\S+)/);
+  if (active && active[1].toLowerCase() !== "none") {
+    violations.push(`Active default network: ${active[1]}`);
+  }
+  return {
+    source: "connectivity-per-network",
+    observedRouteCount: routes.length,
+    violations,
+    allowedSinkDefaultRoutes,
+  };
+}
+
+// Per-source findings, never throwing: used for per-check pass/fail counts.
+export function evaluateGreenCrossRouteSources(
+  ipRouteRaw: string,
+  ip6RouteRaw: string,
+  perNetwork: GreenCrossPerNetworkSources,
+): GreenCrossSourceFinding[] {
+  return [
+    evaluateIpRouteSource("main-table", [...routeLines(ipRouteRaw), ...routeLines(ip6RouteRaw)]),
+    evaluateIpRouteSource("all-tables", [
+      ...routeLines(perNetwork.ipRouteAllTablesRaw),
+      ...routeLines(perNetwork.ip6RouteAllTablesRaw),
+    ]),
+    evaluateConnectivitySource(perNetwork.connectivityDumpRaw),
+  ];
+}
+
 export function verifyGreenCrossRoutesEgressOff(
   ipRouteRaw: string,
   ip6RouteRaw: string,
+  perNetwork?: GreenCrossPerNetworkSources,
 ): {
   defaultRouteAbsent: true;
   ipv4RouteCount: number;
   ipv6RouteCount: number;
   routeSummary: string[];
+  routeSourcesObserved: GreenCrossRouteSource[];
+  allTablesRouteCount: number;
+  perNetworkRouteCount: number;
+  allowedSinkDefaultRoutes: string[];
 } {
-  const v4Lines = ipRouteRaw
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
-  const v6Lines = ip6RouteRaw
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
-  const allLines = [...v4Lines, ...v6Lines];
-
-  for (const line of allLines) {
-    if (/^default\b/i.test(line) || /\bvia\s+(?!192\.168\.97\.)/i.test(line)) {
+  const v4Lines = routeLines(ipRouteRaw);
+  const v6Lines = routeLines(ip6RouteRaw);
+  const main = evaluateIpRouteSource("main-table", [...v4Lines, ...v6Lines]);
+  if (main.violations.length > 0) {
+    throw new CtsVtsOracleError(
+      "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
+      `Green-Cross ADR-2608130100 violation: external egress route detected in main table ('${main.violations[0]}').`,
+    );
+  }
+  // The main table alone hides per-network default routes, so a verdict
+  // without the per-network sources is refused rather than passed.
+  if (
+    !perNetwork ||
+    !perNetwork.ipRouteAllTablesRaw.trim() ||
+    !perNetwork.connectivityDumpRaw.trim()
+  ) {
+    throw new CtsVtsOracleError(
+      "ERR_GREEN_CROSS_ROUTE_SOURCE_UNOBSERVED",
+      "Green-Cross egress-off needs `ip route show table all`, `ip -6 route show table all` and `dumpsys connectivity`; the main table alone hides per-network default routes.",
+    );
+  }
+  const findings = evaluateGreenCrossRouteSources(ipRouteRaw, ip6RouteRaw, perNetwork);
+  for (const f of findings) {
+    if (f.violations.length > 0) {
       throw new CtsVtsOracleError(
         "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
-        `Green-Cross ADR-2608130100 violation: external egress route detected ('${line}').`,
+        `Green-Cross ADR-2608130100 violation: external egress route detected in ${f.source} ('${f.violations[0]}').`,
       );
     }
   }
@@ -1047,8 +1209,39 @@ export function verifyGreenCrossRoutesEgressOff(
     defaultRouteAbsent: true,
     ipv4RouteCount: v4Lines.length,
     ipv6RouteCount: v6Lines.length,
-    routeSummary: allLines,
+    routeSummary: [...v4Lines, ...v6Lines],
+    routeSourcesObserved: [...GREEN_CROSS_ROUTE_SOURCES],
+    allTablesRouteCount: findings[1].observedRouteCount,
+    perNetworkRouteCount: findings[2].observedRouteCount,
+    allowedSinkDefaultRoutes: [...findings[1].allowedSinkDefaultRoutes, ...findings[2].allowedSinkDefaultRoutes],
   };
+}
+
+// Recorded on 2026-12-17 from the shared gad instance 127.0.0.1:6520 (the one
+// the 2026-12-16 K1-K4 receipt measured) during an earlier read-only probe; it
+// is replayed here and never re-read from 6520. Its main table had no default
+// route, so the old main-table-only check passed, while ConnectivityService
+// held a validated cellular network with 0.0.0.0/0 -> 192.168.97.1.
+export const RECORDED_6520_GREEN_CROSS_SHAPE = {
+  recordedAt: "2026-12-17",
+  serial: "127.0.0.1:6520",
+  ipRouteRaw: "192.168.97.0/30 dev buried_eth0 proto kernel scope link src 192.168.97.2\n",
+  ip6RouteRaw: "",
+  connectivityDumpRaw:
+    "Active default network: 100\n" +
+    "  NetworkAgentInfo{network{100}  handle{432902426637}  ni{MOBILE[LTE] CONNECTED extra: akcell.mobi} " +
+    "lp{{InterfaceName: buried_eth0 LinkAddresses: [ 192.168.97.2/30 ] DnsAddresses: [ /8.8.8.8 ] " +
+    "Routes: [ 0.0.0.0/0 -> 192.168.97.1 buried_eth0 mtu 1500,192.168.97.0/30 -> 0.0.0.0 buried_eth0 mtu 0 ]}}  " +
+    "nc{[ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED ]}\n",
+} as const;
+
+// A K4 receipt sealed before the per-network sources were read only proves the
+// main table. Its Green-Cross claim does not count.
+export function greenCrossEvidenceCoversAllRouteSources(
+  evidence: { routeSourcesObserved?: readonly string[] } | null | undefined,
+): boolean {
+  const seen = new Set(evidence?.routeSourcesObserved ?? []);
+  return GREEN_CROSS_ROUTE_SOURCES.every((src) => seen.has(src));
 }
 
 export function parseK4SurfaceFlingerWebViewGreenCrossEvidence(input: {
@@ -1063,6 +1256,9 @@ export function parseK4SurfaceFlingerWebViewGreenCrossEvidence(input: {
   dumpsysWebViewUpdateRaw: string;
   ipRouteRaw: string;
   ip6RouteRaw: string;
+  ipRouteAllTablesRaw?: string;
+  ip6RouteAllTablesRaw?: string;
+  connectivityDumpRaw?: string;
 }): K4SurfaceFlingerWebViewGreenCrossEvidence {
   assertAllowedCuttlefishAdbTarget({
     serial: input.serial,
@@ -1133,7 +1329,17 @@ export function parseK4SurfaceFlingerWebViewGreenCrossEvidence(input: {
     );
   }
 
-  const greenCrossEgressOff = verifyGreenCrossRoutesEgressOff(input.ipRouteRaw, input.ip6RouteRaw);
+  const greenCrossEgressOff = verifyGreenCrossRoutesEgressOff(
+    input.ipRouteRaw,
+    input.ip6RouteRaw,
+    input.ipRouteAllTablesRaw === undefined || input.connectivityDumpRaw === undefined
+      ? undefined
+      : {
+          ipRouteAllTablesRaw: input.ipRouteAllTablesRaw,
+          ip6RouteAllTablesRaw: input.ip6RouteAllTablesRaw ?? "",
+          connectivityDumpRaw: input.connectivityDumpRaw,
+        },
+  );
 
   return {
     passed: true,
@@ -1254,6 +1460,25 @@ export function collectLiveGadCtsVtsSnapshot(input: {
   ]);
   const ipRouteRaw = execGadAdbText(sshHost, serial, ["shell", "ip", "route"]);
   const ip6RouteRaw = execGadAdbText(sshHost, serial, ["shell", "ip", "-6", "route"]);
+  const ipRouteAllTablesRaw = execGadAdbText(sshHost, serial, [
+    "shell",
+    "ip",
+    "-4",
+    "route",
+    "show",
+    "table",
+    "all",
+  ]);
+  const ip6RouteAllTablesRaw = execGadAdbText(sshHost, serial, [
+    "shell",
+    "ip",
+    "-6",
+    "route",
+    "show",
+    "table",
+    "all",
+  ]);
+  const connectivityDumpRaw = execGadAdbText(sshHost, serial, ["shell", "dumpsys", "connectivity"]);
 
   return {
     sshHost,
@@ -1279,11 +1504,14 @@ export function collectLiveGadCtsVtsSnapshot(input: {
     dumpsysWebViewUpdateRaw,
     ipRouteRaw,
     ip6RouteRaw,
+    ipRouteAllTablesRaw,
+    ip6RouteAllTablesRaw,
+    connectivityDumpRaw,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Synthetic ELF64 Builder & Fail-Closed Offline Negative Self-Checks (13)
+// Synthetic ELF64 Builder & Fail-Closed Offline Negative Self-Checks (16)
 // ---------------------------------------------------------------------------
 
 export function buildSyntheticElf64WithPhdrs(
@@ -1484,6 +1712,47 @@ export function runCtsVtsNegativeSelfChecks(): CtsVtsNegativeSelfCheck[] {
         "self-check",
       ),
     ),
+    expectOracleError(
+      "neg-14-reject-recorded-6520-per-network-default-route",
+      "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
+      () =>
+        verifyGreenCrossRoutesEgressOff(
+          RECORDED_6520_GREEN_CROSS_SHAPE.ipRouteRaw,
+          RECORDED_6520_GREEN_CROSS_SHAPE.ip6RouteRaw,
+          // `ip route show table all` was not recorded on 6520; only the main
+          // table was, so it stands in here and the recorded
+          // ConnectivityService routes alone must trip the check.
+          {
+            ipRouteAllTablesRaw: RECORDED_6520_GREEN_CROSS_SHAPE.ipRouteRaw,
+            ip6RouteAllTablesRaw: "",
+            connectivityDumpRaw: RECORDED_6520_GREEN_CROSS_SHAPE.connectivityDumpRaw,
+          },
+        ),
+    ),
+    expectOracleError(
+      "neg-15-reject-policy-table-default-route",
+      "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
+      () =>
+        verifyGreenCrossRoutesEgressOff(
+          "192.168.97.4/30 dev buried_eth0 proto kernel scope link src 192.168.97.6\n",
+          "",
+          {
+            ipRouteAllTablesRaw:
+              "default via 192.168.97.5 dev buried_eth0 table 1015 proto static mtu 1500\n",
+            ip6RouteAllTablesRaw: "",
+            connectivityDumpRaw: "Active default network: none\n",
+          },
+        ),
+    ),
+    expectOracleError(
+      "neg-16-reject-main-table-only-verdict",
+      "ERR_GREEN_CROSS_ROUTE_SOURCE_UNOBSERVED",
+      () =>
+        verifyGreenCrossRoutesEgressOff(
+          RECORDED_6520_GREEN_CROSS_SHAPE.ipRouteRaw,
+          RECORDED_6520_GREEN_CROSS_SHAPE.ip6RouteRaw,
+        ),
+    ),
   ];
 }
 
@@ -1626,6 +1895,9 @@ export function runCtsVtsDifferentialOracleVerification(
       dumpsysWebViewUpdateRaw: snapshot.dumpsysWebViewUpdateRaw,
       ipRouteRaw: snapshot.ipRouteRaw,
       ip6RouteRaw: snapshot.ip6RouteRaw,
+      ipRouteAllTablesRaw: snapshot.ipRouteAllTablesRaw,
+      ip6RouteAllTablesRaw: snapshot.ip6RouteAllTablesRaw,
+      connectivityDumpRaw: snapshot.connectivityDumpRaw,
     });
 
     liveExecution = {
@@ -1745,7 +2017,7 @@ export function runCtsVtsDifferentialOracleVerification(
     note:
       mode === "live-gad-cuttlefish"
         ? `Gate K live read-only CTS/VTS subset differential oracle verified on gad Android 17 Cuttlefish (${EXPECTED_CUTTLEFISH_DEVICE}, ${ALLOWED_GAD_CUTTLEFISH_SERIAL}): 4/4 subset domains passed (K1 ${binderServiceCount} Binder services + SELinux Enforcing + kotoba.grant default-deny; K2 linker64 W^X/RELRO + libc.so PT_TLS + isolated linker namespaces; K3 Zygote64/system_server + ART dalvikvm64 + BookmarkProvider.apk v2/v3; K4 SurfaceFlinger HWC display 0 + WebView ${liveExecution.k4SurfaceFlingerWebViewGreenCross!.webViewVersionName} + Green-Cross default-route absent). Strictly pre-hardware: evidenceLevel='cuttlefish', physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1052).`
-        : "Gate K offline dry-run verified 13 fail-closed negative self-checks covering ADB serial/device/release guards, SELinux/kotoba.grant default-deny, Bionic ELF64 W^X/PT_TLS/namespace isolation, APK v1-only refusal, WebView 157 floor, Green-Cross egress-off, and KOTOBA-296 ceiling without contacting gad. Live CTS/VTS subset execution requires --mode live-gad-cuttlefish.",
+        : "Gate K offline dry-run verified 16 fail-closed negative self-checks covering ADB serial/device/release guards, SELinux/kotoba.grant default-deny, Bionic ELF64 W^X/PT_TLS/namespace isolation, APK v1-only refusal, WebView 157 floor, Green-Cross egress-off over the main table, every routing table and ConnectivityService per-network routes (including the recorded 6520 shape), and KOTOBA-296 ceiling without contacting gad. Live CTS/VTS subset execution requires --mode live-gad-cuttlefish.",
   };
 
   assertForbiddenTokensAbsentFromCtsVtsReceipt(payload);
@@ -1780,6 +2052,8 @@ export function verifyCtsVtsDifferentialOracleReceipt(
   passedDomainCount: 0 | 4;
   binderServiceCount: number;
   verifiedSurfaceCount: number;
+  greenCrossAllRouteSourcesObserved: boolean;
+  countedSurfaceIds: string[];
   physicalScorePct: 0;
   strictHardwareVerified: false;
   requiresOwnerPhysicalGate: true;
@@ -1895,6 +2169,15 @@ export function verifyCtsVtsDifferentialOracleReceipt(
     }
   }
 
+  // A receipt whose Green-Cross verdict read only the main table keeps its
+  // CID, but its Green-Cross surface no longer counts (KOTOBA-1045).
+  const greenCrossAllRouteSourcesObserved = greenCrossEvidenceCoversAllRouteSources(
+    receipt.liveExecution.k4SurfaceFlingerWebViewGreenCross?.greenCrossEgressOff,
+  );
+  const countedSurfaceIds = receipt.liveExecution.verifiedSurfaceIds.filter(
+    (id) => greenCrossAllRouteSourcesObserved || id !== GREEN_CROSS_SURFACE_ID,
+  );
+
   return {
     verified: true,
     receiptCid: receipt.receiptCid,
@@ -1902,6 +2185,8 @@ export function verifyCtsVtsDifferentialOracleReceipt(
     passedDomainCount: receipt.summary.passedDomainCount,
     binderServiceCount: receipt.summary.binderServiceCount,
     verifiedSurfaceCount: receipt.liveExecution.verifiedSurfaceIds.length,
+    greenCrossAllRouteSourcesObserved,
+    countedSurfaceIds,
     physicalScorePct: 0,
     strictHardwareVerified: false,
     requiresOwnerPhysicalGate: true,

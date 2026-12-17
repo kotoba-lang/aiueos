@@ -1,7 +1,7 @@
 // DO NOT EDIT BY HAND.
 // Generated deterministically by tools/sonzai-aiueos-codegen.mts from canonical S-form ontologies:
 //   - ontology/aiueos-7735hs-sonzai.kotoba (:cid/ontology = bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u)
-//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreibovzeyqnta3vajqn3bhgy4x7ciosmdvqsrrhrjosg2yf55mxl3cy)
+//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreicph4wgprhnvu3r5jtw6p5unsmwcvyyj3fbjbijzecy47wydwzk24)
 
 export const SONZAI_CONTRACT_SCHEMA = "aiueos.sonzai-7735hs-contract.v1" as const;
 export const OAC_SCHEMA_VERSION = "kotoba/oac/v1" as const;
@@ -24,9 +24,9 @@ export const SONZAI_ONTOLOGY_PROVENANCE = {
   "aospCompat": {
     "moduleName": "aiueos.aosp.compat.sonzai",
     "relPath": "ontology/aiueos-aosp-compat-sonzai.kotoba",
-    "ontologyCid": "bafyreibovzeyqnta3vajqn3bhgy4x7ciosmdvqsrrhrjosg2yf55mxl3cy",
-    "dagCborSha256": "2eae49883660dd4098376139b1cbfc4874983ac25189e29748dac17bd65d7b16",
-    "dagCborByteLength": 69563,
+    "ontologyCid": "bafyreicph4wgprhnvu3r5jtw6p5unsmwcvyyj3fbjbijzecy47wydwzk24",
+    "dagCborSha256": "4f3f2c67c4edad371ea676f3fb46c996157184eca148509c9058e7ed81db2ad7",
+    "dagCborByteLength": 70106,
     "schemaVersion": "kotoba/oac/v1",
     "sonzaiVersion": "kotoba.sonzai/v1",
     "asOf": "2026-12-16",
@@ -765,10 +765,9 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateB_liveQemu",
-      "gateC_secureBootAvb2",
-      "gateK_ctsVtsDifferentialOracle"
+      "gateC_secureBootAvb2"
     ],
-    "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND live gad Cuttlefish IPv4/IPv6 default-route absence check (Gate K).",
+    "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on. Gate K no longer backs this surface: its 2026-12-16 Cuttlefish verdict read the main routing table only, and the recorded 6520 ConnectivityService routes show a per-network 0.0.0.0/0 default route (K4 re-run, KOTOBA-1045).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1251,7 +1250,7 @@ export interface SonzaiP5ReadinessGateContract {
   readonly requiresOwnerPhysicalGate: true;
 }
 
-export const EXPECTED_CHILD_RECEIPT_COUNT = 21 as const;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 22 as const;
 
 export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
   {
@@ -1595,7 +1594,8 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
     "childReceiptKeys": [
       "ctsVtsOracleDryRun",
       "ctsVtsOracleCommitted",
-      "ctsVtsWidenedCommitted"
+      "ctsVtsWidenedCommitted",
+      "ctsVtsK4RerunCommitted"
     ],
     "negativeFailureCodes": [
       "ERR_FORBIDDEN_ADB_SERIAL",
@@ -1615,7 +1615,9 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
       "ERR_REFERENCE_IMAGE_UNRECORDED",
       "ERR_WIDENED_CHECK_FAILED",
       "ERR_WIDENED_COUNT_INFLATION",
-      "ERR_WIDENED_NOT_RUN_WITHOUT_REASON"
+      "ERR_WIDENED_NOT_RUN_WITHOUT_REASON",
+      "ERR_GREEN_CROSS_ROUTE_SOURCE_UNOBSERVED",
+      "ERR_K4_NETWORK_STATE_UNSETTLED"
     ],
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1858,7 +1860,7 @@ export const P5_GATE_ACTIONS = [
     ],
     "receiptRequired": true,
     "authoritySource": "host-grant-intersection",
-    "meaning": "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted."
+    "meaning": "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted. K4 Green-Cross egress-off reads the main table, every routing table and ConnectivityService per-network routes; the K4 re-run measures that on an isolated stock reference (as booted and in an egress-off control) and replays the recorded 6520 output, whose per-network default route voids the 2026-12-16 Green-Cross verdict."
   },
   {
     "actionId": ":action/probe-7735hs-cometq-inventory",

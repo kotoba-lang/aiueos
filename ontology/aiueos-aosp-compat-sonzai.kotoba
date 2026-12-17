@@ -636,8 +636,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["E2" "G4"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateB_liveQemu" "gateC_secureBootAvb2" "gateK_ctsVtsDifferentialOracle"])
-    (:rationale "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND live gad Cuttlefish IPv4/IPv6 default-route absence check (Gate K).")
+    (:evidence-gates ["gateB_liveQemu" "gateC_secureBootAvb2"])
+    (:rationale "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on. Gate K no longer backs this surface: its 2026-12-16 Cuttlefish verdict read the main routing table only, and the recorded 6520 ConnectivityService routes show a per-network 0.0.0.0/0 default route (K4 re-run, KOTOBA-1045).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -1345,7 +1345,7 @@
     (:modes #{:validate-only :validate-and-execute})
     (:receipt-required true)
     (:authority-source :host-grant-intersection)
-    (:meaning "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted."))
+    (:meaning "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted. K4 Green-Cross egress-off reads the main table, every routing table and ConnectivityService per-network routes; the K4 re-run measures that on an isolated stock reference (as booted and in an egress-off control) and replays the recorded 6520 output, whose per-network default route voids the 2026-12-16 Green-Cross verdict."))
 
   (instance :aiueos/P5ReadinessGate :gate/gate-k
     (:order 11)
@@ -1357,7 +1357,7 @@
     (:committed-evidence-path "docs/evidence/7735hs-cts-vts-oracle-20261216.json")
     (:expected-receipt-cid-type :cid/p5-7735hs-cts-vts-oracle-receipt)
     (:evidence-levels ["cuttlefish"])
-    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted" "ctsVtsWidenedCommitted"])
+    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted" "ctsVtsWidenedCommitted" "ctsVtsK4RerunCommitted"])
     (:negative-failure-codes ["ERR_FORBIDDEN_ADB_SERIAL"
                               "ERR_CUTTLEFISH_DEVICE_MISMATCH"
                               "ERR_CUTTLEFISH_RELEASE_MISMATCH"
@@ -1375,7 +1375,9 @@
                               "ERR_REFERENCE_IMAGE_UNRECORDED"
                               "ERR_WIDENED_CHECK_FAILED"
                               "ERR_WIDENED_COUNT_INFLATION"
-                              "ERR_WIDENED_NOT_RUN_WITHOUT_REASON"])
+                              "ERR_WIDENED_NOT_RUN_WITHOUT_REASON"
+                              "ERR_GREEN_CROSS_ROUTE_SOURCE_UNOBSERVED"
+                              "ERR_K4_NETWORK_STATE_UNSETTLED"])
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
     (:requires-owner-physical-gate true))

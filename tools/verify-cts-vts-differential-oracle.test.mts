@@ -137,6 +137,9 @@ function buildSyntheticLiveCollector(
       ].join("\n"),
       ipRouteRaw: "192.168.97.0/30 dev buried_eth0 proto kernel scope link src 192.168.97.2\n",
       ip6RouteRaw: "",
+      ipRouteAllTablesRaw: "default dev dummy0 table 1002 proto static scope link\n",
+      ip6RouteAllTablesRaw: "",
+      connectivityDumpRaw: "Active default network: none\n",
     };
 
     if (mutator) mutator(snap);
@@ -144,7 +147,7 @@ function buildSyntheticLiveCollector(
   };
 }
 
-test("Gate K dry-run produces reproducible DAG-CBOR CIDv1 receipt offline with 13 negative self-checks", () => {
+test("Gate K dry-run produces reproducible DAG-CBOR CIDv1 receipt offline with 16 negative self-checks", () => {
   const run1 = runCtsVtsDifferentialOracleVerification({ repoRoot: REPO_ROOT, mode: "dry-run" });
   const run2 = runCtsVtsDifferentialOracleVerification({ repoRoot: REPO_ROOT, mode: "dry-run" });
 
@@ -165,7 +168,7 @@ test("Gate K dry-run produces reproducible DAG-CBOR CIDv1 receipt offline with 1
   assert.equal(run1.summary.subsetDomainCount, 4);
   assert.equal(run1.summary.passedDomainCount, 0);
   assert.equal(run1.negativeSelfChecks.allPassed, true);
-  assert.equal(run1.negativeSelfChecks.count, 13);
+  assert.equal(run1.negativeSelfChecks.count, 16);
 
   const verified = verifyCtsVtsDifferentialOracleReceipt(run1, {
     repoRoot: REPO_ROOT,
@@ -256,6 +259,21 @@ test("Gate K live-gad-cuttlefish mode with liveCollectorOverride verifies K1-K4 
         mode: "live-gad-cuttlefish",
         liveCollectorOverride: buildSyntheticLiveCollector((s) => {
           s.ipRouteRaw = "default via 10.0.2.2 dev eth0\n";
+        }),
+      }),
+    "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
+  );
+
+  // Fail closed on a per-network default route the main table does not show
+  // (the recorded 6520 shape).
+  assertGateKError(
+    () =>
+      runCtsVtsDifferentialOracleVerification({
+        repoRoot: REPO_ROOT,
+        mode: "live-gad-cuttlefish",
+        liveCollectorOverride: buildSyntheticLiveCollector((s) => {
+          s.connectivityDumpRaw =
+            "Active default network: 100\n lp{{Routes: [ 0.0.0.0/0 -> 192.168.97.1 buried_eth0 mtu 1500 ]}}\n";
         }),
       }),
     "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",

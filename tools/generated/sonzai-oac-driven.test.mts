@@ -1,7 +1,7 @@
 // DO NOT EDIT BY HAND.
 // Generated deterministically by tools/sonzai-aiueos-codegen.mts from canonical S-form ontologies:
 //   - ontology/aiueos-7735hs-sonzai.kotoba (:cid/ontology = bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u)
-//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreibovzeyqnta3vajqn3bhgy4x7ciosmdvqsrrhrjosg2yf55mxl3cy)
+//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreicph4wgprhnvu3r5jtw6p5unsmwcvyyj3fbjbijzecy47wydwzk24)
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -142,10 +142,10 @@ test("OaC-driven 36 LineageOS 24 verification surfaces match build-7735hs-p5-man
   }
 });
 
-test("OaC-driven 11-Gate (A-K) registry and 21 child receipts match readiness suite and committed evidence receipt", () => {
+test("OaC-driven 11-Gate (A-K) registry and 22 child receipts match readiness suite and committed evidence receipt", () => {
   assert.equal(P5_READINESS_GATES.length, 11);
   assert.equal(P5_GATE_ACTIONS.length, 12);
-  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 21);
+  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 22);
 
   const compositeReceipt = JSON.parse(
     readFileSync(resolve(REPO_ROOT, "docs/evidence/7735hs-p5-readiness-20261216.json"), "utf8"),
@@ -185,7 +185,7 @@ test("OaC-driven 11-Gate (A-K) registry and 21 child receipts match readiness su
     assert.equal(gate.strictHardwareVerified, false);
     assert.equal(gate.requiresOwnerPhysicalGate, true);
   }
-  assert.equal(childKeyCount, 21);
+  assert.equal(childKeyCount, 22);
 });
 
 test("OaC-driven Rule (1)/(8) Comet Q 7735HS inventory pre-flight contract matches committed evidence receipt", () => {
