@@ -1,7 +1,7 @@
 // DO NOT EDIT BY HAND.
 // Generated deterministically by tools/sonzai-aiueos-codegen.mts from canonical S-form ontologies:
 //   - ontology/aiueos-7735hs-sonzai.kotoba (:cid/ontology = bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u)
-//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreifk4wrdb32cizxfwjyguvu2jtcn3ywzaumm77rh2e5gzatxhotrvu)
+//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreibovzeyqnta3vajqn3bhgy4x7ciosmdvqsrrhrjosg2yf55mxl3cy)
 
 export const SONZAI_CONTRACT_SCHEMA = "aiueos.sonzai-7735hs-contract.v1" as const;
 export const OAC_SCHEMA_VERSION = "kotoba/oac/v1" as const;
@@ -24,9 +24,9 @@ export const SONZAI_ONTOLOGY_PROVENANCE = {
   "aospCompat": {
     "moduleName": "aiueos.aosp.compat.sonzai",
     "relPath": "ontology/aiueos-aosp-compat-sonzai.kotoba",
-    "ontologyCid": "bafyreifk4wrdb32cizxfwjyguvu2jtcn3ywzaumm77rh2e5gzatxhotrvu",
-    "dagCborSha256": "aae5a230ef42466e5b2706a569a4cc4dde2d90518cffe27d13a6c82773ba71ad",
-    "dagCborByteLength": 67451,
+    "ontologyCid": "bafyreibovzeyqnta3vajqn3bhgy4x7ciosmdvqsrrhrjosg2yf55mxl3cy",
+    "dagCborSha256": "2eae49883660dd4098376139b1cbfc4874983ac25189e29748dac17bd65d7b16",
+    "dagCborByteLength": 69563,
     "schemaVersion": "kotoba/oac/v1",
     "sonzaiVersion": "kotoba.sonzai/v1",
     "asOf": "2026-12-16",
@@ -388,9 +388,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateC_secureBootAvb2",
-      "gateD_aospOracleAndLineage24Matrix"
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim.",
+    "rationale": "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim. AND Gate K widened domain K8 verifies on a stock Android 17 Cuttlefish reference the vbmeta SHA-256 digest, AVB 1.x, unlocked=>orange verified-boot state consistency, and dm-verity enforcing; a locked green boot stays not-run.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -412,9 +413,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateC_secureBootAvb2",
-      "gateD_aospOracleAndLineage24Matrix"
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim.",
+    "rationale": "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim. AND Gate K widened domain K8 verifies on a stock Android 17 Cuttlefish reference the A/B slot suffix, ab_update, Virtual A/B, and the IBootControl HAL.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -461,9 +463,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     ],
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
-      "gateD_aospOracleAndLineage24Matrix"
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3.",
+    "rationale": "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3. AND Gate K widened domain K5 verifies on a stock Android 17 Cuttlefish reference the GKI android17 KMI release, x86_64 syscall ABI, erofs ro root, nosuid/nodev /data, hidepid /proc, and init core services from an unprivileged shell.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -621,9 +624,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateA_manifest",
-      "gateF_lineage24GapSurfaceVerifiers"
+      "gateF_lineage24GapSurfaceVerifiers",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate.",
+    "rationale": "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate. AND Gate K widened domain K9 verifies on a stock Android 17 Cuttlefish reference file-based encryption (ro.crypto.type=file, encrypted) with inlinecrypt /data.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -857,9 +861,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateC_secureBootAvb2",
-      "gateD_aospOracleAndLineage24Matrix"
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim.",
+    "rationale": "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim. AND Gate K widened domain K9 verifies on a stock Android 17 Cuttlefish reference the Keystore2/KeyMint/RKP/Gatekeeper/SecureClock/SharedSecret HAL stack; hardware TEE key custody stays not-run.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1039,9 +1044,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateA_manifest",
-      "gateF_lineage24GapSurfaceVerifiers"
+      "gateF_lineage24GapSurfaceVerifiers",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement.",
+    "rationale": "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement. AND Gate K widened domain K7 verifies on a stock Android 17 Cuttlefish reference the persistent system_server (UID 1000), WMS default display 0, and PMS system packages.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1064,9 +1070,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "requiresPhysical7735hsOrThirdPartyReadback",
     "evidenceGates": [
       "gateA_manifest",
-      "gateE_p5AcceptAndPhysicalHandoff"
+      "gateE_p5AcceptAndPhysicalHandoff",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback.",
+    "rationale": "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback. Gate K widened domain K7 verifies PowerManager wakefulness and PMS on a stock Android 17 Cuttlefish reference only; physical I1/I2 stay owner-gated.",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1244,7 +1251,7 @@ export interface SonzaiP5ReadinessGateContract {
   readonly requiresOwnerPhysicalGate: true;
 }
 
-export const EXPECTED_CHILD_RECEIPT_COUNT = 20 as const;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 21 as const;
 
 export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
   {
@@ -1577,7 +1584,7 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
     "order": 11,
     "gate": "K",
     "gateKey": "gateK_ctsVtsDifferentialOracle",
-    "title": "Live gad Cuttlefish CTS/VTS Subset Differential Oracle (4 Domains, Read-Only)",
+    "title": "Live gad Cuttlefish CTS/VTS Differential Oracle (4 Baseline + 5 Widened Domains, Read-Only)",
     "actionRef": ":action/run-gate-k",
     "toolPath": "tools/verify-cts-vts-differential-oracle.mts",
     "committedEvidencePath": "docs/evidence/7735hs-cts-vts-oracle-20261216.json",
@@ -1587,7 +1594,8 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
     ],
     "childReceiptKeys": [
       "ctsVtsOracleDryRun",
-      "ctsVtsOracleCommitted"
+      "ctsVtsOracleCommitted",
+      "ctsVtsWidenedCommitted"
     ],
     "negativeFailureCodes": [
       "ERR_FORBIDDEN_ADB_SERIAL",
@@ -1602,7 +1610,12 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
       "ERR_APK_V1_ONLY_REFUSED",
       "ERR_WEBVIEW_VERSION_TOO_OLD",
       "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED",
-      "ERR_PHYSICAL_GATE_VIOLATION"
+      "ERR_PHYSICAL_GATE_VIOLATION",
+      "ERR_SELINUX_CONTEXT_INVALID",
+      "ERR_REFERENCE_IMAGE_UNRECORDED",
+      "ERR_WIDENED_CHECK_FAILED",
+      "ERR_WIDENED_COUNT_INFLATION",
+      "ERR_WIDENED_NOT_RUN_WITHOUT_REASON"
     ],
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1845,7 +1858,7 @@ export const P5_GATE_ACTIONS = [
     ],
     "receiptRequired": true,
     "authoritySource": "host-grant-intersection",
-    "meaning": "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off)."
+    "meaning": "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted."
   },
   {
     "actionId": ":action/probe-7735hs-cometq-inventory",

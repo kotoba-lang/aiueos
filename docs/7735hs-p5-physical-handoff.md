@@ -39,6 +39,7 @@ All 11 sub-gates (Gates A–K, 20 verified child receipts) plus the non-destruct
 | **Gate J (live)** | Live `gad` Cuttlefish Zygote64 / `dalvikvm64` (`5/5` parity, `4/4` refused) / APK v2+v3 | `docs/evidence/7735hs-zygote-art-oracle-20261216.json` | `bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u` | `cuttlefish` | `0` |
 | **Gate K (dry-run)** | CTS/VTS Subset Differential Oracle Dry-Run (`4` domains, `13` negative checks) | `tools/verify-cts-vts-differential-oracle.mts --mode dry-run` | `bafyreibx5k377335otpjxec6aiwzsgjf3lu3nh73u2z5eaj6cie3l4phge` | `cuttlefish` | `0` |
 | **Gate K (live)** | Live `gad` Cuttlefish Read-Only CTS/VTS Differential Oracle (`4/4` domains, `365` Binder) | `docs/evidence/7735hs-cts-vts-oracle-20261216.json` | `bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi` | `cuttlefish` | `0` |
+| **Gate K (widened, live)** | Widened CTS/VTS domains K5-K9 on a stock Android 17 Cuttlefish reference (build `17174557`, isolated instance `127.0.0.1:6521`, unprivileged shell, verity enforcing): `5/5` domains pass, checks `31` pass / `0` fail / `7` not-run (not-run is never counted) | `docs/evidence/7735hs-cts-vts-widened-20261218.json` | `bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y` | `cuttlefish` | `0` |
 | **Pre-Flight (dry-run)** | Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight Dry-Run | `tools/probe-7735hs-cometq-inventory.mts --mode dry-run` | `bafyreibd4gj5m6xbgmmkrcr2fron3pzqwbhwqw5kwcfrbysi4hcdmx6naa` | `pre-hardware-inventory-preflight` | `0` |
 | **Pre-Flight (live read-only)** | Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes) | `docs/evidence/7735hs-cometq-inventory-20261216.json` | `bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4` | `pre-hardware-inventory-preflight` | `0` |
 
@@ -53,6 +54,7 @@ All 11 sub-gates (Gates A–K, 20 verified child receipts) plus the non-destruct
 - `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json`: `54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5`
 - `docs/evidence/7735hs-zygote-art-oracle-20261216.json`: `4e06e909ad78d2f759896b312e3de4287841fad4f3536037e6f4ac4a27491681`
 - `docs/evidence/7735hs-cts-vts-oracle-20261216.json`: `793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042`
+- `docs/evidence/7735hs-cts-vts-widened-20261218.json`: `40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b`
 - `docs/evidence/7735hs-cometq-inventory-20261216.json`: `82409d019dcb46bbaaa4fb4ec2db36c6ab4009d469ea22dc0025bea1df1c9ccb`
 
 ---
@@ -116,6 +118,7 @@ node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-c
 node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json
 node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json
 node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
+node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261218.json
 node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
 node --test tools/*.test.mts tools/generated/*.test.mts
 ```
