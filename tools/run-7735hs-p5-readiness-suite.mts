@@ -92,6 +92,11 @@ import {
   WIDENED_DOMAIN_DEFINITIONS,
   type CtsVtsWidenedReceipt,
 } from "./verify-cts-vts-widened-domains.mts";
+import {
+  DEFAULT_K4_RERUN_EVIDENCE_REL,
+  verifyK4GreenCrossRerunReceipt,
+  type K4RerunReceipt,
+} from "./verify-cts-vts-k4-green-cross-rerun.mts";
 
 // ---------------------------------------------------------------------------
 // Constants & Fail-Closed Error Class
@@ -114,7 +119,8 @@ export const DEFAULT_ZYGOTE_ART_ORACLE_EVIDENCE_REL =
 export const DEFAULT_CTS_VTS_ORACLE_EVIDENCE_REL =
   "docs/evidence/7735hs-cts-vts-oracle-20261216.json";
 export const DEFAULT_CTS_VTS_WIDENED_EVIDENCE_REL = DEFAULT_WIDENED_EVIDENCE_REL;
-export const EXPECTED_CHILD_RECEIPT_COUNT = 21;
+export const DEFAULT_CTS_VTS_K4_RERUN_EVIDENCE_REL = DEFAULT_K4_RERUN_EVIDENCE_REL;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 22;
 // Lineage24 surfaces that a passing Gate K widened domain (K5-K9) may back.
 export const CTS_VTS_WIDENED_SURFACE_IDS: readonly string[] = WIDENED_DOMAIN_DEFINITIONS.flatMap(
   (d) => d.lineage24SurfaceIds,
@@ -345,6 +351,8 @@ export interface ReadinessSuitePayload {
     ctsVtsOracleEvidenceSha256: string;
     ctsVtsWidenedEvidencePath: string;
     ctsVtsWidenedEvidenceSha256: string;
+    ctsVtsK4RerunEvidencePath: string;
+    ctsVtsK4RerunEvidenceSha256: string;
   };
   childReceipts: {
     manifest: ChildReceiptRecord;
@@ -368,6 +376,7 @@ export interface ReadinessSuitePayload {
     ctsVtsOracleDryRun: ChildReceiptRecord;
     ctsVtsOracleCommitted: ChildReceiptRecord;
     ctsVtsWidenedCommitted: ChildReceiptRecord;
+    ctsVtsK4RerunCommitted: ChildReceiptRecord;
   };
   gates: {
     gateA_manifest: {
@@ -577,9 +586,18 @@ export interface ReadinessSuitePayload {
       dalvikvmVersionOutput: string;
       liveApkHasV2AndV3Schemes: true;
       webViewVersionName: string;
-      greenCrossDefaultRouteAbsent: true;
+      // The baseline Green-Cross verdict read the main table only; under the
+      // per-network check the recorded 6520 shape fails, so it is not counted.
+      greenCrossBaselineCounted: false;
+      greenCrossRouteSources: string[];
       subsetDomainCount: 4;
-      passedDomainCount: 4;
+      passedDomainCount: 3;
+      baselineK4Status: "fail";
+      k4RerunReceiptCid: string;
+      k4RerunReferenceBuildId: string;
+      k4RerunReferenceSerial: string;
+      k4RerunRuns: Array<{ runId: string; status: string; pass: number; fail: number; notRun: number }>;
+      k4RecordedReplay: { serial: string; status: string; pass: number; fail: number; notRun: number };
       widenedReceiptCid: string;
       widenedReferenceBuildId: string;
       widenedReferenceSerial: string;
@@ -612,7 +630,7 @@ export interface ReadinessSuitePayload {
   summary: {
     allElevenGatesPassed: true;
     gateCount: 11;
-    verifiedChildReceiptCount: 21;
+    verifiedChildReceiptCount: 22;
     scorecardRowCount: 55;
     scorecardWeightSum: 100;
     lineage24SurfaceCount: 36;
@@ -631,7 +649,7 @@ export interface ReadinessSuitePayload {
     liveOvmfSecureBootTrialsPassedCount: 3;
     liveZygoteArtPositiveParityCount: number;
     liveZygoteArtNegativeRefusedCount: number;
-    liveCtsVtsSubsetDomainsPassedCount: 4;
+    liveCtsVtsSubsetDomainsPassedCount: 3;
     liveCtsVtsVerifiedSurfaceCount: number;
     zeroPrivateKeyMaterialConfirmed: true;
     physicalScorePct: 0;
@@ -683,6 +701,8 @@ export interface RunReadinessSuiteOptions {
   ctsVtsOracleCommittedOverride?: CtsVtsOracleReceiptOutput;
   ctsVtsWidenedEvidencePath?: string;
   ctsVtsWidenedCommittedOverride?: CtsVtsWidenedReceipt;
+  ctsVtsK4RerunEvidencePath?: string;
+  ctsVtsK4RerunCommittedOverride?: K4RerunReceipt;
   surfacesOverride?: readonly Lineage24DifferentialSurface[];
   surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
   logicalSectorBytesOverride?: number;
@@ -838,13 +858,9 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   },
   "L4.3-green-cross-default-egress-off": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: [
-      "gateB_liveQemu",
-      "gateC_secureBootAvb2",
-      "gateK_ctsVtsDifferentialOracle",
-    ],
+    evidenceGates: ["gateB_liveQemu", "gateC_secureBootAvb2"],
     rationale:
-      "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND live gad Cuttlefish IPv4/IPv6 default-route absence check (Gate K).",
+      "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on. Gate K no longer backs this surface: its 2026-12-16 Cuttlefish verdict read the main routing table only, and the recorded 6520 ConnectivityService routes show a per-network 0.0.0.0/0 default route (K4 re-run, KOTOBA-1045).",
   },
 
   // L5: Binder IPC Parcel framing, SELinux -> kotoba.grant default-deny & Credential Cards (4 surfaces)
@@ -1753,9 +1769,13 @@ export function verifyCtsVtsOracleChildReceipt(
   assertStrictPreHardwarePhysicalGate(receipt, context);
   assertStrictAndroidVmKind(receipt.vmKind, receipt.noLinuxVmPremise, context);
 
+  let countedSurfaceIds: string[] = [];
   try {
     assertNoSecretMaterialInReceipt(receipt);
-    verifyCtsVtsDifferentialOracleReceipt(receipt, { repoRoot, requireLiveExecution });
+    countedSurfaceIds = verifyCtsVtsDifferentialOracleReceipt(receipt, {
+      repoRoot,
+      requireLiveExecution,
+    }).countedSurfaceIds;
   } catch (err) {
     const errCode = (err as { code?: string })?.code ?? "ERR_CHILD_RECEIPT_INVALID";
     const msg = err instanceof Error ? err.message : String(err);
@@ -1787,9 +1807,9 @@ export function verifyCtsVtsOracleChildReceipt(
     );
   }
 
-  const verifiedSurfaceIds = new Set<string>(
-    receipt.liveExecution.executed ? receipt.liveExecution.verifiedSurfaceIds : [],
-  );
+  // Only surfaces whose checks still hold count: a main-table-only Green-Cross
+  // verdict does not back L4.3 (KOTOBA-1045).
+  const verifiedSurfaceIds = new Set<string>(receipt.liveExecution.executed ? countedSurfaceIds : []);
 
   return {
     verified: true,
@@ -2665,6 +2685,37 @@ export async function run7735hsP5ReadinessSuite(
       "gateK_ctsVtsDifferentialOracle.widened: baselineGateKReceiptCid does not match the committed K1-K4 receipt.",
     );
   }
+  // Gate K K4 re-run: per-network Green-Cross check on an isolated stock
+  // reference plus the recorded 6520 replay that voids the baseline verdict.
+  const ctsVtsK4RerunEvidenceRel =
+    options.ctsVtsK4RerunEvidencePath ?? DEFAULT_CTS_VTS_K4_RERUN_EVIDENCE_REL;
+  const ctsVtsK4RerunRaw = readFileSync(resolve(repoRoot, ctsVtsK4RerunEvidenceRel), "utf8");
+  assertNoSecretMaterialInReceipt(ctsVtsK4RerunRaw);
+  const ctsVtsK4RerunCommitted =
+    options.ctsVtsK4RerunCommittedOverride ?? (JSON.parse(ctsVtsK4RerunRaw) as K4RerunReceipt);
+  try {
+    verifyK4GreenCrossRerunReceipt(ctsVtsK4RerunCommitted, { repoRoot, requireLiveExecution: true });
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new P5ReadinessSuiteError(
+      code === "ERR_RECEIPT_CID_MISMATCH" ? "ERR_CHILD_RECEIPT_CID_MISMATCH" : "ERR_CHILD_RECEIPT_INVALID",
+      `gateK_ctsVtsDifferentialOracle.k4Rerun: ${msg}`,
+    );
+  }
+  if (ctsVtsK4RerunCommitted.baselineGateKReceiptCid !== ctsVtsOracleCommitted.receiptCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      "gateK_ctsVtsDifferentialOracle.k4Rerun: baselineGateKReceiptCid does not match the committed K1-K4 receipt.",
+    );
+  }
+  if (verifiedCtsVtsCommitted.verifiedSurfaceIds.has("L4.3-green-cross-default-egress-off")) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      "gateK_ctsVtsDifferentialOracle: the main-table-only Green-Cross verdict must not back L4.3.",
+    );
+  }
+
   const gateKVerifiedSurfaceIds = new Set<string>([
     ...verifiedCtsVtsCommitted.verifiedSurfaceIds,
     ...verifiedCtsVtsWidened.verifiedLineage24SurfaceIds,
@@ -3010,6 +3061,20 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
+    ctsVtsK4RerunCommitted: {
+      gate: "K",
+      role: "cts-vts-k4-green-cross-rerun-committed-stock-cuttlefish-evidence",
+      toolOrArtifact: ctsVtsK4RerunEvidenceRel,
+      receiptCid: ctsVtsK4RerunCommitted.receiptCid,
+      receiptCidType: ctsVtsK4RerunCommitted.receiptCidType,
+      dagCborSha256: ctsVtsK4RerunCommitted.dagCborSha256,
+      dagCborByteLength: ctsVtsK4RerunCommitted.dagCborByteLength,
+      evidenceLevel: ctsVtsK4RerunCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
   };
 
   const payload: ReadinessSuitePayload = {
@@ -3061,6 +3126,8 @@ export async function run7735hsP5ReadinessSuite(
       ctsVtsOracleEvidenceSha256,
       ctsVtsWidenedEvidencePath: ctsVtsWidenedEvidenceRel,
       ctsVtsWidenedEvidenceSha256: sha256Utf8(ctsVtsWidenedRaw),
+      ctsVtsK4RerunEvidencePath: ctsVtsK4RerunEvidenceRel,
+      ctsVtsK4RerunEvidenceSha256: sha256Utf8(ctsVtsK4RerunRaw),
     },
     childReceipts,
     gates: {
@@ -3290,9 +3357,28 @@ export async function run7735hsP5ReadinessSuite(
         liveApkHasV2AndV3Schemes: true,
         webViewVersionName:
           ctsVtsOracleCommitted.liveExecution.k4SurfaceFlingerWebViewGreenCross!.webViewVersionName,
-        greenCrossDefaultRouteAbsent: true,
+        greenCrossBaselineCounted: false,
+        greenCrossRouteSources: [...ctsVtsK4RerunCommitted.greenCrossRouteSources],
         subsetDomainCount: 4,
-        passedDomainCount: 4,
+        passedDomainCount: 3,
+        baselineK4Status: "fail",
+        k4RerunReceiptCid: ctsVtsK4RerunCommitted.receiptCid,
+        k4RerunReferenceBuildId: ctsVtsK4RerunCommitted.referenceImage!.buildId,
+        k4RerunReferenceSerial: ctsVtsK4RerunCommitted.targetIdentity!.serial,
+        k4RerunRuns: ctsVtsK4RerunCommitted.runs.map((r) => ({
+          runId: r.runId,
+          status: r.status,
+          pass: r.counts.pass,
+          fail: r.counts.fail,
+          notRun: r.counts.notRun,
+        })),
+        k4RecordedReplay: {
+          serial: ctsVtsK4RerunCommitted.recordedReplay.serial,
+          status: ctsVtsK4RerunCommitted.recordedReplay.status,
+          pass: ctsVtsK4RerunCommitted.recordedReplay.counts.pass,
+          fail: ctsVtsK4RerunCommitted.recordedReplay.counts.fail,
+          notRun: ctsVtsK4RerunCommitted.recordedReplay.counts.notRun,
+        },
         widenedReceiptCid: ctsVtsWidenedCommitted.receiptCid,
         widenedReferenceBuildId: ctsVtsWidenedCommitted.referenceImage!.buildId,
         widenedReferenceSerial: ctsVtsWidenedCommitted.targetIdentity!.serial,
@@ -3325,7 +3411,7 @@ export async function run7735hsP5ReadinessSuite(
     summary: {
       allElevenGatesPassed: true,
       gateCount: 11,
-      verifiedChildReceiptCount: 21,
+      verifiedChildReceiptCount: 22,
       scorecardRowCount: 55,
       scorecardWeightSum: 100,
       lineage24SurfaceCount: 36,
@@ -3351,14 +3437,14 @@ export async function run7735hsP5ReadinessSuite(
         zygoteArtOracleCommitted.summary.dalvikVmPositiveParityCount,
       liveZygoteArtNegativeRefusedCount:
         zygoteArtOracleCommitted.summary.dalvikVmNegativeRefusedCount,
-      liveCtsVtsSubsetDomainsPassedCount: 4,
+      liveCtsVtsSubsetDomainsPassedCount: 3,
       liveCtsVtsVerifiedSurfaceCount: gateKVerifiedSurfaceIds.size,
       zeroPrivateKeyMaterialConfirmed: true,
       physicalScorePct: 0,
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
-    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 21 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle 4/4 covering Binder/SELinux/kotoba.grant, linker64/libc PT_TLS/namespaces, Zygote/ART/APK v2+v3, and SurfaceFlinger/WebView157/Green-Cross egress-off, plus Gate K widened domains K5-K9 measured read-only on a stock Android 17 Cuttlefish reference with a recorded image hash, counted only where measured). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 22 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle covering Binder/SELinux/kotoba.grant, linker64/libc PT_TLS/namespaces, Zygote/ART/APK v2+v3, and SurfaceFlinger/WebView157 (3/4 baseline domains still pass: the K4 Green-Cross verdict read the main routing table only and the recorded 6520 per-network default route fails the stricter K4 re-run, so L4.3 is no longer backed by Gate K), plus Gate K widened domains K5-K9 measured read-only on a stock Android 17 Cuttlefish reference with a recorded image hash, counted only where measured). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
   };
 
   assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
@@ -3504,6 +3590,7 @@ export function verify7735hsP5ReadinessReceipt(
     ["ctsVtsOracleDryRun", cr.ctsVtsOracleDryRun],
     ["ctsVtsOracleCommitted", cr.ctsVtsOracleCommitted],
     ["ctsVtsWidenedCommitted", cr.ctsVtsWidenedCommitted],
+    ["ctsVtsK4RerunCommitted", cr.ctsVtsK4RerunCommitted],
   ];
   for (const [name, child] of allChildEntries) {
     assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
@@ -3825,6 +3912,28 @@ export function verify7735hsP5ReadinessReceipt(
     throw new P5ReadinessSuiteError(
       "ERR_CHILD_RECEIPT_CID_MISMATCH",
       `Committed Gate K widened evidence CID/SHA mismatch: receipt=${String(cr.ctsVtsWidenedCommitted?.receiptCid)}, disk=${widenedParsed.receiptCid}.`,
+    );
+  }
+  const k4RerunRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.ctsVtsK4RerunEvidencePath),
+    "utf8",
+  );
+  const k4RerunParsed = JSON.parse(k4RerunRaw) as K4RerunReceipt;
+  try {
+    verifyK4GreenCrossRerunReceipt(k4RerunParsed, { repoRoot, requireLiveExecution: true });
+  } catch (err) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `verify.ctsVtsK4RerunCommitted: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (
+    cr.ctsVtsK4RerunCommitted?.receiptCid !== k4RerunParsed.receiptCid ||
+    receipt.sourceBindings.ctsVtsK4RerunEvidenceSha256 !== sha256Utf8(k4RerunRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Gate K K4 re-run evidence CID/SHA mismatch: receipt=${String(cr.ctsVtsK4RerunCommitted?.receiptCid)}, disk=${k4RerunParsed.receiptCid}.`,
     );
   }
   if (

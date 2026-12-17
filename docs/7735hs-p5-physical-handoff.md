@@ -14,7 +14,7 @@
 
 ## 1. Verified Child Receipt CIDs / 検証済み子レシート CID 一覧
 
-All 11 sub-gates (Gates A–K, 20 verified child receipts) plus the non-destructive Rule (1)/(8) Comet Q inventory pre-flight are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) and [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
+All 11 sub-gates (Gates A–K, 22 verified child receipts) plus the non-destructive Rule (1)/(8) Comet Q inventory pre-flight are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) and [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
 
 | Gate | Role | Tool / Committed Artifact | CIDv1 (`bafyrei...`) | Evidence Level | `physicalScorePct` |
 |---|---|---|---|---|---:|
@@ -37,9 +37,10 @@ All 11 sub-gates (Gates A–K, 20 verified child receipts) plus the non-destruct
 | **Gate I (live)** | Live `gad` KVM OVMF UEFI Secure Boot (`3/3` trials, `ZERO_PRIVATE_KEYS`) | `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json` | `bafyreig3dlw2fcchx2tbnepeyfnkjz5scm23xlvj3oiutgspw2st6o5bba` | `qemu` | `0` |
 | **Gate J (dry-run)** | Zygote/ART/DEX/APK Differential Oracle Dry-Run (`16` opcodes, `14` negative checks) | `tools/verify-zygote-art-dex-oracle.mts --mode dry-run` | `bafyreiadtkhgysvbetsqw6prng4nhzaldh5myhozecbhuvhc7uzcm7emka` | `cuttlefish` | `0` |
 | **Gate J (live)** | Live `gad` Cuttlefish Zygote64 / `dalvikvm64` (`5/5` parity, `4/4` refused) / APK v2+v3 | `docs/evidence/7735hs-zygote-art-oracle-20261216.json` | `bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u` | `cuttlefish` | `0` |
-| **Gate K (dry-run)** | CTS/VTS Subset Differential Oracle Dry-Run (`4` domains, `13` negative checks) | `tools/verify-cts-vts-differential-oracle.mts --mode dry-run` | `bafyreibx5k377335otpjxec6aiwzsgjf3lu3nh73u2z5eaj6cie3l4phge` | `cuttlefish` | `0` |
-| **Gate K (live)** | Live `gad` Cuttlefish Read-Only CTS/VTS Differential Oracle (`4/4` domains, `365` Binder) | `docs/evidence/7735hs-cts-vts-oracle-20261216.json` | `bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi` | `cuttlefish` | `0` |
+| **Gate K (dry-run)** | CTS/VTS Subset Differential Oracle Dry-Run (`4` domains, `16` negative checks) | `tools/verify-cts-vts-differential-oracle.mts --mode dry-run` | `bafyreiecpu5a7r6y3w7tkdhmdwxmtjbjcfarfbbjibwfgo3frnapsgz6tm` | `cuttlefish` | `0` |
+| **Gate K (live)** | Live `gad` Cuttlefish Read-Only CTS/VTS Differential Oracle (`365` Binder; sealed `4/4`, now `3/4`: its K4 Green-Cross verdict read the main routing table only and no longer counts, see K4 re-run) | `docs/evidence/7735hs-cts-vts-oracle-20261216.json` | `bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi` | `cuttlefish` | `0` |
 | **Gate K (widened, live)** | Widened CTS/VTS domains K5-K9 on a stock Android 17 Cuttlefish reference (build `17174557`, isolated instance `127.0.0.1:6521`, unprivileged shell, verity enforcing): `5/5` domains pass, checks `31` pass / `0` fail / `7` not-run (not-run is never counted) | `docs/evidence/7735hs-cts-vts-widened-20261218.json` | `bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y` | `cuttlefish` | `0` |
+| **Gate K (K4 re-run, live)** | K4 with the per-network Green-Cross check (main table, every routing table, ConnectivityService per-network routes) on an isolated stock Android 17 Cuttlefish (build `17174557`, `127.0.0.1:6521`, unprivileged shell, verity enforcing): as booted `fail` 5/3/0, egress-off control (airplane mode) `fail` 7/1/0 (WebView `149` < `157`; all Green-Cross checks pass); recorded 6520 replay `fail` 1/1/6 | `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json` | `bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24` | `cuttlefish` | `0` |
 | **Pre-Flight (dry-run)** | Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight Dry-Run | `tools/probe-7735hs-cometq-inventory.mts --mode dry-run` | `bafyreibd4gj5m6xbgmmkrcr2fron3pzqwbhwqw5kwcfrbysi4hcdmx6naa` | `pre-hardware-inventory-preflight` | `0` |
 | **Pre-Flight (live read-only)** | Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes) | `docs/evidence/7735hs-cometq-inventory-20261216.json` | `bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4` | `pre-hardware-inventory-preflight` | `0` |
 
@@ -55,6 +56,7 @@ All 11 sub-gates (Gates A–K, 20 verified child receipts) plus the non-destruct
 - `docs/evidence/7735hs-zygote-art-oracle-20261216.json`: `4e06e909ad78d2f759896b312e3de4287841fad4f3536037e6f4ac4a27491681`
 - `docs/evidence/7735hs-cts-vts-oracle-20261216.json`: `793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042`
 - `docs/evidence/7735hs-cts-vts-widened-20261218.json`: `40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b`
+- `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json`: `9e0e8ca1d7a5a0360fba71aff6d63d58041daeb7e3d43023450a6ab39d62da8c`
 - `docs/evidence/7735hs-cometq-inventory-20261216.json`: `82409d019dcb46bbaaa4fb4ec2db36c6ab4009d469ea22dc0025bea1df1c9ccb`
 
 ---
@@ -74,7 +76,7 @@ Zero score inflation (`physicalScorePct: 0` for all 36 surfaces; `network-awai/a
 - **Gate H Live Android 17 Cuttlefish Interactive GUI (`3/3` on `gad` `127.0.0.1:6520` `vsoc_x86_64_only`)**: `L7.2` SurfaceFlinger/HWComposer (`93` layers, `CrosvmDisplay` `1920x1080@60Hz`, non-blank PNG screencap metadata `445,671` B, Shannon entropy `7.9846` bits/B, `240` distinct sampled colors, SHA-256 `9f9b4fcf...`, zero raw PNG committed), `L9.1` live `com.android.systemui` + `network.awai.home` + `com.android.launcher3` + active window focus, `L9.4` live `com.android.webview` `157.0.8103.78` valid provider + `org.chromium.webview_shell` + sandboxed renderer.
 - **Gate I Live `gad` KVM EDK2 OVMF UEFI Secure Boot (`3/3` trials, `ZERO_PRIVATE_KEYS`)**: Positive `sbsign`-signed freestanding `x86_64` PE32+ EFI executed under `q35,smm=on` + `OVMF_CODE_4M.secboot.fd` (readonly) + isolated `OVMF_VARS_4M.snakeoil.fd` copy printing `AIUEOS_OVMF_SECBOOT_SIGNED_EXEC_OK` (`exitCode=0`); Negative A (unsigned EFI) refused with `Access Denied`; Negative B (1-byte tampered `.text` at `0x200`) refused with `Access Denied`.
 - **Gate J Live `gad` Cuttlefish Zygote64 / ART `dalvikvm64` / DEX `035` / APK v2+v3 Differential Oracle (`KOTOBA-1050`)**: J1 `zygote64` (`PID 612`, `PPID 1`, `root`), `system_server` (`PID 862`, `PPID 612`, `system`), `app_process64` ELF64 `EM_X86_64`; J2 `5/5` positive DEX `035` bit-exact stdout parity between live `/apex/com.android.art/bin/dalvikvm64` and pure-TS 16-opcode `aosp_dex_art_vm` + `4/4` negative DEX cases (`corrupt-adler32`, `invalid-magic`, `truncated-code-item`, `illegal-opcode`) rejected fail-closed by both (`exitCode=1`), with `/data/local/tmp/aiueos-art-oracle` cleanup verified absent; J3 live `pm list packages` (`156` packages) + `/system/app/BookmarkProvider/BookmarkProvider.apk` `"APK Sig Block 42"` v2 (`0x7109871a`) + v3 (`0xf05368c0`) framing + v1-only / size-mismatch / signer-downgrade refusal.
-- **Gate K Live `gad` Cuttlefish Read-Only CTS/VTS Subset Differential Oracle (`KOTOBA-1045` / `KOTOBA-1052`, `4/4` domains, `10` surfaces, `13` negative self-checks)**: Strictly targets `127.0.0.1:6520` (`vsoc_x86_64_only`, Android `17`) in read-only mode covering K1 Binder service registry (`365` services), `getenforce === "Enforcing"`, and `kotoba.grant` default-deny; K2 Bionic `/apex/com.android.runtime/bin/linker64` ELF64 W^X/`PT_GNU_RELRO`/non-exec stack + `libc.so` `PT_TLS` + `/linkerconfig/ld.config.txt` namespace isolation (`com_android_art`, `com_android_runtime`); K3 live Zygote64/ART `/apex/com.android.art/bin/dalvikvm64` + offline DEX `035` parity + APK v2/v3 signing block verification; K4 SurfaceFlinger HWC display + WebView >= `157` provider + Green-Cross default egress-off boundary.
+- **Gate K Live `gad` Cuttlefish Read-Only CTS/VTS Subset Differential Oracle (`KOTOBA-1045` / `KOTOBA-1052`, `3/4` domains still counted, `9` surfaces, `16` negative self-checks)**: Strictly targets `127.0.0.1:6520` (`vsoc_x86_64_only`, Android `17`) in read-only mode covering K1 Binder service registry (`365` services), `getenforce === "Enforcing"`, and `kotoba.grant` default-deny; K2 Bionic `/apex/com.android.runtime/bin/linker64` ELF64 W^X/`PT_GNU_RELRO`/non-exec stack + `libc.so` `PT_TLS` + `/linkerconfig/ld.config.txt` namespace isolation (`com_android_art`, `com_android_runtime`); K3 live Zygote64/ART `/apex/com.android.art/bin/dalvikvm64` + offline DEX `035` parity + APK v2/v3 signing block verification; K4 SurfaceFlinger HWC display + WebView >= `157` provider + Green-Cross default egress-off boundary. The sealed K4 Green-Cross verdict read the main `ip route` table only; the recorded 6520 ConnectivityService routes hold a per-network `0.0.0.0/0 -> 192.168.97.1` default route, so under the stricter check (main table, `ip route show table all`, `dumpsys connectivity`) K4 fails and `L4.3` is no longer backed by Gate K.
 - **Non-Destructive Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight (`KOTOBA-1036`, `blocked-unverified-inventory`)**: Read-only probe of Comet Q (`glkvm.local` / `192.168.1.34` TCP `443` & `80` reachable) + authoritative local hardware anchor (`deviceId: 7735hs-shipment-1`, `abi: x86_64`, `512e`) evaluated against `owner-gates-policy.mts` Rules (1) & (8). Because `serialSha256`, `imageSha256`, `rollbackPathVerified`, `targetDeviceConfirmed`, and `inventory.inventoryId` cannot be verified without guessing, physical flashing fails closed with `admissibleForPhysicalFlash: false`, `status: "blocked-unverified-inventory"`, `zeroNvmeWritesConfirmed: true`, `zeroOsFlashingConfirmed: true`.
 
 ---
@@ -103,7 +105,7 @@ Perform these **read-only** checks on the physical reference machine (`7735hs-sh
 # Verify Sonzai OaC generated artifacts have zero drift (exit 0)
 node tools/sonzai-aiueos-codegen.mts --check
 
-# Verify committed 11-gate composite readiness receipt and all 20 child CIDs (exit 0)
+# Verify committed 11-gate composite readiness receipt and all 22 child CIDs (exit 0)
 node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261216.json
 
 # Run full readiness suite dry-run across all 11 sub-gates (zero files written)
@@ -119,6 +121,7 @@ node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ov
 node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json
 node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
 node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261218.json
+node tools/verify-cts-vts-k4-green-cross-rerun.mts --verify docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json
 node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
 node --test tools/*.test.mts tools/generated/*.test.mts
 ```

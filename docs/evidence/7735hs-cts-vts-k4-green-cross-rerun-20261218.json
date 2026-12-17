@@ -1,0 +1,317 @@
+{
+  "receiptCid": "bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24",
+  "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "dagCborSha256": "be240aae9b9070834d7947fbec43c239f4d9e51c571ecbd4c6e537fd80ee98d7",
+  "dagCborByteLength": 8726,
+  "schema": "aiueos.7735hs-cts-vts-k4-green-cross-rerun-receipt.v1",
+  "cidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "gateId": "K",
+  "domainId": "K4",
+  "mode": "live-gad-cuttlefish",
+  "evidenceLevel": "cuttlefish",
+  "vmKind": "awai-vm-android",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "devicePassCounted": false,
+  "requiresOwnerPhysicalGate": true,
+  "nonDestructiveReadOnly": true,
+  "noDeviceFlashed": true,
+  "strictCompatBpUnchanged": true,
+  "shared6520Touched": false,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1052",
+    "KOTOBA-296"
+  ],
+  "baselineGateKReceiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
+  "baselineK4GreenCrossCounted": false,
+  "greenCrossRouteSources": [
+    "main-table",
+    "all-tables",
+    "connectivity-per-network"
+  ],
+  "targetIdentity": {
+    "sshHost": "gad",
+    "serial": "127.0.0.1:6521",
+    "productDevice": "vsoc_x86_64_only",
+    "buildRelease": "17",
+    "buildFingerprint": "generic/aosp_cf_x86_64_only_phone/vsoc_x86_64_only:17/CP4A.261205.010/17174557:userdebug/test-keys",
+    "cpuAbi": "x86_64",
+    "shellSecurityContext": "u:r:shell:s0",
+    "adbdRoot": false,
+    "verityMode": "enforcing"
+  },
+  "referenceImage": {
+    "buildId": "17174557",
+    "buildTarget": "aosp_cf_x86_64_only_phone-userdebug",
+    "fetchedImageSha256": {
+      "boot.img": "de4cdcedc551e1df77ef59277c413ab4cde146fe91b83ae60dc24de0c09f13cc",
+      "init_boot.img": "068c8e564612599efe1e7c00d720955c2c34845980c05269bfea472947de2b18",
+      "vendor_boot.img": "73704d384c33b8cada9d886584d6f61d5876ce30d8d56fc37bb27eef4b9a8932",
+      "vbmeta.img": "00f47402d15b83b77c427fc955301fb3e01efb73b4dc335ec0ac0acee4aff70b",
+      "vbmeta_system.img": "b5031f6791bbf7ab8214d58f01120ab664e4f847466d4170cbb2da3260eab368",
+      "super.img": "74265b16e46ca1309ddc4e8c3f9a12f54b658a0978c759bd74c8143fed15a7da"
+    },
+    "bootedImageSha256": {
+      "boot.img": "de4cdcedc551e1df77ef59277c413ab4cde146fe91b83ae60dc24de0c09f13cc",
+      "init_boot.img": "068c8e564612599efe1e7c00d720955c2c34845980c05269bfea472947de2b18",
+      "vendor_boot.img": "73704d384c33b8cada9d886584d6f61d5876ce30d8d56fc37bb27eef4b9a8932",
+      "vbmeta.img": "e131432efe3a4c1d3555c1df780e3ab85d5c35f6dafde0263d9a2e323c5b5cf5",
+      "vbmeta_system.img": "1c234b4cdf231e947528ce4ff11ec611a661902398010c8796ea07c87ba0e618",
+      "super.img": "74265b16e46ca1309ddc4e8c3f9a12f54b658a0978c759bd74c8143fed15a7da"
+    },
+    "changedByAssembly": [
+      "vbmeta.img",
+      "vbmeta_system.img"
+    ],
+    "systemImagesUnchangedFromFetch": true
+  },
+  "runs": [
+    {
+      "runId": "as-booted",
+      "networkConfiguration": "stock image network as booted (Cuttlefish cellular data on buried_eth0)",
+      "status": "fail",
+      "counts": {
+        "pass": 5,
+        "fail": 3,
+        "notRun": 0
+      },
+      "checks": [
+        {
+          "checkId": "k4-sf-hwc-display-0",
+          "result": "pass",
+          "expected": "SurfaceFlinger lists HWC display 0",
+          "observed": "Display 4619827353912518656 (HWC display 0): port=0 pnpId=GGL screenPartStatus=UNSUPPORTED displayName=\"CrosvmDisplay\"",
+          "reason": null
+        },
+        {
+          "checkId": "k4-display-size-density",
+          "result": "pass",
+          "expected": "wm size and density parse",
+          "observed": "720x1348 @ 280",
+          "reason": null
+        },
+        {
+          "checkId": "k4-webview-provider-current",
+          "result": "pass",
+          "expected": "com.android.webview",
+          "observed": "com.android.webview",
+          "reason": null
+        },
+        {
+          "checkId": "k4-webview-major-157",
+          "result": "fail",
+          "expected": "WebView major >= 157",
+          "observed": "149.0.7827.5",
+          "reason": null
+        },
+        {
+          "checkId": "k4-webview-provider-healthy",
+          "result": "pass",
+          "expected": "dirty=false, valid installed/enabled, relros >= 1",
+          "observed": "dirty=false, valid=true, relros=1",
+          "reason": null
+        },
+        {
+          "checkId": "k4-green-cross-main-table",
+          "result": "pass",
+          "expected": "no default route except dummy0/lo sinks or non-forwarding types (main-table)",
+          "observed": "1 routes, sink defaults: 0",
+          "reason": null
+        },
+        {
+          "checkId": "k4-green-cross-all-tables",
+          "result": "fail",
+          "expected": "no default route except dummy0/lo sinks or non-forwarding types (all-tables)",
+          "observed": "violations: default via 192.168.97.5 dev buried_eth0 table 1015 proto static mtu 1500",
+          "reason": null
+        },
+        {
+          "checkId": "k4-green-cross-connectivity-per-network",
+          "result": "fail",
+          "expected": "no default route except dummy0/lo sinks or non-forwarding types (connectivity-per-network)",
+          "observed": "violations: 0.0.0.0/0 -> 192.168.97.5 buried_eth0 mtu 1500 | Active default network: 101",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "runId": "egress-off-control",
+      "networkConfiguration": "same disposable instance after `cmd connectivity airplane-mode enable` (runtime setting only; no image, partition or root change)",
+      "status": "fail",
+      "counts": {
+        "pass": 7,
+        "fail": 1,
+        "notRun": 0
+      },
+      "checks": [
+        {
+          "checkId": "k4-sf-hwc-display-0",
+          "result": "pass",
+          "expected": "SurfaceFlinger lists HWC display 0",
+          "observed": "Display 4619827353912518656 (HWC display 0): port=0 pnpId=GGL screenPartStatus=UNSUPPORTED displayName=\"CrosvmDisplay\"",
+          "reason": null
+        },
+        {
+          "checkId": "k4-display-size-density",
+          "result": "pass",
+          "expected": "wm size and density parse",
+          "observed": "720x1348 @ 280",
+          "reason": null
+        },
+        {
+          "checkId": "k4-webview-provider-current",
+          "result": "pass",
+          "expected": "com.android.webview",
+          "observed": "com.android.webview",
+          "reason": null
+        },
+        {
+          "checkId": "k4-webview-major-157",
+          "result": "fail",
+          "expected": "WebView major >= 157",
+          "observed": "149.0.7827.5",
+          "reason": null
+        },
+        {
+          "checkId": "k4-webview-provider-healthy",
+          "result": "pass",
+          "expected": "dirty=false, valid installed/enabled, relros >= 1",
+          "observed": "dirty=false, valid=true, relros=1",
+          "reason": null
+        },
+        {
+          "checkId": "k4-green-cross-main-table",
+          "result": "pass",
+          "expected": "no default route except dummy0/lo sinks or non-forwarding types (main-table)",
+          "observed": "0 routes, sink defaults: 0",
+          "reason": null
+        },
+        {
+          "checkId": "k4-green-cross-all-tables",
+          "result": "pass",
+          "expected": "no default route except dummy0/lo sinks or non-forwarding types (all-tables)",
+          "observed": "13 routes, sink defaults: 2",
+          "reason": null
+        },
+        {
+          "checkId": "k4-green-cross-connectivity-per-network",
+          "result": "pass",
+          "expected": "no default route except dummy0/lo sinks or non-forwarding types (connectivity-per-network)",
+          "observed": "0 routes, sink defaults: 0",
+          "reason": null
+        }
+      ]
+    }
+  ],
+  "recordedReplay": {
+    "serial": "127.0.0.1:6520",
+    "recordedAt": "2026-12-17",
+    "source": "recorded-output-replay",
+    "rereadFromDevice": false,
+    "status": "fail",
+    "counts": {
+      "pass": 1,
+      "fail": 1,
+      "notRun": 6
+    },
+    "checks": [
+      {
+        "checkId": "k4-sf-hwc-display-0",
+        "result": "not-run",
+        "expected": "measured in the 2026-12-16 receipt; outside this replay",
+        "observed": "not observed",
+        "reason": "Not recorded on 6520 during the earlier read-only probe; 6520 is never re-read, so this check cannot run in the replay."
+      },
+      {
+        "checkId": "k4-display-size-density",
+        "result": "not-run",
+        "expected": "measured in the 2026-12-16 receipt; outside this replay",
+        "observed": "not observed",
+        "reason": "Not recorded on 6520 during the earlier read-only probe; 6520 is never re-read, so this check cannot run in the replay."
+      },
+      {
+        "checkId": "k4-webview-provider-current",
+        "result": "not-run",
+        "expected": "measured in the 2026-12-16 receipt; outside this replay",
+        "observed": "not observed",
+        "reason": "Not recorded on 6520 during the earlier read-only probe; 6520 is never re-read, so this check cannot run in the replay."
+      },
+      {
+        "checkId": "k4-webview-major-157",
+        "result": "not-run",
+        "expected": "measured in the 2026-12-16 receipt; outside this replay",
+        "observed": "not observed",
+        "reason": "Not recorded on 6520 during the earlier read-only probe; 6520 is never re-read, so this check cannot run in the replay."
+      },
+      {
+        "checkId": "k4-webview-provider-healthy",
+        "result": "not-run",
+        "expected": "measured in the 2026-12-16 receipt; outside this replay",
+        "observed": "not observed",
+        "reason": "Not recorded on 6520 during the earlier read-only probe; 6520 is never re-read, so this check cannot run in the replay."
+      },
+      {
+        "checkId": "k4-green-cross-main-table",
+        "result": "pass",
+        "expected": "no default route except dummy0/lo sinks or non-forwarding types (main-table)",
+        "observed": "1 routes, sink defaults: 0",
+        "reason": null
+      },
+      {
+        "checkId": "k4-green-cross-all-tables",
+        "result": "not-run",
+        "expected": "no default route except dummy0/lo sinks or non-forwarding types (all-tables)",
+        "observed": "not observed",
+        "reason": "Not recorded on 6520 during the earlier read-only probe; 6520 is never re-read, so this check cannot run in the replay."
+      },
+      {
+        "checkId": "k4-green-cross-connectivity-per-network",
+        "result": "fail",
+        "expected": "no default route except dummy0/lo sinks or non-forwarding types (connectivity-per-network)",
+        "observed": "violations: 0.0.0.0/0 -> 192.168.97.1 buried_eth0 mtu 1500 | Active default network: 100",
+        "reason": null
+      }
+    ],
+    "baselineK4GreenCrossVerdictUnderStricterCheck": "fail"
+  },
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 5,
+    "checks": [
+      {
+        "checkId": "k4neg-01-recorded-6520-per-network-default-route",
+        "expected": "k4-green-cross-connectivity-per-network fail",
+        "actual": "k4-green-cross-connectivity-per-network fail",
+        "passed": true
+      },
+      {
+        "checkId": "k4neg-02-policy-table-default-via-gateway",
+        "expected": "k4-green-cross-all-tables fail",
+        "actual": "k4-green-cross-all-tables fail",
+        "passed": true
+      },
+      {
+        "checkId": "k4neg-03-ipv6-default-via-router",
+        "expected": "k4-green-cross-all-tables fail",
+        "actual": "k4-green-cross-all-tables fail",
+        "passed": true
+      },
+      {
+        "checkId": "k4neg-04-split-default-vpn-routes",
+        "expected": "k4-green-cross-all-tables fail",
+        "actual": "k4-green-cross-all-tables fail",
+        "passed": true
+      },
+      {
+        "checkId": "k4neg-05-active-default-network",
+        "expected": "k4-green-cross-connectivity-per-network fail",
+        "actual": "k4-green-cross-connectivity-per-network fail",
+        "passed": true
+      }
+    ]
+  },
+  "note": "Gate K K4 re-run with the per-network Green-Cross check on an isolated stock Android 17 Cuttlefish (127.0.0.1:6521, build 17174557, unprivileged shell, verity enforcing): as-booted fail 5/3/0, egress-off-control fail 7/1/0 (pass/fail/not-run). Recorded 6520 replay: fail 1/1/6, so the 2026-12-16 K4 Green-Cross pass no longer counts. Reference-only: physicalScorePct=0, strictHardwareVerified=false, devicePassCounted=false, requiresOwnerPhysicalGate=true (KOTOBA-296)."
+}
