@@ -41,6 +41,7 @@ All 11 sub-gates (Gates A–K, 22 verified child receipts) plus the non-destruct
 | **Gate K (live)** | Live `gad` Cuttlefish Read-Only CTS/VTS Differential Oracle (`365` Binder; sealed `4/4`, now `3/4`: its K4 Green-Cross verdict read the main routing table only and no longer counts, see K4 re-run) | `docs/evidence/7735hs-cts-vts-oracle-20261216.json` | `bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi` | `cuttlefish` | `0` |
 | **Gate K (widened, live)** | Widened CTS/VTS domains K5-K9 on a stock Android 17 Cuttlefish reference (build `17174557`, isolated instance `127.0.0.1:6521`, unprivileged shell, verity enforcing): `5/5` domains pass, checks `31` pass / `0` fail / `7` not-run (not-run is never counted) | `docs/evidence/7735hs-cts-vts-widened-20261218.json` | `bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y` | `cuttlefish` | `0` |
 | **Gate K (K4 re-run, live)** | K4 with the per-network Green-Cross check (main table, every routing table, ConnectivityService per-network routes) on an isolated stock Android 17 Cuttlefish (build `17174557`, `127.0.0.1:6521`, unprivileged shell, verity enforcing): as booted `fail` 5/3/0, egress-off control (airplane mode) `fail` 7/1/0 (WebView `149` < `157`; all Green-Cross checks pass); recorded 6520 replay `fail` 1/1/6 | `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json` | `bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24` | `cuttlefish` | `0` |
+| **Gate K (AIUEOS subject, live)** | Gate K K1-K9 asked of AIUEOS itself: `KERNEL_M3_7735HS.ELF` (17 Amu-compiled pure-Kotoba objects, kotoba `fc31c2c33`) booted on an isolated `gad` KVM, exit `85`, 10/10 M3 self-check markers (boot observations, not counted). CTS/VTS checks `2` pass / `0` fail / `58` not-run: only the K2 ELF64 header and no-RWX-PT_LOAD checks can run, because AIUEOS has no Android userspace or adb yet | `docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json` | `bafyreigprumg4y5bdbljneo7ewbbewnsenuwttiacfudv6unam4ok4sc5y` | `kvm` | `0` |
 | **Pre-Flight (dry-run)** | Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight Dry-Run | `tools/probe-7735hs-cometq-inventory.mts --mode dry-run` | `bafyreibd4gj5m6xbgmmkrcr2fron3pzqwbhwqw5kwcfrbysi4hcdmx6naa` | `pre-hardware-inventory-preflight` | `0` |
 | **Pre-Flight (live read-only)** | Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes) | `docs/evidence/7735hs-cometq-inventory-20261216.json` | `bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4` | `pre-hardware-inventory-preflight` | `0` |
 
@@ -57,6 +58,7 @@ All 11 sub-gates (Gates A–K, 22 verified child receipts) plus the non-destruct
 - `docs/evidence/7735hs-cts-vts-oracle-20261216.json`: `793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042`
 - `docs/evidence/7735hs-cts-vts-widened-20261218.json`: `40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b`
 - `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json`: `9e0e8ca1d7a5a0360fba71aff6d63d58041daeb7e3d43023450a6ab39d62da8c`
+- `docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json`: `be19687746b307b70447b760ad1b3fecdf537c4c4d5671842d054ed2bc8e18d1`
 - `docs/evidence/7735hs-cometq-inventory-20261216.json`: `82409d019dcb46bbaaa4fb4ec2db36c6ab4009d469ea22dc0025bea1df1c9ccb`
 
 ---
@@ -122,6 +124,7 @@ node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote
 node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
 node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261218.json
 node tools/verify-cts-vts-k4-green-cross-rerun.mts --verify docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json
+node tools/verify-cts-vts-aiueos-subject.mts --verify docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json
 node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
 node --test tools/*.test.mts tools/generated/*.test.mts
 ```
