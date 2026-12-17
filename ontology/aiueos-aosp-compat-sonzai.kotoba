@@ -360,8 +360,8 @@
     (:oracle-vector-family "avb2-vbmeta-rollback")
     (:mapped-scorecard-rows ["G1" "H1"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
-    (:rationale "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim.")
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim. AND Gate K widened domain K8 verifies on a stock Android 17 Cuttlefish reference the vbmeta SHA-256 digest, AVB 1.x, unlocked=>orange verified-boot state consistency, and dm-verity enforcing; a locked green boot stays not-run.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -377,8 +377,8 @@
     (:oracle-vector-family "ab-boot-control-slot-fallback")
     (:mapped-scorecard-rows ["H1" "H2" "H3"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
-    (:rationale "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim.")
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim. AND Gate K widened domain K8 verifies on a stock Android 17 Cuttlefish reference the A/B slot suffix, ab_update, Virtual A/B, and the IBootControl HAL.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -412,8 +412,8 @@
     (:oracle-vector-family "gki-syscall-wx-and-cap-gate")
     (:mapped-scorecard-rows ["A1" "G2"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix"])
-    (:rationale "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3.")
+    (:evidence-gates ["gateD_aospOracleAndLineage24Matrix" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3. AND Gate K widened domain K5 verifies on a stock Android 17 Cuttlefish reference the GKI android17 KMI release, x86_64 syscall ABI, erofs ro root, nosuid/nodev /data, hidepid /proc, and init core services from an unprivileged shell.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -532,8 +532,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["F2" "F5" "G3" "H4"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
-    (:rationale "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate.")
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate. AND Gate K widened domain K9 verifies on a stock Android 17 Cuttlefish reference file-based encryption (ro.crypto.type=file, encrypted) with inlinecrypt /data.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -705,8 +705,8 @@
     (:oracle-vector-family "binder-selinux-grant-and-credential-cards")
     (:mapped-scorecard-rows ["B1" "B2" "B3" "G5"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix"])
-    (:rationale "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim.")
+    (:evidence-gates ["gateC_secureBootAvb2" "gateD_aospOracleAndLineage24Matrix" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim. AND Gate K widened domain K9 verifies on a stock Android 17 Cuttlefish reference the Keystore2/KeyMint/RKP/Gatekeeper/SecureClock/SharedSecret HAL stack; hardware TEE key custody stays not-run.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -827,8 +827,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["C1" "C2" "C3" "C4" "C5" "C7"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers"])
-    (:rationale "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement.")
+    (:evidence-gates ["gateA_manifest" "gateF_lineage24GapSurfaceVerifiers" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement. AND Gate K widened domain K7 verifies on a stock Android 17 Cuttlefish reference the persistent system_server (UID 1000), WMS default display 0, and PMS system packages.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -844,8 +844,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["C8" "C9" "I1" "I2"])
     (:category :requiresPhysical7735hsOrThirdPartyReadback)
-    (:evidence-gates ["gateA_manifest" "gateE_p5AcceptAndPhysicalHandoff"])
-    (:rationale "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback.")
+    (:evidence-gates ["gateA_manifest" "gateE_p5AcceptAndPhysicalHandoff" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback. Gate K widened domain K7 verifies PowerManager wakefulness and PMS on a stock Android 17 Cuttlefish reference only; physical I1/I2 stay owner-gated.")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -1345,19 +1345,19 @@
     (:modes #{:validate-only :validate-and-execute})
     (:receipt-required true)
     (:authority-source :host-grant-intersection)
-    (:meaning "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off)."))
+    (:meaning "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted."))
 
   (instance :aiueos/P5ReadinessGate :gate/gate-k
     (:order 11)
     (:gate "K")
     (:gate-key "gateK_ctsVtsDifferentialOracle")
-    (:title "Live gad Cuttlefish CTS/VTS Subset Differential Oracle (4 Domains, Read-Only)")
+    (:title "Live gad Cuttlefish CTS/VTS Differential Oracle (4 Baseline + 5 Widened Domains, Read-Only)")
     (:action-ref :action/run-gate-k)
     (:tool-path "tools/verify-cts-vts-differential-oracle.mts")
     (:committed-evidence-path "docs/evidence/7735hs-cts-vts-oracle-20261216.json")
     (:expected-receipt-cid-type :cid/p5-7735hs-cts-vts-oracle-receipt)
     (:evidence-levels ["cuttlefish"])
-    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted"])
+    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted" "ctsVtsWidenedCommitted"])
     (:negative-failure-codes ["ERR_FORBIDDEN_ADB_SERIAL"
                               "ERR_CUTTLEFISH_DEVICE_MISMATCH"
                               "ERR_CUTTLEFISH_RELEASE_MISMATCH"
@@ -1370,7 +1370,12 @@
                               "ERR_APK_V1_ONLY_REFUSED"
                               "ERR_WEBVIEW_VERSION_TOO_OLD"
                               "ERR_GREEN_CROSS_EGRESS_ROUTE_DETECTED"
-                              "ERR_PHYSICAL_GATE_VIOLATION"])
+                              "ERR_PHYSICAL_GATE_VIOLATION"
+                              "ERR_SELINUX_CONTEXT_INVALID"
+                              "ERR_REFERENCE_IMAGE_UNRECORDED"
+                              "ERR_WIDENED_CHECK_FAILED"
+                              "ERR_WIDENED_COUNT_INFLATION"
+                              "ERR_WIDENED_NOT_RUN_WITHOUT_REASON"])
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
     (:requires-owner-physical-gate true))

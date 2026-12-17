@@ -2001,7 +2001,7 @@ function enforceDomainInvariants(bundle: SonzaiBundleModel): void {
   }
   const scorecardIds = new Set(p.scorecardV1.rows.map((r) => r.id));
 
-  // 8. 11 P5 Readiness Gates (Gates A-K, 20 child receipts)
+  // 8. 11 P5 Readiness Gates (Gates A-K, 21 child receipts)
   const actionIds = new Set(gateActions.map((a) => a.actionId));
   const gateKeySet = new Set<string>();
   let totalChildReceipts = 0;
@@ -2053,10 +2053,10 @@ function enforceDomainInvariants(bundle: SonzaiBundleModel): void {
     totalChildReceipts += g.childReceiptKeys.length;
     gateKeySet.add(g.gateKey);
   }
-  if (totalChildReceipts !== 20) {
+  if (totalChildReceipts !== 21) {
     throw new SonzaiCodegenError(
       "ERR_GATE_CONTRACT_INVARIANT",
-      `Expected 20 total child receipts across Gates A..K; got ${totalChildReceipts}.`,
+      `Expected 21 total child receipts across Gates A..K; got ${totalChildReceipts}.`,
     );
   }
 
@@ -2884,10 +2884,10 @@ test("OaC-driven 36 LineageOS 24 verification surfaces match build-7735hs-p5-man
   }
 });
 
-test("OaC-driven 11-Gate (A-K) registry and 20 child receipts match readiness suite and committed evidence receipt", () => {
+test("OaC-driven 11-Gate (A-K) registry and 21 child receipts match readiness suite and committed evidence receipt", () => {
   assert.equal(P5_READINESS_GATES.length, 11);
   assert.equal(P5_GATE_ACTIONS.length, 12);
-  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 20);
+  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 21);
 
   const compositeReceipt = JSON.parse(
     readFileSync(resolve(REPO_ROOT, "docs/evidence/7735hs-p5-readiness-20261216.json"), "utf8"),
@@ -2927,7 +2927,7 @@ test("OaC-driven 11-Gate (A-K) registry and 20 child receipts match readiness su
     assert.equal(gate.strictHardwareVerified, false);
     assert.equal(gate.requiresOwnerPhysicalGate, true);
   }
-  assert.equal(childKeyCount, 20);
+  assert.equal(childKeyCount, 21);
 });
 
 test("OaC-driven Rule (1)/(8) Comet Q 7735HS inventory pre-flight contract matches committed evidence receipt", () => {

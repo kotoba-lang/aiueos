@@ -86,6 +86,12 @@ import {
   verifyCtsVtsDifferentialOracleReceipt,
   type CtsVtsOracleReceiptOutput,
 } from "./verify-cts-vts-differential-oracle.mts";
+import {
+  DEFAULT_WIDENED_EVIDENCE_REL,
+  verifyCtsVtsWidenedReceipt,
+  WIDENED_DOMAIN_DEFINITIONS,
+  type CtsVtsWidenedReceipt,
+} from "./verify-cts-vts-widened-domains.mts";
 
 // ---------------------------------------------------------------------------
 // Constants & Fail-Closed Error Class
@@ -107,6 +113,12 @@ export const DEFAULT_ZYGOTE_ART_ORACLE_EVIDENCE_REL =
   "docs/evidence/7735hs-zygote-art-oracle-20261216.json";
 export const DEFAULT_CTS_VTS_ORACLE_EVIDENCE_REL =
   "docs/evidence/7735hs-cts-vts-oracle-20261216.json";
+export const DEFAULT_CTS_VTS_WIDENED_EVIDENCE_REL = DEFAULT_WIDENED_EVIDENCE_REL;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 21;
+// Lineage24 surfaces that a passing Gate K widened domain (K5-K9) may back.
+export const CTS_VTS_WIDENED_SURFACE_IDS: readonly string[] = WIDENED_DOMAIN_DEFINITIONS.flatMap(
+  (d) => d.lineage24SurfaceIds,
+);
 export const EXPECTED_GOLDEN_VECTOR_FAMILY_COUNT = 6;
 
 const RETIRED_LINUX_VM_TOKENS = ["awai-vm-linux", "lima-linux", "linux-vm", "linux-guest"];
@@ -331,6 +343,8 @@ export interface ReadinessSuitePayload {
     zygoteArtOracleEvidenceSha256: string;
     ctsVtsOracleEvidencePath: string;
     ctsVtsOracleEvidenceSha256: string;
+    ctsVtsWidenedEvidencePath: string;
+    ctsVtsWidenedEvidenceSha256: string;
   };
   childReceipts: {
     manifest: ChildReceiptRecord;
@@ -353,6 +367,7 @@ export interface ReadinessSuitePayload {
     zygoteArtOracleCommitted: ChildReceiptRecord;
     ctsVtsOracleDryRun: ChildReceiptRecord;
     ctsVtsOracleCommitted: ChildReceiptRecord;
+    ctsVtsWidenedCommitted: ChildReceiptRecord;
   };
   gates: {
     gateA_manifest: {
@@ -565,6 +580,23 @@ export interface ReadinessSuitePayload {
       greenCrossDefaultRouteAbsent: true;
       subsetDomainCount: 4;
       passedDomainCount: 4;
+      widenedReceiptCid: string;
+      widenedReferenceBuildId: string;
+      widenedReferenceSerial: string;
+      widenedDomainCount: 5;
+      widenedPassedDomainCount: number;
+      widenedFailedDomainCount: number;
+      widenedNotRunDomainCount: number;
+      widenedCheckCounts: { pass: number; fail: number; notRun: number };
+      widenedPerDomain: Array<{
+        domainId: string;
+        status: string;
+        pass: number;
+        fail: number;
+        notRun: number;
+        remainingGapBp: number;
+      }>;
+      widenedVerifiedSurfaceIds: string[];
       verifiedSurfaceIds: string[];
       negativeSelfCheckCount: number;
       nonDestructiveReadOnly: true;
@@ -580,7 +612,7 @@ export interface ReadinessSuitePayload {
   summary: {
     allElevenGatesPassed: true;
     gateCount: 11;
-    verifiedChildReceiptCount: 20;
+    verifiedChildReceiptCount: 21;
     scorecardRowCount: 55;
     scorecardWeightSum: 100;
     lineage24SurfaceCount: 36;
@@ -649,6 +681,8 @@ export interface RunReadinessSuiteOptions {
   zygoteArtOracleCommittedOverride?: ZygoteArtOracleReceiptOutput;
   ctsVtsOracleDryRunOverride?: CtsVtsOracleReceiptOutput;
   ctsVtsOracleCommittedOverride?: CtsVtsOracleReceiptOutput;
+  ctsVtsWidenedEvidencePath?: string;
+  ctsVtsWidenedCommittedOverride?: CtsVtsWidenedReceipt;
   surfacesOverride?: readonly Lineage24DifferentialSurface[];
   surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
   logicalSectorBytesOverride?: number;
@@ -681,15 +715,23 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   },
   "L0.2-avb2-vbmeta-rollback": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    evidenceGates: [
+      "gateC_secureBootAvb2",
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle",
+    ],
     rationale:
-      "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim.",
+      "AVB 2.0 vbmeta_a/b RSA-2048 signature, SHA-256 partition descriptors, and monotonic rollback anti-downgrade proven in both aosp-oracle-harness Family 1 and crypto-sim. AND Gate K widened domain K8 verifies on a stock Android 17 Cuttlefish reference the vbmeta SHA-256 digest, AVB 1.x, unlocked=>orange verified-boot state consistency, and dm-verity enforcing; a locked green boot stays not-run.",
   },
   "L0.3-ab-boot-control-slot-fallback": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    evidenceGates: [
+      "gateC_secureBootAvb2",
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle",
+    ],
     rationale:
-      "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim.",
+      "Deterministic A/B boot_control 3->2->1->0 tries failover to slot b, mark_boot_successful, and Ed25519 awai_boot_state seal proven in oracle Family 2 and crypto-sim. AND Gate K widened domain K8 verifies on a stock Android 17 Cuttlefish reference the A/B slot suffix, ab_update, Virtual A/B, and the IBootControl HAL.",
   },
   "L0.4-ram-live-initramfs-boot": {
     category: "implementedInOracleOrQemu",
@@ -705,9 +747,12 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   // L1: GKI x86_64/aarch64 syscall W^X (-EACCES) & capability gating (4 surfaces)
   "L1.1-gki-x86_64-syscall-abi": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateD_aospOracleAndLineage24Matrix"],
+    evidenceGates: [
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle",
+    ],
     rationale:
-      "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3.",
+      "GKI x86_64 syscall dispatch and unknown-syscall -ENOSYS refusal verified in aosp-oracle-harness Family 3. AND Gate K widened domain K5 verifies on a stock Android 17 Cuttlefish reference the GKI android17 KMI release, x86_64 syscall ABI, erofs ro root, nosuid/nodev /data, hidepid /proc, and init core services from an unprivileged shell.",
   },
   "L1.2-gki-aarch64-syscall-parity": {
     category: "implementedInOracleOrQemu",
@@ -749,9 +794,13 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   },
   "L2.4-userdata-fscrypt-awai-wnfs": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
+    evidenceGates: [
+      "gateA_manifest",
+      "gateF_lineage24GapSurfaceVerifiers",
+      "gateK_ctsVtsDifferentialOracle",
+    ],
     rationale:
-      "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate.",
+      "Gate F proves fscrypt v2 HKDF + AES-256-GCM authenticated encryption, 3-tier KeyMint/Keystore2 hardware-backed Ed25519 attestation chain (ADR-0093 zero-secret custody), and WNFS DAG-CBOR CIDv1 block durability; physical 7735HS storage still requires owner gate. AND Gate K widened domain K9 verifies on a stock Android 17 Cuttlefish reference file-based encryption (ro.crypto.type=file, encrypted) with inlinecrypt /data.",
   },
 
   // L3: UEFI GOP & Radeon 680M Yellow Carp RDNA2 KMS/Vulkan display stack (3 surfaces)
@@ -827,9 +876,13 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   },
   "L5.4-credential-cards-keystore": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateC_secureBootAvb2", "gateD_aospOracleAndLineage24Matrix"],
+    evidenceGates: [
+      "gateC_secureBootAvb2",
+      "gateD_aospOracleAndLineage24Matrix",
+      "gateK_ctsVtsDifferentialOracle",
+    ],
     rationale:
-      "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim.",
+      "ADR-0093 Credential Cards keystore-bound Ed25519 attestation, raw-key export refusal, and zero-secret receipt guard proven in oracle Family 4 and crypto-sim. AND Gate K widened domain K9 verifies on a stock Android 17 Cuttlefish reference the Keystore2/KeyMint/RKP/Gatekeeper/SecureClock/SharedSecret HAL stack; hardware TEE key custody stays not-run.",
   },
 
   // L6: APK Signing Block v2 framing & DEX (035/039/041) verification (3 surfaces)
@@ -897,15 +950,23 @@ export const CANONICAL_LINEAGE24_SURFACE_CLASSIFICATIONS: Readonly<
   // L8: SystemServer (AMS/WMS/PMS/IMS/Power/Connectivity) & LineageOS 24 extensions (4 surfaces)
   "L8.1-ams-wms-window-lifecycle": {
     category: "implementedInOracleOrQemu",
-    evidenceGates: ["gateA_manifest", "gateF_lineage24GapSurfaceVerifiers"],
+    evidenceGates: [
+      "gateA_manifest",
+      "gateF_lineage24GapSurfaceVerifiers",
+      "gateK_ctsVtsDifferentialOracle",
+    ],
     rationale:
-      "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement.",
+      "Gate F proves Android init.rc service parsing, root/CAP_SYS_ADMIN refusal, five-way capability grant intersection, AMS Activity lifecycle FSM, and WMS anti-tapjacking overlay enforcement. AND Gate K widened domain K7 verifies on a stock Android 17 Cuttlefish reference the persistent system_server (UID 1000), WMS default display 0, and PMS system packages.",
   },
   "L8.2-pms-ims-power-connectivity": {
     category: "requiresPhysical7735hsOrThirdPartyReadback",
-    evidenceGates: ["gateA_manifest", "gateE_p5AcceptAndPhysicalHandoff"],
+    evidenceGates: [
+      "gateA_manifest",
+      "gateE_p5AcceptAndPhysicalHandoff",
+      "gateK_ctsVtsDifferentialOracle",
+    ],
     rationale:
-      "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback.",
+      "ACPI suspend/resume (I1) and battery/power management (I2) on AMD Ryzen 7 7735HS strictly require physical 7735HS hardware and third-party readback. Gate K widened domain K7 verifies PowerManager wakefulness and PMS on a stock Android 17 Cuttlefish reference only; physical I1/I2 stay owner-gated.",
   },
   "L8.3-lineage-sdk-trust-privacy": {
     category: "implementedInOracleOrQemu",
@@ -1763,7 +1824,10 @@ export function buildAndValidateLineage24ConformanceMatrix(
   ),
   liveOvmfSecureBootVerified: boolean = true,
   verifiedZygoteArtOracleSurfaceIds: ReadonlySet<string> = new Set(ZYGOTE_ART_ORACLE_SURFACE_IDS),
-  verifiedCtsVtsOracleSurfaceIds: ReadonlySet<string> = new Set(CTS_VTS_ORACLE_SURFACE_IDS),
+  verifiedCtsVtsOracleSurfaceIds: ReadonlySet<string> = new Set([
+    ...CTS_VTS_ORACLE_SURFACE_IDS,
+    ...CTS_VTS_WIDENED_SURFACE_IDS,
+  ]),
 ): Lineage24ConformanceMatrix {
   if (!Array.isArray(surfaces) || surfaces.length !== EXPECTED_LINEAGE24_SURFACE_COUNT) {
     throw new P5ReadinessSuiteError(
@@ -2573,6 +2637,39 @@ export async function run7735hsP5ReadinessSuite(
     },
   );
 
+  // Gate K widened domains K5-K9: separate child receipt measured on a stock
+  // Android 17 Cuttlefish reference (recorded image hash, unprivileged shell).
+  const ctsVtsWidenedEvidenceRel =
+    options.ctsVtsWidenedEvidencePath ?? DEFAULT_CTS_VTS_WIDENED_EVIDENCE_REL;
+  const ctsVtsWidenedRaw = readFileSync(resolve(repoRoot, ctsVtsWidenedEvidenceRel), "utf8");
+  assertNoSecretMaterialInReceipt(ctsVtsWidenedRaw);
+  const ctsVtsWidenedCommitted =
+    options.ctsVtsWidenedCommittedOverride ?? (JSON.parse(ctsVtsWidenedRaw) as CtsVtsWidenedReceipt);
+  let verifiedCtsVtsWidened: ReturnType<typeof verifyCtsVtsWidenedReceipt>;
+  try {
+    verifiedCtsVtsWidened = verifyCtsVtsWidenedReceipt(ctsVtsWidenedCommitted, {
+      repoRoot,
+      requireLiveExecution: true,
+    });
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new P5ReadinessSuiteError(
+      code === "ERR_RECEIPT_CID_MISMATCH" ? "ERR_CHILD_RECEIPT_CID_MISMATCH" : "ERR_CHILD_RECEIPT_INVALID",
+      `gateK_ctsVtsDifferentialOracle.widened: ${msg}`,
+    );
+  }
+  if (ctsVtsWidenedCommitted.baselineGateKReceiptCid !== ctsVtsOracleCommitted.receiptCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      "gateK_ctsVtsDifferentialOracle.widened: baselineGateKReceiptCid does not match the committed K1-K4 receipt.",
+    );
+  }
+  const gateKVerifiedSurfaceIds = new Set<string>([
+    ...verifiedCtsVtsCommitted.verifiedSurfaceIds,
+    ...verifiedCtsVtsWidened.verifiedLineage24SurfaceIds,
+  ]);
+
   // -------------------------------------------------------------------------
   // Gate D: tools/aosp-oracle-harness.mts + 36-Surface Conformance Matrix
   // -------------------------------------------------------------------------
@@ -2591,7 +2688,7 @@ export async function run7735hsP5ReadinessSuite(
     verifiedCuttlefishGuiCommitted.verifiedInteractiveGuiSurfaceIds,
     verifiedLiveOvmfSecbootCommitted.liveTrialsPassedCount === 3,
     verifiedZygoteArtCommitted.verifiedSurfaceIds,
-    verifiedCtsVtsCommitted.verifiedSurfaceIds,
+    gateKVerifiedSurfaceIds,
   );
 
   // -------------------------------------------------------------------------
@@ -2899,6 +2996,20 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
+    ctsVtsWidenedCommitted: {
+      gate: "K",
+      role: "cts-vts-widened-domains-committed-stock-cuttlefish-evidence",
+      toolOrArtifact: ctsVtsWidenedEvidenceRel,
+      receiptCid: ctsVtsWidenedCommitted.receiptCid,
+      receiptCidType: ctsVtsWidenedCommitted.receiptCidType,
+      dagCborSha256: ctsVtsWidenedCommitted.dagCborSha256,
+      dagCborByteLength: ctsVtsWidenedCommitted.dagCborByteLength,
+      evidenceLevel: ctsVtsWidenedCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
   };
 
   const payload: ReadinessSuitePayload = {
@@ -2948,6 +3059,8 @@ export async function run7735hsP5ReadinessSuite(
       zygoteArtOracleEvidenceSha256,
       ctsVtsOracleEvidencePath: ctsVtsOracleEvidenceRel,
       ctsVtsOracleEvidenceSha256,
+      ctsVtsWidenedEvidencePath: ctsVtsWidenedEvidenceRel,
+      ctsVtsWidenedEvidenceSha256: sha256Utf8(ctsVtsWidenedRaw),
     },
     childReceipts,
     gates: {
@@ -3180,7 +3293,24 @@ export async function run7735hsP5ReadinessSuite(
         greenCrossDefaultRouteAbsent: true,
         subsetDomainCount: 4,
         passedDomainCount: 4,
-        verifiedSurfaceIds: [...ctsVtsOracleCommitted.liveExecution.verifiedSurfaceIds],
+        widenedReceiptCid: ctsVtsWidenedCommitted.receiptCid,
+        widenedReferenceBuildId: ctsVtsWidenedCommitted.referenceImage!.buildId,
+        widenedReferenceSerial: ctsVtsWidenedCommitted.targetIdentity!.serial,
+        widenedDomainCount: 5,
+        widenedPassedDomainCount: ctsVtsWidenedCommitted.widenedDomains.passedDomainCount,
+        widenedFailedDomainCount: ctsVtsWidenedCommitted.widenedDomains.failedDomainCount,
+        widenedNotRunDomainCount: ctsVtsWidenedCommitted.widenedDomains.notRunDomainCount,
+        widenedCheckCounts: { ...ctsVtsWidenedCommitted.widenedDomains.checkCounts },
+        widenedPerDomain: ctsVtsWidenedCommitted.widenedDomains.domains.map((d) => ({
+          domainId: d.domainId,
+          status: d.status,
+          pass: d.counts.pass,
+          fail: d.counts.fail,
+          notRun: d.counts.notRun,
+          remainingGapBp: d.remainingGapBp,
+        })),
+        widenedVerifiedSurfaceIds: [...verifiedCtsVtsWidened.verifiedLineage24SurfaceIds],
+        verifiedSurfaceIds: [...gateKVerifiedSurfaceIds].sort(),
         negativeSelfCheckCount: ctsVtsOracleCommitted.negativeSelfChecks.count,
         nonDestructiveReadOnly: true,
         zeroPrivateKeyMaterialConfirmed: true,
@@ -3195,7 +3325,7 @@ export async function run7735hsP5ReadinessSuite(
     summary: {
       allElevenGatesPassed: true,
       gateCount: 11,
-      verifiedChildReceiptCount: 20,
+      verifiedChildReceiptCount: 21,
       scorecardRowCount: 55,
       scorecardWeightSum: 100,
       lineage24SurfaceCount: 36,
@@ -3222,14 +3352,13 @@ export async function run7735hsP5ReadinessSuite(
       liveZygoteArtNegativeRefusedCount:
         zygoteArtOracleCommitted.summary.dalvikVmNegativeRefusedCount,
       liveCtsVtsSubsetDomainsPassedCount: 4,
-      liveCtsVtsVerifiedSurfaceCount:
-        ctsVtsOracleCommitted.liveExecution.verifiedSurfaceIds.length,
+      liveCtsVtsVerifiedSurfaceCount: gateKVerifiedSurfaceIds.size,
       zeroPrivateKeyMaterialConfirmed: true,
       physicalScorePct: 0,
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
-    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 20 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle 4/4 covering Binder/SELinux/kotoba.grant, linker64/libc PT_TLS/namespaces, Zygote/ART/APK v2+v3, and SurfaceFlinger/WebView157/Green-Cross egress-off). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 21 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle 4/4 covering Binder/SELinux/kotoba.grant, linker64/libc PT_TLS/namespaces, Zygote/ART/APK v2+v3, and SurfaceFlinger/WebView157/Green-Cross egress-off, plus Gate K widened domains K5-K9 measured read-only on a stock Android 17 Cuttlefish reference with a recorded image hash, counted only where measured). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
   };
 
   assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
@@ -3374,6 +3503,7 @@ export function verify7735hsP5ReadinessReceipt(
     ["zygoteArtOracleCommitted", cr.zygoteArtOracleCommitted],
     ["ctsVtsOracleDryRun", cr.ctsVtsOracleDryRun],
     ["ctsVtsOracleCommitted", cr.ctsVtsOracleCommitted],
+    ["ctsVtsWidenedCommitted", cr.ctsVtsWidenedCommitted],
   ];
   for (const [name, child] of allChildEntries) {
     assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
@@ -3675,14 +3805,36 @@ export function verify7735hsP5ReadinessReceipt(
       `Committed Gate K CTS/VTS oracle evidence CID/SHA mismatch: receipt=${cr.ctsVtsOracleCommitted.receiptCid}, disk=${ctsVtsParsed.receiptCid}.`,
     );
   }
+  const widenedRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.ctsVtsWidenedEvidencePath),
+    "utf8",
+  );
+  const widenedParsed = JSON.parse(widenedRaw) as CtsVtsWidenedReceipt;
+  try {
+    verifyCtsVtsWidenedReceipt(widenedParsed, { repoRoot, requireLiveExecution: true });
+  } catch (err) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `verify.ctsVtsWidenedCommitted: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (
+    cr.ctsVtsWidenedCommitted?.receiptCid !== widenedParsed.receiptCid ||
+    receipt.sourceBindings.ctsVtsWidenedEvidenceSha256 !== sha256Utf8(widenedRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Gate K widened evidence CID/SHA mismatch: receipt=${String(cr.ctsVtsWidenedCommitted?.receiptCid)}, disk=${widenedParsed.receiptCid}.`,
+    );
+  }
   if (
     receipt.summary?.allElevenGatesPassed !== true ||
     receipt.summary.gateCount !== 11 ||
-    receipt.summary.verifiedChildReceiptCount !== 20
+    receipt.summary.verifiedChildReceiptCount !== EXPECTED_CHILD_RECEIPT_COUNT
   ) {
     throw new P5ReadinessSuiteError(
       "ERR_CHILD_RECEIPT_INVALID",
-      "Composite readiness summary must confirm allElevenGatesPassed=true, gateCount=11, and verifiedChildReceiptCount=20.",
+      "Composite readiness summary must confirm allElevenGatesPassed=true, gateCount=11, and verifiedChildReceiptCount=21.",
     );
   }
 

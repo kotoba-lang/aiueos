@@ -1,0 +1,596 @@
+{
+  "receiptCid": "bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y",
+  "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "dagCborSha256": "0f1b7e3831298e3aeb576bffca80a8a10c0c67aee16331a3c7285166c4cbc3ee",
+  "dagCborByteLength": 13416,
+  "schema": "aiueos.7735hs-cts-vts-widened-receipt.v1",
+  "cidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "gateId": "K",
+  "mode": "live-gad-cuttlefish",
+  "evidenceLevel": "cuttlefish",
+  "vmKind": "awai-vm-android",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "devicePassCounted": false,
+  "requiresOwnerPhysicalGate": true,
+  "nonDestructiveReadOnly": true,
+  "noDeviceFlashed": true,
+  "strictCompatBpUnchanged": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1052",
+    "KOTOBA-296"
+  ],
+  "baselineGateKReceiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
+  "gapSelection": {
+    "source": {
+      "repository": "kotoba-lang/kotoba-lang",
+      "checker": "scripts/check-aiueos-aosp-compat-oac.bb compute",
+      "ontologyPath": "lang/aiueos-aosp-compat-ontology.kotoba",
+      "ontologyCid": "bafyreiepuy5t7cmtvtzpubun23sy27zk6qbbl5kfjpre5spe3sqcx4h5bu",
+      "totalRemainingGapBp": 915,
+      "totalStrictCompatBp": 85
+    },
+    "rankedBy": "remaining-gap-bp-descending",
+    "domainIds": [
+      "K5",
+      "K6",
+      "K7",
+      "K8",
+      "K9"
+    ]
+  },
+  "targetIdentity": {
+    "sshHost": "gad",
+    "serial": "127.0.0.1:6521",
+    "productDevice": "vsoc_x86_64_only",
+    "buildRelease": "17",
+    "buildFingerprint": "generic/aosp_cf_x86_64_only_phone/vsoc_x86_64_only:17/CP4A.261205.010/17174557:userdebug/test-keys",
+    "cpuAbi": "x86_64",
+    "shellSecurityContext": "u:r:shell:s0",
+    "adbdRoot": false,
+    "verityMode": "enforcing"
+  },
+  "referenceImage": {
+    "buildId": "17174557",
+    "buildTarget": "aosp_cf_x86_64_only_phone-userdebug",
+    "fetchedImageSha256": {
+      "boot.img": "de4cdcedc551e1df77ef59277c413ab4cde146fe91b83ae60dc24de0c09f13cc",
+      "init_boot.img": "068c8e564612599efe1e7c00d720955c2c34845980c05269bfea472947de2b18",
+      "vendor_boot.img": "73704d384c33b8cada9d886584d6f61d5876ce30d8d56fc37bb27eef4b9a8932",
+      "vbmeta.img": "00f47402d15b83b77c427fc955301fb3e01efb73b4dc335ec0ac0acee4aff70b",
+      "vbmeta_system.img": "b5031f6791bbf7ab8214d58f01120ab664e4f847466d4170cbb2da3260eab368",
+      "super.img": "74265b16e46ca1309ddc4e8c3f9a12f54b658a0978c759bd74c8143fed15a7da"
+    },
+    "bootedImageSha256": {
+      "boot.img": "de4cdcedc551e1df77ef59277c413ab4cde146fe91b83ae60dc24de0c09f13cc",
+      "init_boot.img": "068c8e564612599efe1e7c00d720955c2c34845980c05269bfea472947de2b18",
+      "vendor_boot.img": "73704d384c33b8cada9d886584d6f61d5876ce30d8d56fc37bb27eef4b9a8932",
+      "vbmeta.img": "e131432efe3a4c1d3555c1df780e3ab85d5c35f6dafde0263d9a2e323c5b5cf5",
+      "vbmeta_system.img": "1c234b4cdf231e947528ce4ff11ec611a661902398010c8796ea07c87ba0e618",
+      "super.img": "74265b16e46ca1309ddc4e8c3f9a12f54b658a0978c759bd74c8143fed15a7da"
+    },
+    "changedByAssembly": [
+      "vbmeta.img",
+      "vbmeta_system.img"
+    ],
+    "systemImagesUnchangedFromFetch": true
+  },
+  "widenedDomains": {
+    "executed": true,
+    "domainCount": 5,
+    "passedDomainCount": 5,
+    "failedDomainCount": 0,
+    "notRunDomainCount": 0,
+    "checkCounts": {
+      "pass": 31,
+      "fail": 0,
+      "notRun": 7
+    },
+    "coveredRemainingGapBp": 355,
+    "passedRemainingGapBp": 355,
+    "verifiedLineage24SurfaceIds": [
+      "L1.1-gki-x86_64-syscall-abi",
+      "L8.1-ams-wms-window-lifecycle",
+      "L8.2-pms-ims-power-connectivity",
+      "L0.2-avb2-vbmeta-rollback",
+      "L0.3-ab-boot-control-slot-fallback",
+      "L5.4-credential-cards-keystore",
+      "L2.4-userdata-fscrypt-awai-wnfs"
+    ],
+    "domains": [
+      {
+        "domainId": "K5",
+        "title": "Linux/GKI syscall ABI, VFS and init (L3)",
+        "status": "pass",
+        "remainingGapBp": 110,
+        "gapSurfaces": [
+          {
+            "compatSurface": ":surface/l3-linux-syscall-compat",
+            "surfaceWeightBp": 45,
+            "strictCompatBp": 0,
+            "remainingGapBp": 45
+          },
+          {
+            "compatSurface": ":surface/l3-vfs-proc-sys-dev-fs",
+            "surfaceWeightBp": 35,
+            "strictCompatBp": 0,
+            "remainingGapBp": 35
+          },
+          {
+            "compatSurface": ":surface/l3-android-init-rc-netstack",
+            "surfaceWeightBp": 30,
+            "strictCompatBp": 0,
+            "remainingGapBp": 30
+          }
+        ],
+        "lineage24SurfaceIds": [
+          "L1.1-gki-x86_64-syscall-abi"
+        ],
+        "counts": {
+          "pass": 7,
+          "fail": 0,
+          "notRun": 3
+        },
+        "checks": [
+          {
+            "checkId": "k5-gki-kmi-release",
+            "result": "pass",
+            "expected": "uname -r matches <x.y.z>-android<N>- (GKI KMI release)",
+            "observed": "6.18.32-android17-5-g7db742ad9d16-ab16041044",
+            "reason": null
+          },
+          {
+            "checkId": "k5-syscall-abi-machine",
+            "result": "pass",
+            "expected": "uname -m == x86_64",
+            "observed": "x86_64",
+            "reason": null
+          },
+          {
+            "checkId": "k5-mmap-min-addr",
+            "result": "not-run",
+            "expected": "vm.mmap_min_addr >= 32768",
+            "observed": "unreadable",
+            "reason": "The unprivileged adb shell cannot read this sysctl (permission denied); reading it needs adb root, which this oracle never uses."
+          },
+          {
+            "checkId": "k5-aslr-full",
+            "result": "not-run",
+            "expected": "kernel.randomize_va_space == 2",
+            "observed": "unreadable",
+            "reason": "The unprivileged adb shell cannot read this sysctl (permission denied); reading it needs adb root, which this oracle never uses."
+          },
+          {
+            "checkId": "k5-kptr-restrict",
+            "result": "not-run",
+            "expected": "kernel.kptr_restrict >= 1",
+            "observed": "unreadable",
+            "reason": "The unprivileged adb shell cannot read this sysctl (permission denied); reading it needs adb root, which this oracle never uses."
+          },
+          {
+            "checkId": "k5-vfs-required-filesystems",
+            "result": "pass",
+            "expected": "/proc/filesystems lists erofs, f2fs, binder, selinuxfs, fuse, incremental-fs",
+            "observed": "all 6 present",
+            "reason": null
+          },
+          {
+            "checkId": "k5-root-erofs-ro",
+            "result": "pass",
+            "expected": "/ mounted erofs ro",
+            "observed": "erofs ro",
+            "reason": null
+          },
+          {
+            "checkId": "k5-data-nosuid-nodev",
+            "result": "pass",
+            "expected": "/data mounted nosuid,nodev",
+            "observed": "f2fs nosuid=true nodev=true",
+            "reason": null
+          },
+          {
+            "checkId": "k5-proc-hidepid",
+            "result": "pass",
+            "expected": "/proc mounted hidepid=invisible",
+            "observed": "hidepid=invisible",
+            "reason": null
+          },
+          {
+            "checkId": "k5-init-core-services-running",
+            "result": "pass",
+            "expected": "init.svc.servicemanager, init.svc.vold, init.svc.netd, init.svc.logd, init.svc.ueventd == running",
+            "observed": "init.svc.servicemanager=running init.svc.vold=running init.svc.netd=running init.svc.logd=running init.svc.ueventd=running",
+            "reason": null
+          }
+        ]
+      },
+      {
+        "domainId": "K6",
+        "title": "Treble VINTF and AIDL HALs (L5)",
+        "status": "pass",
+        "remainingGapBp": 85,
+        "gapSurfaces": [
+          {
+            "compatSurface": ":surface/l5-treble-vintf-aidl-infra",
+            "surfaceWeightBp": 30,
+            "strictCompatBp": 0,
+            "remainingGapBp": 30
+          },
+          {
+            "compatSurface": ":surface/l5-graphics-composer-audio-hal",
+            "surfaceWeightBp": 30,
+            "strictCompatBp": 0,
+            "remainingGapBp": 30
+          },
+          {
+            "compatSurface": ":surface/l5-connectivity-sensors-power-hal",
+            "surfaceWeightBp": 25,
+            "strictCompatBp": 0,
+            "remainingGapBp": 25
+          }
+        ],
+        "lineage24SurfaceIds": [],
+        "counts": {
+          "pass": 6,
+          "fail": 0,
+          "notRun": 0
+        },
+        "checks": [
+          {
+            "checkId": "k6-vintf-device-manifest-target-level",
+            "result": "pass",
+            "expected": "/vendor/etc/vintf/manifest.xml type=device target-level >= 202404",
+            "observed": "type-device=true target-level=202604",
+            "reason": null
+          },
+          {
+            "checkId": "k6-vintf-manifest-fragments",
+            "result": "pass",
+            "expected": "/vendor/etc/vintf/manifest/ has >= 1 XML fragment",
+            "observed": "6 fragments",
+            "reason": null
+          },
+          {
+            "checkId": "k6-framework-matrix-for-target-level",
+            "result": "pass",
+            "expected": "/system/etc/vintf carries compatibility_matrix.<target-level>.xml",
+            "observed": "compatibility_matrix.202604.xml present=true",
+            "reason": null
+          },
+          {
+            "checkId": "k6-aidl-hal-instance-count",
+            "result": "pass",
+            "expected": ">= 40 android.hardware.* AIDL HAL instances registered",
+            "observed": "71",
+            "reason": null
+          },
+          {
+            "checkId": "k6-graphics-composer-audio-hal",
+            "result": "pass",
+            "expected": "android.hardware.graphics.composer3.IComposer/default, android.hardware.graphics.allocator.IAllocator/default, android.hardware.audio.core.IModule/default",
+            "observed": "all 3 present",
+            "reason": null
+          },
+          {
+            "checkId": "k6-connectivity-sensors-power-hal",
+            "result": "pass",
+            "expected": "android.hardware.power.IPower/default, android.hardware.health.IHealth/default, android.hardware.sensors.ISensors/default, android.hardware.wifi.IWifi/default, android.hardware.thermal.IThermal/default",
+            "observed": "all 5 present",
+            "reason": null
+          }
+        ]
+      },
+      {
+        "domainId": "K7",
+        "title": "system_server AMS/WMS/PMS, system apps and LineageOS SDK (L8)",
+        "status": "pass",
+        "remainingGapBp": 70,
+        "gapSurfaces": [
+          {
+            "compatSurface": ":surface/l8-system-server-ams-wms-pms",
+            "surfaceWeightBp": 30,
+            "strictCompatBp": 0,
+            "remainingGapBp": 30
+          },
+          {
+            "compatSurface": ":surface/l8-lineageos24-sdk-extensions",
+            "surfaceWeightBp": 20,
+            "strictCompatBp": 0,
+            "remainingGapBp": 20
+          },
+          {
+            "compatSurface": ":surface/l8-aosp-system-apps-providers",
+            "surfaceWeightBp": 20,
+            "strictCompatBp": 0,
+            "remainingGapBp": 20
+          }
+        ],
+        "lineage24SurfaceIds": [
+          "L8.1-ams-wms-window-lifecycle",
+          "L8.2-pms-ims-power-connectivity"
+        ],
+        "counts": {
+          "pass": 5,
+          "fail": 0,
+          "notRun": 2
+        },
+        "checks": [
+          {
+            "checkId": "k7-ams-persistent-system-process",
+            "result": "pass",
+            "expected": "dumpsys activity processes lists *PERS* UID 1000 system",
+            "observed": "true",
+            "reason": null
+          },
+          {
+            "checkId": "k7-wms-default-display",
+            "result": "pass",
+            "expected": "dumpsys window displays lists mDisplayId=0",
+            "observed": "true",
+            "reason": null
+          },
+          {
+            "checkId": "k7-pms-system-packages",
+            "result": "pass",
+            "expected": "cmd package list packages -s >= 100",
+            "observed": "153",
+            "reason": null
+          },
+          {
+            "checkId": "k7-sdk-level",
+            "result": "pass",
+            "expected": "ro.build.version.sdk >= 37",
+            "observed": "37",
+            "reason": null
+          },
+          {
+            "checkId": "k7-power-manager-awake",
+            "result": "pass",
+            "expected": "dumpsys power mWakefulness=Awake",
+            "observed": "Awake",
+            "reason": null
+          },
+          {
+            "checkId": "k7-lineage-sdk-version",
+            "result": "not-run",
+            "expected": "ro.lineage.version set",
+            "observed": "empty on AOSP reference",
+            "reason": "The gad reference is AOSP Cuttlefish and carries no LineageOS SDK; a LineageOS 24 reference image is not available on gad, so this check cannot be measured here."
+          },
+          {
+            "checkId": "k7-lineage-platform-packages",
+            "result": "not-run",
+            "expected": ">= 1 org.lineageos.* package",
+            "observed": "0 packages on AOSP reference",
+            "reason": "The gad reference is AOSP Cuttlefish and carries no LineageOS SDK; a LineageOS 24 reference image is not available on gad, so this check cannot be measured here."
+          }
+        ]
+      },
+      {
+        "domainId": "K8",
+        "title": "AVB 2.0 verified boot and A/B OTA (L1)",
+        "status": "pass",
+        "remainingGapBp": 50,
+        "gapSurfaces": [
+          {
+            "compatSurface": ":surface/l1-avb2-verified-boot",
+            "surfaceWeightBp": 25,
+            "strictCompatBp": 0,
+            "remainingGapBp": 25
+          },
+          {
+            "compatSurface": ":surface/l1-ab-ota-recovery",
+            "surfaceWeightBp": 25,
+            "strictCompatBp": 0,
+            "remainingGapBp": 25
+          }
+        ],
+        "lineage24SurfaceIds": [
+          "L0.2-avb2-vbmeta-rollback",
+          "L0.3-ab-boot-control-slot-fallback"
+        ],
+        "counts": {
+          "pass": 8,
+          "fail": 0,
+          "notRun": 1
+        },
+        "checks": [
+          {
+            "checkId": "k8-ab-slot-suffix",
+            "result": "pass",
+            "expected": "ro.boot.slot_suffix in {_a, _b}",
+            "observed": "_a",
+            "reason": null
+          },
+          {
+            "checkId": "k8-ab-update",
+            "result": "pass",
+            "expected": "ro.build.ab_update=true",
+            "observed": "true",
+            "reason": null
+          },
+          {
+            "checkId": "k8-virtual-ab",
+            "result": "pass",
+            "expected": "ro.virtual_ab.enabled=true",
+            "observed": "true",
+            "reason": null
+          },
+          {
+            "checkId": "k8-boot-control-hal",
+            "result": "pass",
+            "expected": "android.hardware.boot.IBootControl/default registered",
+            "observed": "true",
+            "reason": null
+          },
+          {
+            "checkId": "k8-vbmeta-digest-sha256",
+            "result": "pass",
+            "expected": "ro.boot.vbmeta.digest is 64 hex and hash_alg=sha256",
+            "observed": "digest-hex64=true hash_alg=sha256",
+            "reason": null
+          },
+          {
+            "checkId": "k8-avb-version-1x",
+            "result": "pass",
+            "expected": "ro.boot.vbmeta.avb_version is 1.x",
+            "observed": "1.2",
+            "reason": null
+          },
+          {
+            "checkId": "k8-verified-boot-state-consistency",
+            "result": "pass",
+            "expected": "unlocked => orange/unlocked; locked => green|yellow/locked",
+            "observed": "locked=0 state=orange device_state=unlocked",
+            "reason": null
+          },
+          {
+            "checkId": "k8-dm-verity-enforcing",
+            "result": "pass",
+            "expected": "ro.boot.veritymode in {enforcing, eio}",
+            "observed": "enforcing",
+            "reason": null
+          },
+          {
+            "checkId": "k8-locked-green-boot",
+            "result": "not-run",
+            "expected": "locked device boots green",
+            "observed": "locked=0 state=orange",
+            "reason": "The gad reference boots unlocked (ro.boot.flash.locked=0); measuring a locked green boot needs a flash-lock, which this read-only oracle never does."
+          }
+        ]
+      },
+      {
+        "domainId": "K9",
+        "title": "Keystore2/KeyMint and Ashmem/DMA-BUF (L4)",
+        "status": "pass",
+        "remainingGapBp": 40,
+        "gapSurfaces": [
+          {
+            "compatSurface": ":surface/l4-keystore-keymint-trusty",
+            "surfaceWeightBp": 20,
+            "strictCompatBp": 0,
+            "remainingGapBp": 20
+          },
+          {
+            "compatSurface": ":surface/l4-ashmem-dmabuf-shared-mem",
+            "surfaceWeightBp": 20,
+            "strictCompatBp": 0,
+            "remainingGapBp": 20
+          }
+        ],
+        "lineage24SurfaceIds": [
+          "L5.4-credential-cards-keystore",
+          "L2.4-userdata-fscrypt-awai-wnfs"
+        ],
+        "counts": {
+          "pass": 5,
+          "fail": 0,
+          "notRun": 1
+        },
+        "checks": [
+          {
+            "checkId": "k9-keystore2-keymint-stack",
+            "result": "pass",
+            "expected": "android.system.keystore2.IKeystoreService/default, android.hardware.security.keymint.IKeyMintDevice/default, android.hardware.security.keymint.IRemotelyProvisionedComponent/default, android.hardware.gatekeeper.IGatekeeper/default, android.hardware.security.secureclock.ISecureClock/default, android.hardware.security.sharedsecret.ISharedSecret/default",
+            "observed": "all 6 present",
+            "reason": null
+          },
+          {
+            "checkId": "k9-file-based-encryption",
+            "result": "pass",
+            "expected": "ro.crypto.type=file and ro.crypto.state=encrypted",
+            "observed": "type=file state=encrypted",
+            "reason": null
+          },
+          {
+            "checkId": "k9-data-inlinecrypt",
+            "result": "pass",
+            "expected": "/data mounted with inlinecrypt",
+            "observed": "inlinecrypt=true",
+            "reason": null
+          },
+          {
+            "checkId": "k9-dmabuf-system-heap",
+            "result": "pass",
+            "expected": "/dev/dma_heap/system present",
+            "observed": "system, system-uncached",
+            "reason": null
+          },
+          {
+            "checkId": "k9-ashmem-device",
+            "result": "pass",
+            "expected": "/dev/ashmem present",
+            "observed": "/dev/ashmem",
+            "reason": null
+          },
+          {
+            "checkId": "k9-hardware-tee-key-custody",
+            "result": "not-run",
+            "expected": "KeyMint keys held by a hardware TEE",
+            "observed": "virtual Cuttlefish KeyMint",
+            "reason": "Cuttlefish KeyMint runs as a virtual TA; hardware TEE key custody can only be measured on the physical 7735HS behind the owner gate (KOTOBA-296)."
+          }
+        ]
+      }
+    ]
+  },
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 8,
+    "checks": [
+      {
+        "checkId": "wneg-01-reject-physical-adb-serial",
+        "expectedErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "actualErrorCode": "ERR_FORBIDDEN_ADB_SERIAL",
+        "passed": true
+      },
+      {
+        "checkId": "wneg-02-reject-root-adb-shell",
+        "expectedErrorCode": "ERR_SELINUX_CONTEXT_INVALID",
+        "actualErrorCode": "ERR_SELINUX_CONTEXT_INVALID",
+        "passed": true
+      },
+      {
+        "checkId": "wneg-03-reject-non-android-17",
+        "expectedErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "actualErrorCode": "ERR_CUTTLEFISH_RELEASE_MISMATCH",
+        "passed": true
+      },
+      {
+        "checkId": "wneg-04-reject-unrecorded-reference-image",
+        "expectedErrorCode": "ERR_REFERENCE_IMAGE_UNRECORDED",
+        "actualErrorCode": "ERR_REFERENCE_IMAGE_UNRECORDED",
+        "passed": true
+      },
+      {
+        "checkId": "wneg-05-reject-non-gki-kernel-release",
+        "expectedErrorCode": "ERR_WIDENED_CHECK_FAILED",
+        "actualErrorCode": "ERR_WIDENED_CHECK_FAILED",
+        "passed": true
+      },
+      {
+        "checkId": "wneg-06-reject-dm-verity-disabled",
+        "expectedErrorCode": "ERR_WIDENED_CHECK_FAILED",
+        "actualErrorCode": "ERR_WIDENED_CHECK_FAILED",
+        "passed": true
+      },
+      {
+        "checkId": "wneg-07-reject-not-run-counted-as-pass",
+        "expectedErrorCode": "ERR_WIDENED_COUNT_INFLATION",
+        "actualErrorCode": "ERR_WIDENED_COUNT_INFLATION",
+        "passed": true
+      },
+      {
+        "checkId": "wneg-08-reject-not-run-without-reason",
+        "expectedErrorCode": "ERR_WIDENED_NOT_RUN_WITHOUT_REASON",
+        "actualErrorCode": "ERR_WIDENED_NOT_RUN_WITHOUT_REASON",
+        "passed": true
+      }
+    ]
+  },
+  "note": "Gate K widened CTS/VTS domains measured read-only on a stock Android 17 Cuttlefish (127.0.0.1:6521, build 17174557, unprivileged shell, verity enforcing): K5 pass 7/0/3, K6 pass 6/0/0, K7 pass 5/0/2, K8 pass 8/0/1, K9 pass 5/0/1 (pass/fail/not-run; not-run is never counted). Reference-only evidence: AIUEOS strict-compat-bp is unchanged, physicalScorePct=0, strictHardwareVerified=false, devicePassCounted=false, requiresOwnerPhysicalGate=true (KOTOBA-296)."
+}

@@ -1,4 +1,4 @@
-<!-- Generated from ontology/aiueos-7735hs-sonzai.kotoba (bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u) and ontology/aiueos-aosp-compat-sonzai.kotoba (bafyreifk4wrdb32cizxfwjyguvu2jtcn3ywzaumm77rh2e5gzatxhotrvu); DO NOT EDIT BY HAND. -->
+<!-- Generated from ontology/aiueos-7735hs-sonzai.kotoba (bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u) and ontology/aiueos-aosp-compat-sonzai.kotoba (bafyreibovzeyqnta3vajqn3bhgy4x7ciosmdvqsrrhrjosg2yf55mxl3cy); DO NOT EDIT BY HAND. -->
 # AIUEOS 7735HS x LineageOS 24 OaC-Driven Architecture (`kotoba/oac/v1` + `kotoba.sonzai/v1`)
 
 > Generated deterministically by [`tools/sonzai-aiueos-codegen.mts`](../tools/sonzai-aiueos-codegen.mts). Do **not** edit by hand; regenerate via `node tools/sonzai-aiueos-codegen.mts --write` and verify drift-free parity with `node tools/sonzai-aiueos-codegen.mts --check`.
@@ -8,7 +8,7 @@
 | Module | File | DAG-CBOR Bytes | Ontology CID (`:cid/ontology`) | Schema |
 |---|---|---:|---|---|
 | `aiueos.7735hs.sonzai` | [`ontology/aiueos-7735hs-sonzai.kotoba`](../ontology/aiueos-7735hs-sonzai.kotoba) | 39284 | `bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u` | `kotoba/oac/v1` / `kotoba.sonzai/v1` |
-| `aiueos.aosp.compat.sonzai` | [`ontology/aiueos-aosp-compat-sonzai.kotoba`](../ontology/aiueos-aosp-compat-sonzai.kotoba) | 67451 | `bafyreifk4wrdb32cizxfwjyguvu2jtcn3ywzaumm77rh2e5gzatxhotrvu` | `kotoba/oac/v1` / `kotoba.sonzai/v1` |
+| `aiueos.aosp.compat.sonzai` | [`ontology/aiueos-aosp-compat-sonzai.kotoba`](../ontology/aiueos-aosp-compat-sonzai.kotoba) | 69563 | `bafyreibovzeyqnta3vajqn3bhgy4x7ciosmdvqsrrhrjosg2yf55mxl3cy` | `kotoba/oac/v1` / `kotoba.sonzai/v1` |
 
 Generated Config Parity SHA-256:
 - `distributions/7735hs-lineageos24/profile.json`: `a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1`
@@ -26,7 +26,7 @@ Generated Config Parity SHA-256:
 
 ---
 
-## 3. 11-Gate P5 Readiness Suite Traceability Matrix (Gates A–K, 20 Child Receipts)
+## 3. 11-Gate P5 Readiness Suite Traceability Matrix (Gates A–K, 21 Child Receipts)
 
 | Gate | Key | Action (`Data != Authority`) | Tool | Expected CID Type | Evidence Levels | Child Receipts | Sample Fail-Closed Codes |
 |---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Generated Config Parity SHA-256:
 | **Gate H** | `gateH_cuttlefishInteractiveGui` | `:action/run-gate-h` | `tools/verify-cuttlefish-interactive-gui.mts` | `:cid/p5-7735hs-cuttlefish-gui-live-receipt` | `cuttlefish` | `cuttlefishGuiDryRun, cuttlefishGuiCommitted` | `ERR_FORBIDDEN_ADB_SERIAL, ERR_FORBIDDEN_PHYSICAL_HOST, ERR_CUTTLEFISH_DEVICE_MISMATCH, ERR_CUTTLEFISH_RELEASE_MISMATCH` |
 | **Gate I** | `gateI_liveOvmfSecureBoot` | `:action/run-gate-i` | `tools/verify-live-ovmf-secureboot.mts` | `:cid/p5-7735hs-live-ovmf-secureboot-receipt` | `qemu` | `liveOvmfSecureBootDryRun, liveOvmfSecureBootCommitted` | `ERR_INVALID_PE32PLUS_IMAGE, ERR_POSITIVE_SIGNED_TRIAL_FAILED, ERR_NEGATIVE_TRIAL_EXECUTED_UNEXPECTEDLY, ERR_NEGATIVE_TRIAL_MISSING_REFUSAL_EVIDENCE` |
 | **Gate J** | `gateJ_zygoteArtDexOracle` | `:action/run-gate-j` | `tools/verify-zygote-art-dex-oracle.mts` | `:cid/p5-7735hs-zygote-art-oracle-receipt` | `cuttlefish` | `zygoteArtOracleDryRun, zygoteArtOracleCommitted` | `ERR_ZYGOTE_TOPOLOGY_INVALID, ERR_ZYGOTE_CAPABILITY_ESCALATION, ERR_APP_PROCESS_ELF_INVALID, ERR_DALVIKVM_PARITY_MISMATCH` |
-| **Gate K** | `gateK_ctsVtsDifferentialOracle` | `:action/run-gate-k` | `tools/verify-cts-vts-differential-oracle.mts` | `:cid/p5-7735hs-cts-vts-oracle-receipt` | `cuttlefish` | `ctsVtsOracleDryRun, ctsVtsOracleCommitted` | `ERR_FORBIDDEN_ADB_SERIAL, ERR_CUTTLEFISH_DEVICE_MISMATCH, ERR_CUTTLEFISH_RELEASE_MISMATCH, ERR_SELINUX_NOT_ENFORCING` |
+| **Gate K** | `gateK_ctsVtsDifferentialOracle` | `:action/run-gate-k` | `tools/verify-cts-vts-differential-oracle.mts` | `:cid/p5-7735hs-cts-vts-oracle-receipt` | `cuttlefish` | `ctsVtsOracleDryRun, ctsVtsOracleCommitted, ctsVtsWidenedCommitted` | `ERR_FORBIDDEN_ADB_SERIAL, ERR_CUTTLEFISH_DEVICE_MISMATCH, ERR_CUTTLEFISH_RELEASE_MISMATCH, ERR_SELINUX_NOT_ENFORCING` |
 
 ### 3.1 Non-Destructive Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight (Zero NVMe Writes)
 
@@ -59,17 +59,17 @@ Generated Config Parity SHA-256:
 | # | Surface ID | Layer | Category | Evidence Gates | Scorecard Rows | Physical Score % |
 |---:|---|---|---|---|---|---:|
 | 1 | `L0.1-uefi-secure-boot-keys` | `L0` | `implementedInOracleOrQemu` | `gateA_manifest, gateC_secureBootAvb2, gateI_liveOvmfSecureBoot` | `A1, G1, G5` | `0` |
-| 2 | `L0.2-avb2-vbmeta-rollback` | `L0` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix` | `G1, H1` | `0` |
-| 3 | `L0.3-ab-boot-control-slot-fallback` | `L0` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix` | `H1, H2, H3` | `0` |
+| 2 | `L0.2-avb2-vbmeta-rollback` | `L0` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix, gateK_ctsVtsDifferentialOracle` | `G1, H1` | `0` |
+| 3 | `L0.3-ab-boot-control-slot-fallback` | `L0` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix, gateK_ctsVtsDifferentialOracle` | `H1, H2, H3` | `0` |
 | 4 | `L0.4-ram-live-initramfs-boot` | `L0` | `implementedInOracleOrQemu` | `gateB_liveQemu, gateF_lineage24GapSurfaceVerifiers, gateK_ctsVtsDifferentialOracle` | `A1, A3, A4, A5, H3` | `0` |
-| 5 | `L1.1-gki-x86_64-syscall-abi` | `L1` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix` | `A1, G2` | `0` |
+| 5 | `L1.1-gki-x86_64-syscall-abi` | `L1` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix, gateK_ctsVtsDifferentialOracle` | `A1, G2` | `0` |
 | 6 | `L1.2-gki-aarch64-syscall-parity` | `L1` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix` | `G2` | `0` |
 | 7 | `L1.3-wx-mmap-mprotect-eacces` | `L1` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix` | `G2` | `0` |
 | 8 | `L1.4-capability-gate-eperm` | `L1` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix` | `G2, G4` | `0` |
 | 9 | `L2.1-nvme-512e-sector-geometry` | `L2` | `implementedInOracleOrQemu` | `gateA_manifest, gateB_liveQemu, gateE_p5AcceptAndPhysicalHandoff` | `F1` | `0` |
 | 10 | `L2.2-gpt-14-partition-ab-table` | `L2` | `implementedInOracleOrQemu` | `gateA_manifest, gateB_liveQemu, gateE_p5AcceptAndPhysicalHandoff` | `F1, A3, H1` | `0` |
 | 11 | `L2.3-dm-verity-super-ro` | `L2` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers` | `F2, G1` | `0` |
-| 12 | `L2.4-userdata-fscrypt-awai-wnfs` | `L2` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers` | `F2, F5, G3, H4` | `0` |
+| 12 | `L2.4-userdata-fscrypt-awai-wnfs` | `L2` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers, gateK_ctsVtsDifferentialOracle` | `F2, F5, G3, H4` | `0` |
 | 13 | `L3.1-uefi-gop-preboot-framebuffer` | `L3` | `implementedInOracleOrQemu` | `gateB_liveQemu, gateE_p5AcceptAndPhysicalHandoff` | `A1` | `0` |
 | 14 | `L3.2-yellow-carp-12-blobs-firmware` | `L3` | `requiresPhysical7735hsOrThirdPartyReadback` | `gateA_manifest, gateE_p5AcceptAndPhysicalHandoff` | `A1, A2` | `0` |
 | 15 | `L3.3-rdna2-kms-drm-vulkan-output` | `L3` | `requiresPhysical7735hsOrThirdPartyReadback` | `gateA_manifest, gateE_p5AcceptAndPhysicalHandoff` | `A2, I3, I4` | `0` |
@@ -79,15 +79,15 @@ Generated Config Parity SHA-256:
 | 19 | `L5.1-binder-parcel-ipc-framing` | `L5` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix, gateK_ctsVtsDifferentialOracle` | `G2` | `0` |
 | 20 | `L5.2-selinux-enforcing-baseline` | `L5` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix, gateK_ctsVtsDifferentialOracle` | `G2, G4` | `0` |
 | 21 | `L5.3-kotoba-grant-default-deny` | `L5` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix, gateK_ctsVtsDifferentialOracle` | `G4, D7` | `0` |
-| 22 | `L5.4-credential-cards-keystore` | `L5` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix` | `B1, B2, B3, G5` | `0` |
+| 22 | `L5.4-credential-cards-keystore` | `L5` | `implementedInOracleOrQemu` | `gateC_secureBootAvb2, gateD_aospOracleAndLineage24Matrix, gateK_ctsVtsDifferentialOracle` | `B1, B2, B3, G5` | `0` |
 | 23 | `L6.1-apk-sig-block-v2-framing` | `L6` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix, gateJ_zygoteArtDexOracle, gateK_ctsVtsDifferentialOracle` | `G1` | `0` |
 | 24 | `L6.2-dex-035-039-041-adler32` | `L6` | `implementedInOracleOrQemu` | `gateD_aospOracleAndLineage24Matrix, gateJ_zygoteArtDexOracle, gateK_ctsVtsDifferentialOracle` | `G1, G2` | `0` |
 | 25 | `L6.3-art-kotoba-isolation-boundary` | `L6` | `implementedInOracleOrQemu` | `gateA_manifest, gateD_aospOracleAndLineage24Matrix, gateF_lineage24GapSurfaceVerifiers, gateJ_zygoteArtDexOracle, gateK_ctsVtsDifferentialOracle` | `G2, E7` | `0` |
 | 26 | `L7.1-surfaceflinger-wayland-hwc` | `L7` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers, gateK_ctsVtsDifferentialOracle` | `C2, C3, C4, C5, C10` | `0` |
 | 27 | `L7.2-input-kbd-pointer-ime-jp` | `L7` | `implementedInOracleOrQemu` | `gateA_manifest, gateG_uiShellHeadlessContracts, gateH_cuttlefishInteractiveGui` | `D1, D2, D3, D4, D5, D6` | `0` |
 | 28 | `L7.3-clipboard-dnd-a11y-scaling` | `L7` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers` | `D7, D8, I5, I6, I7, I8` | `0` |
-| 29 | `L8.1-ams-wms-window-lifecycle` | `L8` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers` | `C1, C2, C3, C4, C5, C7` | `0` |
-| 30 | `L8.2-pms-ims-power-connectivity` | `L8` | `requiresPhysical7735hsOrThirdPartyReadback` | `gateA_manifest, gateE_p5AcceptAndPhysicalHandoff` | `C8, C9, I1, I2` | `0` |
+| 29 | `L8.1-ams-wms-window-lifecycle` | `L8` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers, gateK_ctsVtsDifferentialOracle` | `C1, C2, C3, C4, C5, C7` | `0` |
+| 30 | `L8.2-pms-ims-power-connectivity` | `L8` | `requiresPhysical7735hsOrThirdPartyReadback` | `gateA_manifest, gateE_p5AcceptAndPhysicalHandoff, gateK_ctsVtsDifferentialOracle` | `C8, C9, I1, I2` | `0` |
 | 31 | `L8.3-lineage-sdk-trust-privacy` | `L8` | `implementedInOracleOrQemu` | `gateA_manifest, gateF_lineage24GapSurfaceVerifiers` | `G4, C7, C8` | `0` |
 | 32 | `L8.4-seedvault-lineage-updater` | `L8` | `implementedInOracleOrQemu` | `gateA_manifest, gateC_secureBootAvb2, gateF_lineage24GapSurfaceVerifiers` | `H1, H2, H4` | `0` |
 | 33 | `L9.1-awai-home-meiji-shell` | `L9` | `implementedInOracleOrQemu` | `gateA_manifest, gateG_uiShellHeadlessContracts, gateH_cuttlefishInteractiveGui` | `C1, C7, C8, C9, C10` | `0` |
