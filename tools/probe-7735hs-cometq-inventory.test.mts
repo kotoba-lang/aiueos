@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -8,13 +8,19 @@ import test from "node:test";
 import {
   COMETQ_INVENTORY_RECEIPT_CID_TYPE,
   COMETQ_INVENTORY_RECEIPT_SCHEMA,
+  COMETQ_OWNER_INVENTORY_INPUT_SCHEMA,
+  COMETQ_OWNER_INVENTORY_REQUIRED_10_FIELDS,
+  COMETQ_OWNER_INVENTORY_SCHEMA_REL,
+  COMETQ_OWNER_INVENTORY_TEMPLATE_REL,
   CometQInventoryError,
   EXPECTED_7735HS_ABI,
   EXPECTED_7735HS_DEVICE_CLASS,
   EXPECTED_7735HS_DEVICE_ID,
   assertForbiddenTokensAbsentFromInventoryReceipt,
+  buildCometQOwnerInventoryTemplate,
   evaluateCometQDeviceAccessRule8,
   evaluateOwned7735hsRule1PreFlight,
+  loadAndParseCometQOwnerInventoryFile,
   parseCometQInventoryCliArgs,
   runCometQInventoryPreFlight,
   verifyCometQInventoryReceipt,
@@ -386,4 +392,153 @@ test("committed Comet Q Rule (1)/(8) live pre-flight receipt passes CIDv1, zero-
   );
   assert.equal(legacyVerified.verified, true);
   assert.equal(legacyVerified.status, "blocked-unverified-inventory");
+});
+
+test("Comet Q 10-field owner inventory schema & template stay in sync, refuse tampered inputs, and evaluate fail-closed", () => {
+  const templatePath = resolve(REPO_ROOT, COMETQ_OWNER_INVENTORY_TEMPLATE_REL);
+  const schemaPath = resolve(REPO_ROOT, COMETQ_OWNER_INVENTORY_SCHEMA_REL);
+  const committedTemplateRaw = readFileSync(templatePath, "utf8");
+  const expectedTemplateRaw = `${JSON.stringify(buildCometQOwnerInventoryTemplate(REPO_ROOT), null, 2)}\n`;
+  assert.equal(committedTemplateRaw, expectedTemplateRaw);
+
+  const schemaJson = JSON.parse(readFileSync(schemaPath, "utf8")) as {
+    $schema: string;
+    additionalProperties: boolean;
+    properties: Record<string, { const?: unknown }>;
+  };
+  assert.equal(schemaJson.$schema, "https://json-schema.org/draft/2020-12/schema");
+  assert.equal(schemaJson.additionalProperties, false);
+  assert.equal(schemaJson.properties.schema.const, COMETQ_OWNER_INVENTORY_INPUT_SCHEMA);
+  assert.equal(schemaJson.properties.logicalSectorBytes.const, 512);
+  assert.equal(schemaJson.properties.vmKind.const, "awai-vm-android");
+  assert.equal(schemaJson.properties.physicalScorePct.const, 0);
+  assert.equal(schemaJson.properties.strictHardwareVerified.const, false);
+  assert.equal(schemaJson.properties.requiresOwnerPhysicalGate.const, true);
+
+  const cliTemplate = execFileSync(process.execPath, [PROBE_SCRIPT, "--emit-owner-template"], {
+    encoding: "utf8",
+  });
+  assert.equal(cliTemplate, expectedTemplateRaw);
+
+  const emptyRunOut = execFileSync(
+    process.execPath,
+    [PROBE_SCRIPT, "--mode", "dry-run", "--inventory-file", templatePath],
+    { encoding: "utf8" },
+  );
+  const emptyReceipt = JSON.parse(emptyRunOut) as CometQInventoryReceiptOutput;
+  assert.equal(emptyReceipt.status, "blocked-unverified-inventory");
+  assert.equal(emptyReceipt.admissibleForPhysicalFlash, false);
+  assert.equal(emptyReceipt.summary.missingOrUnverifiedFieldCount, 10);
+  assert.deepEqual(
+    emptyReceipt.summary.missingOrUnverifiedFields,
+    [...COMETQ_OWNER_INVENTORY_REQUIRED_10_FIELDS],
+  );
+  assert.equal(emptyReceipt.physicalScorePct, 0);
+  assert.equal(emptyReceipt.strictHardwareVerified, false);
+  assert.equal(emptyReceipt.requiresOwnerPhysicalGate, true);
+
+  const tmpDir = mkdtempSync(join(tmpdir(), "aiueos-cometq-owner-"));
+  try {
+    const fixedNow = new Date("2026-12-16T00:00:00.000Z");
+    const ts = fixedNow.toISOString();
+    const serialSha = "1".repeat(64);
+    const imageSha = "2".repeat(64);
+    const valid = buildCometQOwnerInventoryTemplate(REPO_ROOT);
+    valid.compatibilityVerified = true;
+    valid.imageSha256 = imageSha;
+    valid.rollbackPathVerified = true;
+    valid.targetDeviceConfirmed = true;
+    valid.observedAt = ts;
+    valid.deviceAccess.observedAt = ts;
+    valid.deviceAccess.inventory.inventoryId = EXPECTED_7735HS_DEVICE_ID;
+    valid.deviceAccess.inventory.inventoriedAt = ts;
+    valid.deviceAccess.inventory.serialSha256 = serialSha;
+    valid.deviceAccess.inventory.imageSha256 = imageSha;
+    valid.deviceAccess.observed.serialSha256 = serialSha;
+    valid.deviceAccess.observed.imageSha256 = imageSha;
+
+    const validPath = join(tmpDir, "valid-owner.json");
+    writeFileSync(validPath, `${JSON.stringify(valid, null, 2)}\n`, "utf8");
+    const validOut = execFileSync(
+      process.execPath,
+      [PROBE_SCRIPT, "--mode", "dry-run", "--inventory-file", validPath],
+      { encoding: "utf8" },
+    );
+    const validReceipt = JSON.parse(validOut) as CometQInventoryReceiptOutput;
+    assert.equal(validReceipt.status, "preflight-admissible-proposal-only");
+    assert.equal(validReceipt.admissibleForPhysicalFlash, true);
+    assert.equal(validReceipt.liveEvaluation.evaluation.authority, "assessment-only");
+    assert.equal(validReceipt.liveEvaluation.evaluation.proposalOnly, true);
+    assert.equal(validReceipt.physicalScorePct, 0);
+    assert.equal(validReceipt.strictHardwareVerified, false);
+    assert.equal(validReceipt.requiresOwnerPhysicalGate, true);
+
+    const writeAndExpectError = (name: string, obj: unknown, code: string): void => {
+      const p = join(tmpDir, `${name}.json`);
+      writeFileSync(p, JSON.stringify(obj), "utf8");
+      assertInventoryError(() => loadAndParseCometQOwnerInventoryFile(p, fixedNow, REPO_ROOT), code);
+    };
+
+    writeAndExpectError("unknown-key", { ...valid, extraKey: true }, "ERR_OWNER_INVENTORY_UNKNOWN_KEY");
+    writeAndExpectError("wrong-schema", { ...valid, schema: "wrong.v1" }, "ERR_OWNER_INVENTORY_INVALID_SCHEMA");
+    {
+      const pemPath = join(tmpDir, "pem-secret.json");
+      const pemHeader = ["-----BEGIN", "PRIVATE", "KEY-----"].join(" ");
+      writeFileSync(
+        pemPath,
+        JSON.stringify({ ...valid, deviceRegistryId: pemHeader }),
+        "utf8",
+      );
+      assert.throws(
+        () => loadAndParseCometQOwnerInventoryFile(pemPath, fixedNow, REPO_ROOT),
+        /PEM_PRIVATE_KEY_HEADER/,
+      );
+    }
+    writeAndExpectError("4kn", { ...valid, logicalSectorBytes: 4096 }, "ERR_SECTOR_SIZE_NOT_512E");
+    writeAndExpectError("linux-vm", { ...valid, vmKind: "awai-vm-linux" }, "ERR_FORBIDDEN_TOKEN_IN_RECEIPT");
+    writeAndExpectError("bad-vm-kind", { ...valid, vmKind: "unknown-vm" }, "ERR_RETIRED_LINUX_VM_PREMISE");
+    writeAndExpectError("score-1", { ...valid, physicalScorePct: 1 }, "ERR_PHYSICAL_GATE_VIOLATION");
+    writeAndExpectError("strict-hw", { ...valid, strictHardwareVerified: true }, "ERR_PHYSICAL_GATE_VIOLATION");
+    writeAndExpectError(
+      "skip-owner",
+      { ...valid, requiresOwnerPhysicalGate: false },
+      "ERR_PHYSICAL_GATE_VIOLATION",
+    );
+
+    const serialMismatch = structuredClone(valid);
+    serialMismatch.deviceAccess.observed.serialSha256 = "9".repeat(64);
+    const mismatchPath = join(tmpDir, "serial-mismatch.json");
+    writeFileSync(mismatchPath, JSON.stringify(serialMismatch), "utf8");
+    const mismatchEval = evaluateOwned7735hsRule1PreFlight(
+      loadAndParseCometQOwnerInventoryFile(mismatchPath, fixedNow, REPO_ROOT),
+      fixedNow,
+    );
+    assert.equal(mismatchEval.status, "blocked-unverified-inventory");
+    assert.ok(mismatchEval.blockCodes.includes("ERR_INVENTORY_SERIAL_UNVERIFIED"));
+
+    const stale = structuredClone(valid);
+    stale.observedAt = "2026-12-15T22:00:00.000Z";
+    stale.deviceAccess.observedAt = "2026-12-15T22:00:00.000Z";
+    const stalePath = join(tmpDir, "stale.json");
+    writeFileSync(stalePath, JSON.stringify(stale), "utf8");
+    const staleEval = evaluateOwned7735hsRule1PreFlight(
+      loadAndParseCometQOwnerInventoryFile(stalePath, fixedNow, REPO_ROOT),
+      fixedNow,
+    );
+    assert.equal(staleEval.status, "blocked-unverified-inventory");
+    assert.ok(staleEval.blockCodes.includes("ERR_STALE_INVENTORY_OBSERVATION"));
+
+    const future = structuredClone(valid);
+    future.deviceAccess.inventory.inventoriedAt = "2026-12-16T02:00:00.000Z";
+    const futurePath = join(tmpDir, "future.json");
+    writeFileSync(futurePath, JSON.stringify(future), "utf8");
+    const futureEval = evaluateOwned7735hsRule1PreFlight(
+      loadAndParseCometQOwnerInventoryFile(futurePath, fixedNow, REPO_ROOT),
+      fixedNow,
+    );
+    assert.equal(futureEval.status, "blocked-unverified-inventory");
+    assert.ok(futureEval.blockCodes.includes("ERR_INVENTORY_TIMESTAMP_INVALID"));
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

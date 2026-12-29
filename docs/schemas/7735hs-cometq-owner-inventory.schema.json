@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kotoba-lang.org/schemas/aiueos/7735hs-cometq-owner-inventory.v1.schema.json",
+  "title": "AIUEOS 7735HS Comet Q / Lab LAN Owner Inventory Pre-Flight Input (v1)",
+  "description": "Ready-to-fill schema for the 10 missing Rule (1) & Rule (8) fields blocking physical 7735HS pre-flight admissibility (KOTOBA-1036 / KOTOBA-296 / owner-gates-policy.mts). Never include raw hardware serial numbers, private keys, PEM blocks, credentials, or secrets (ADR-0093). Passing this schema yields proposal-only pre-flight admissibility and never sets physicalScorePct > 0 or strictHardwareVerified = true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "operation",
+    "deviceClass",
+    "deviceRegistryId",
+    "registeredOwnedDevice",
+    "smbiosUuid",
+    "compatibilityVerified",
+    "imageSha256",
+    "logicalSectorBytes",
+    "vmKind",
+    "stopConditionsDefined",
+    "stopConditions",
+    "rollbackPathVerified",
+    "targetDeviceConfirmed",
+    "permanentHardwareStateChange",
+    "personalDataRecorded",
+    "secretsLogged",
+    "mutatesPort8788",
+    "touchesGftd",
+    "observedAt",
+    "physicalScorePct",
+    "strictHardwareVerified",
+    "requiresOwnerPhysicalGate",
+    "deviceAccess",
+    "ownerChecklist"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aiueos.7735hs-cometq-owner-inventory.v1"
+    },
+    "operation": {
+      "const": "os-flash"
+    },
+    "deviceClass": {
+      "const": "pc-7735hs-awai-os"
+    },
+    "deviceRegistryId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "registeredOwnedDevice": {
+      "const": true
+    },
+    "smbiosUuid": {
+      "const": "E17C4588-8669-66FC-1CAF-0C47A9609D20",
+      "description": "Authoritative SMBIOS UUID anchor from distributions/7735hs-lineageos24/hardware-7735hs.json."
+    },
+    "compatibilityVerified": {
+      "type": "boolean",
+      "description": "Owner Field 1/10: Set true ONLY after confirming read-only CPUID/SMBIOS/512e/UEFI/firmware compatibility on the physical 7735HS reference unit."
+    },
+    "imageSha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Owner Field 2/10: Lowercase 64-hex SHA-256 of the exact signed target image to be evaluated; MUST match deviceAccess.inventory.imageSha256 and deviceAccess.observed.imageSha256."
+    },
+    "logicalSectorBytes": {
+      "const": 512,
+      "description": "Must be 512 (512e). 4Kn (4096 logical) is refused fail-closed."
+    },
+    "vmKind": {
+      "const": "awai-vm-android",
+      "description": "ADR-0011 Android OS VM premise only; retired Linux VM values are refused."
+    },
+    "stopConditionsDefined": {
+      "const": true
+    },
+    "stopConditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rollbackPathVerified": {
+      "type": "boolean",
+      "description": "Owner Field 3/10: Set true ONLY after verifying a working physical recovery / A-B slot rollback path before any flash operation."
+    },
+    "targetDeviceConfirmed": {
+      "type": "boolean",
+      "description": "Owner Field 4/10: Set true ONLY after confirming the Comet Q KVM video/serial output corresponds to 7735hs-shipment-1."
+    },
+    "permanentHardwareStateChange": {
+      "const": false,
+      "description": "Must remain false; irreversible hardware state changes fail closed."
+    },
+    "personalDataRecorded": {
+      "const": false
+    },
+    "secretsLogged": {
+      "const": false,
+      "description": "ADR-0093: zero secrets or credentials."
+    },
+    "mutatesPort8788": {
+      "const": false
+    },
+    "touchesGftd": {
+      "const": false
+    },
+    "observedAt": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "ISO-8601 timestamp with timezone for the live owner observation (must be within 30 minutes of evaluation and not in the future)."
+    },
+    "physicalScorePct": {
+      "const": 0,
+      "description": "KOTOBA-296: pre-flight input MUST keep physicalScorePct strictly 0."
+    },
+    "strictHardwareVerified": {
+      "const": false,
+      "description": "KOTOBA-296: pre-flight input MUST keep strictHardwareVerified strictly false."
+    },
+    "requiresOwnerPhysicalGate": {
+      "const": true,
+      "description": "KOTOBA-296 / KOTOBA-1036: owner gate flag MUST remain strictly true."
+    },
+    "deviceAccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "inventory",
+        "observed",
+        "secretsLogged",
+        "mutatesPort8788",
+        "touchesGftd"
+      ],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "enum": ["comet-q", "lab-lan"]
+        },
+        "onLabLan": {
+          "type": "boolean"
+        },
+        "observedAt": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "inventory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inventoryId",
+            "inventoriedAt",
+            "serialSha256",
+            "abi",
+            "imageSha256"
+          ],
+          "properties": {
+            "inventoryId": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$",
+              "description": "Owner Field 5/10: Registered device inventory record identifier."
+            },
+            "inventoriedAt": {
+              "type": ["string", "null"],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$",
+              "description": "Owner Field 6/10: ISO-8601 timestamp with timezone when the inventory record was recorded (must not be in the future)."
+            },
+            "serialSha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Owner Field 7/10: Lowercase 64-hex SHA-256 hash of the inventoried hardware serial number (never store raw serial)."
+            },
+            "abi": {
+              "const": "x86_64"
+            },
+            "imageSha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Owner Field 9/10: Lowercase 64-hex SHA-256 of the expected image recorded in the inventory."
+            }
+          }
+        },
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["serialSha256", "abi", "imageSha256"],
+          "properties": {
+            "serialSha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Owner Field 8/10: Lowercase 64-hex SHA-256 of the serial read live from the 7735HS over Comet Q / Lab LAN; MUST match inventory.serialSha256."
+            },
+            "abi": {
+              "const": "x86_64"
+            },
+            "imageSha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Owner Field 10/10: Lowercase 64-hex SHA-256 of the image verified live on the target staging medium; MUST match inventory.imageSha256 and top-level imageSha256."
+            }
+          }
+        },
+        "secretsLogged": {
+          "const": false
+        },
+        "mutatesPort8788": {
+          "const": false
+        },
+        "touchesGftd": {
+          "const": false
+        }
+      }
+    },
+    "ownerChecklist": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "jsonPointer",
+          "expectedFormat",
+          "measurementProcedureReadOnly",
+          "failClosedCode"
+        ],
+        "properties": {
+          "field": { "type": "string", "minLength": 1 },
+          "jsonPointer": { "type": "string", "pattern": "^/" },
+          "expectedFormat": { "type": "string", "minLength": 1 },
+          "measurementProcedureReadOnly": { "type": "string", "minLength": 1 },
+          "failClosedCode": { "type": "string", "pattern": "^ERR_" }
+        }
+      }
+    }
+  }
+}
