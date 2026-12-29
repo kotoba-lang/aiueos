@@ -2,8 +2,8 @@
 
 - **Scope / スコープ**: `codex:KOTOBA-1045`, `KOTOBA-1050`, `KOTOBA-1036`, `KOTOBA-1051`, `KOTOBA-1052`, `KOTOBA-296`, `AWAI-160`
 - **Composite Readiness Evidence / 統合レディネス証跡**: [`docs/evidence/7735hs-p5-readiness-20261216.json`](./evidence/7735hs-p5-readiness-20261216.json)
-- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreiglv5qz3wzi5j7wlveacxi6vsk4op74s5ymkohllmoaowg7hxkpy4`
-- **DAG-CBOR SHA-256**: `cbaf619ddb28ea7f65d48015d1eac95c73ffc9770c538eb5b1c0758df3dd4fc7` (`70,148` bytes DAG-CBOR; file SHA-256 `cc4538bbd5d1678c447721f3e691115b46701ab3389d3fde73f68bc09db02e8d`, `95,684` bytes)
+- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreigtyx4xyt4vl4nfqvexus2lk7fvmnpev2ajvaoef44353due3mzom`
+- **DAG-CBOR SHA-256**: `d3c5f97c4f955f1a585497a4b4b57cb5635e4ae809a81c42f39beec7426d9973` (`71,400` bytes DAG-CBOR; file SHA-256 `23b824b8ec146974a15fea6a7ce2b0b527210c96b171b8f92778579d7a16d6ee`, `97,209` bytes)
 - **Current Physical Status / 現在の実機状態 (`KOTOBA-296`)**: `physicalScorePct: 0` | `strictHardwareVerified: false` | `physicalAcceptanceClaimed: false` | `requiresOwnerPhysicalGate: true` | **Comet Q Pre-Flight (`KOTOBA-1036` Rule 1/8)**: `admissibleForPhysicalFlash: false` (`blocked-unverified-inventory`)
 
 > **Anti-Conflation Notice / 非混同原則 (`KOTOBA-296` / `KOTOBA-1036`)**:
@@ -14,11 +14,11 @@
 
 ## 1. Verified Child Receipt CIDs / 検証済み子レシート CID 一覧
 
-All 11 sub-gates (Gates A–K, 24 verified child receipts) plus the non-destructive Rule (1)/(8) Comet Q inventory pre-flight are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) and [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
+All 11 sub-gates (Gates A–K, 25 verified child receipts) plus the non-destructive Rule (1)/(8) Comet Q inventory pre-flight are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) and [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
 
 | Gate | Role | Tool / Committed Artifact | CIDv1 (`bafyrei...`) | Evidence Level | `physicalScorePct` |
 |---|---|---|---|---|---:|
-| **Composite** | 11-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261216.json` | `bafyreiglv5qz3wzi5j7wlveacxi6vsk4op74s5ymkohllmoaowg7hxkpy4` | `pre-hardware-composite` | `0` |
+| **Composite** | 11-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261216.json` | `bafyreigtyx4xyt4vl4nfqvexus2lk7fvmnpev2ajvaoef44353due3mzom` | `pre-hardware-composite` | `0` |
 | **Gate A** | P5 RAM-Live Manifest | `tools/build-7735hs-p5-manifest.mts` | `bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem` | `design` | `0` |
 | **Gate B (dry-run)** | Live QEMU/OVMF Dry-Run | `tools/run-7735hs-live-qemu.mts --dry-run` | `bafyreigcsql2n3fovfa6er7wljj244pqm3tfxs66thglxttugoitd3sdxe` | `qemu` | `0` |
 | **Gate B (live)** | Live QEMU/OVMF Evidence | `docs/evidence/7735hs-live-qemu-20261215.json` | `bafyreidpu7m6qwq7zuhfytekow7bwprfrvn767of7fwohkh7zvwoonvnya` | `qemu` | `0` |
@@ -46,6 +46,7 @@ All 11 sub-gates (Gates A–K, 24 verified child receipts) plus the non-destruct
 | **Gate K (AIUEOS subject v2, live)** | Gate K K1-K9 asked of AIUEOS itself: `KERNEL_M3_7735HS.ELF` (`kotoba` `a6116ec6b`, `548,624` B, `99.81%` Kotoba text, `sha256` `181d2701...`, exit `85`, `[control:no-nic]` trapped exit `87`). CTS/VTS checks `2` pass / `0` fail / `58` not-run; separated kernel-layer sub-checks (`countedAsCtsVts=false`): `8` pass / `0` fail / `0` not-run (ELF64 `ET_EXEC`, 4K W^X disjoint, PVH Xen note, no `PT_DYNAMIC`/`PT_INTERP`, C-free TCB, O1 exports, boot invariants) | `docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json` | `bafyreidy5tsfnateal45upqxjq6gro5luknzirwtl4fl67dshem7rdhhgy` | `kvm` | `0` |
 | **Gate K (AIUEOS subject v1, legacy)** | Legacy AIUEOS-subject v1 (`kotoba` `fc31c2c33`, exit `85`, 10/10 M3 boot observations): CTS/VTS `2` pass / `0` fail / `58` not-run | `docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json` | `bafyreigprumg4y5bdbljneo7ewbbewnsenuwttiacfudv6unam4ok4sc5y` | `kvm` | `0` |
 | **Gate K (K10 CDD, live, Awai OS RC147)** | Android 17 CDD platform baseline on isolated Awai OS / LineageOS 24 Cuttlefish (`vsoc_x86_64`, build `1797949180`, `127.0.0.1:6521`, unprivileged shell, verity enforcing): `pass` `9` / `0` / `1` not-run (ABI64, Treble, 7/7 core APEX via `[ -d /apex/<mod> ]`, 5/5 CDD features, Conscrypt+FBE, 4/4 swcodec MIME types, GLES `196609`, 4/4 permission/appops/user/device_policy services, forked child `Seccomp=2` on `system_server` + `com.android.systemui` with `zygote64=0` context; StrongBox/Keymaster stays `not-run` behind `KOTOBA-296`) | `docs/evidence/7735hs-cts-vts-k10-cdd-20261229.json` | `bafyreiaaxpipbtqhx7ljaf7hgfrwcxqhqooehgae7uenrkizzk6gdq4fym` | `cuttlefish` | `0` |
+| **Gate K (K11 Framework/Meiji, live, Awai OS RC147)** | Framework/LineageOS 24 & L9 Awai/Manimani parity on isolated Awai OS / LineageOS 24 Cuttlefish (`vsoc_x86_64`, build `1797949180`, `127.0.0.1:6521`, metadata/hashes only, zero raw PNG committed): honest `fail` `8` / `4` / `0` (passes 10/10 SystemServer core services, sanitized dumpsys health, SurfaceFlinger `HWC display 0` `720x1280@320dpi` `77` layers, InputFlinger `6` devices, in-memory PNG metadata `71,267` B `sha256:81f3a346...`, LineageOS `24.0` + `24` packages, WebView `157.0.8103.78`, SELinux/mount boundaries; honestly fails `network.awai.home`, `network.awai.store`, `network.itonami.app`, and Awai FS/WNFS absent on RC147) | `docs/evidence/7735hs-cts-vts-k11-framework-meiji-20261229.json` | `bafyreidlp4a32bvv3uasiyhhzqzoip3itc72mn74kpiv5heizune4xstci` | `cuttlefish` | `0` |
 | **Pre-Flight (dry-run)** | Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight Dry-Run | `tools/probe-7735hs-cometq-inventory.mts --mode dry-run` | `bafyreibd4gj5m6xbgmmkrcr2fron3pzqwbhwqw5kwcfrbysi4hcdmx6naa` | `pre-hardware-inventory-preflight` | `0` |
 | **Pre-Flight (live read-only, 2026-12-29)** | Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes, `cometQReachable=false` from `21mbp`, 10 missing fields) | `docs/evidence/7735hs-cometq-inventory-20261229.json` | `bafyreib4hh6iw7xroph65dzyjtnnvbvysvmsynlwwudcrfz3g3e7oulmz4` | `pre-hardware-inventory-preflight` | `0` |
 | **Pre-Flight (live read-only, legacy 2026-12-16)** | Legacy Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes, `cometQReachable=true`) | `docs/evidence/7735hs-cometq-inventory-20261216.json` | `bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4` | `pre-hardware-inventory-preflight` | `0` |
@@ -68,6 +69,7 @@ All 11 sub-gates (Gates A–K, 24 verified child receipts) plus the non-destruct
 - `docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json`: `f1da2004f8f2328c9502e908e92bcb7435ce80b610130355db5de589a56bf386`
 - `docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json`: `be19687746b307b70447b760ad1b3fecdf537c4c4d5671842d054ed2bc8e18d1`
 - `docs/evidence/7735hs-cts-vts-k10-cdd-20261229.json`: `d23c3c52e5fef7c5c2b7905caff222e85d07e105d73bfe1ab1cf73902b5e6826`
+- `docs/evidence/7735hs-cts-vts-k11-framework-meiji-20261229.json`: `9b832d72d83739fcd8e1545e7ea6873c063e7007606cb436334c2b4f2d786d14`
 - `docs/evidence/7735hs-cometq-inventory-20261229.json`: `e06969fbdfeece1587ed487b1fc5abf8bab76ed64c947f882694e6e31b9882f0`
 - `docs/evidence/7735hs-cometq-inventory-20261216.json`: `82409d019dcb46bbaaa4fb4ec2db36c6ab4009d469ea22dc0025bea1df1c9ccb`
 
@@ -125,7 +127,7 @@ Perform these **read-only** checks on the physical reference machine (`7735hs-sh
 # Verify Sonzai OaC generated artifacts have zero drift (exit 0)
 node tools/sonzai-aiueos-codegen.mts --check
 
-# Verify committed 11-gate composite readiness receipt and all 24 child CIDs (exit 0)
+# Verify committed 11-gate composite readiness receipt and all 25 child CIDs (exit 0)
 node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261216.json
 
 # Run full readiness suite dry-run across all 11 sub-gates (zero files written)
@@ -147,6 +149,7 @@ node tools/verify-cts-vts-k4-green-cross-rerun.mts --verify docs/evidence/7735hs
 node tools/verify-cts-vts-aiueos-subject.mts --verify docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json
 node tools/verify-cts-vts-aiueos-subject.mts --verify docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json
 node tools/verify-cts-vts-k10-cdd-platform.mts --verify docs/evidence/7735hs-cts-vts-k10-cdd-20261229.json
+node tools/verify-cts-vts-k11-framework-meiji.mts --verify docs/evidence/7735hs-cts-vts-k11-framework-meiji-20261229.json
 node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261229.json
 node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
 node --test tools/*.test.mts tools/generated/*.test.mts

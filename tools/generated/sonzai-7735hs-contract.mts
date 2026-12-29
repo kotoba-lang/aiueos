@@ -1,7 +1,7 @@
 // DO NOT EDIT BY HAND.
 // Generated deterministically by tools/sonzai-aiueos-codegen.mts from canonical S-form ontologies:
 //   - ontology/aiueos-7735hs-sonzai.kotoba (:cid/ontology = bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u)
-//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreiaatb3isf5jtyswxt6gn426cwaqnn336qpcmiff7kv6r5hw4cwq2i)
+//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreicm4w564umdu5nadsmtb3mphcccycdbgumw4fpk7yy2lcosneyndi)
 
 export const SONZAI_CONTRACT_SCHEMA = "aiueos.sonzai-7735hs-contract.v1" as const;
 export const OAC_SCHEMA_VERSION = "kotoba/oac/v1" as const;
@@ -24,9 +24,9 @@ export const SONZAI_ONTOLOGY_PROVENANCE = {
   "aospCompat": {
     "moduleName": "aiueos.aosp.compat.sonzai",
     "relPath": "ontology/aiueos-aosp-compat-sonzai.kotoba",
-    "ontologyCid": "bafyreiaatb3isf5jtyswxt6gn426cwaqnn336qpcmiff7kv6r5hw4cwq2i",
-    "dagCborSha256": "0098768917a99e256bcfc66f35e158106b77bf41e2620a5faabe8f4f6e0ad0d2",
-    "dagCborByteLength": 70209,
+    "ontologyCid": "bafyreicm4w564umdu5nadsmtb3mphcccycdbgumw4fpk7yy2lcosneyndi",
+    "dagCborSha256": "4ce5bbee5183a75a01c9930ed8f38842c086135196e15eafe31a589d26930d1a",
+    "dagCborByteLength": 70239,
     "schemaVersion": "kotoba/oac/v1",
     "sonzaiVersion": "kotoba.sonzai/v1",
     "asOf": "2026-12-16",
@@ -1251,7 +1251,7 @@ export interface SonzaiP5ReadinessGateContract {
   readonly requiresOwnerPhysicalGate: true;
 }
 
-export const EXPECTED_CHILD_RECEIPT_COUNT = 24 as const;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 25 as const;
 
 export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
   {
@@ -1584,7 +1584,7 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
     "order": 11,
     "gate": "K",
     "gateKey": "gateK_ctsVtsDifferentialOracle",
-    "title": "Live gad Cuttlefish CTS/VTS Differential Oracle (K1-K10 CDD + K4 Awai OS + AIUEOS-Subject KVM)",
+    "title": "Live gad Cuttlefish CTS/VTS Differential Oracle (K1-K11 + K4 Awai OS + AIUEOS-Subject KVM)",
     "actionRef": ":action/run-gate-k",
     "toolPath": "tools/verify-cts-vts-differential-oracle.mts",
     "committedEvidencePath": "docs/evidence/7735hs-cts-vts-oracle-20261216.json",
@@ -1599,7 +1599,8 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
       "ctsVtsWidenedCommitted",
       "ctsVtsK4RerunCommitted",
       "ctsVtsAiueosSubjectCommitted",
-      "ctsVtsK10CddCommitted"
+      "ctsVtsK10CddCommitted",
+      "ctsVtsK11FrameworkMeijiCommitted"
     ],
     "negativeFailureCodes": [
       "ERR_FORBIDDEN_ADB_SERIAL",

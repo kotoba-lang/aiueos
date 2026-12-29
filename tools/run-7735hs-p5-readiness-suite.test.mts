@@ -241,7 +241,7 @@ test("full 11-gate 7735HS P5 readiness suite produces reproducible verifiable DA
   assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.requiresOwnerPhysicalGate, true);
   assert.equal(run1.summary.allElevenGatesPassed, true);
   assert.equal(run1.summary.gateCount, 11);
-  assert.equal(run1.summary.verifiedChildReceiptCount, 24);
+  assert.equal(run1.summary.verifiedChildReceiptCount, 25);
   assert.equal(run1.summary.liveCtsVtsSubsetDomainsPassedCount, 3);
   assert.equal(run1.summary.liveCtsVtsVerifiedSurfaceCount, 17);
   assert.equal(run1.summary.implementedInOracleOrQemuCount, 31);
@@ -879,7 +879,7 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(dryJson.requiresOwnerPhysicalGate, true);
   assert.equal(dryJson.summary.allElevenGatesPassed, true);
   assert.equal(dryJson.summary.gateCount, 11);
-  assert.equal(dryJson.summary.verifiedChildReceiptCount, 24);
+  assert.equal(dryJson.summary.verifiedChildReceiptCount, 25);
   assert.equal(dryJson.summary.headlessProtocolContractVerifiedCount, 3);
   assert.equal(dryJson.summary.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(dryJson.summary.liveOvmfSecureBootTrialsPassedCount, 3);
@@ -963,7 +963,7 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261216.json
   assert.equal(receipt.vmKind, "awai-vm-android");
   assert.equal(receipt.summary.allElevenGatesPassed, true);
   assert.equal(receipt.summary.gateCount, 11);
-  assert.equal(receipt.summary.verifiedChildReceiptCount, 24);
+  assert.equal(receipt.summary.verifiedChildReceiptCount, 25);
   assert.equal(receipt.summary.liveCtsVtsSubsetDomainsPassedCount, 3);
   assert.equal(receipt.summary.liveCtsVtsVerifiedSurfaceCount, 17);
   assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.passed, true);
@@ -987,6 +987,10 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261216.json
   assert.equal(receipt.childReceipts.ctsVtsK10CddCommitted.evidenceLevel, "cuttlefish");
   assert.deepEqual(gk.k10CddCheckCounts, { pass: 9, fail: 0, notRun: 1 });
   assert.equal(gk.k10CddStatus, "pass");
+  assert.equal(receipt.childReceipts.ctsVtsK11FrameworkMeijiCommitted.gate, "K");
+  assert.equal(receipt.childReceipts.ctsVtsK11FrameworkMeijiCommitted.evidenceLevel, "cuttlefish");
+  assert.deepEqual(gk.k11FrameworkMeijiCheckCounts, { pass: 8, fail: 4, notRun: 0 });
+  assert.equal(gk.k11FrameworkMeijiStatus, "fail");
   assert.deepEqual(gk.aiueosSubjectCheckCounts, { pass: 2, fail: 0, notRun: 58 });
   assert.deepEqual(gk.aiueosSubjectKernelLayerCheckCounts, { pass: 8, fail: 0, notRun: 0 });
   assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.selinuxMode, "Enforcing");

@@ -107,6 +107,11 @@ import {
   verifyK10CddReceipt,
   type K10CddReceipt,
 } from "./verify-cts-vts-k10-cdd-platform.mts";
+import {
+  DEFAULT_K11_FRAMEWORK_MEIJI_EVIDENCE_REL,
+  verifyK11FrameworkMeijiReceipt,
+  type K11FrameworkMeijiReceipt,
+} from "./verify-cts-vts-k11-framework-meiji.mts";
 
 // ---------------------------------------------------------------------------
 // Constants & Fail-Closed Error Class
@@ -132,7 +137,9 @@ export const DEFAULT_CTS_VTS_WIDENED_EVIDENCE_REL = DEFAULT_WIDENED_EVIDENCE_REL
 export const DEFAULT_CTS_VTS_K4_RERUN_EVIDENCE_REL = DEFAULT_K4_RERUN_EVIDENCE_REL;
 export const DEFAULT_CTS_VTS_AIUEOS_SUBJECT_EVIDENCE_REL = DEFAULT_AIUEOS_SUBJECT_EVIDENCE_REL;
 export const DEFAULT_CTS_VTS_K10_CDD_EVIDENCE_REL = DEFAULT_K10_CDD_EVIDENCE_REL;
-export const EXPECTED_CHILD_RECEIPT_COUNT = 24;
+export const DEFAULT_CTS_VTS_K11_FRAMEWORK_MEIJI_EVIDENCE_REL =
+  DEFAULT_K11_FRAMEWORK_MEIJI_EVIDENCE_REL;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 25;
 // Lineage24 surfaces that a passing Gate K widened domain (K5-K9) may back.
 export const CTS_VTS_WIDENED_SURFACE_IDS: readonly string[] = WIDENED_DOMAIN_DEFINITIONS.flatMap(
   (d) => d.lineage24SurfaceIds,
@@ -369,6 +376,8 @@ export interface ReadinessSuitePayload {
     ctsVtsAiueosSubjectEvidenceSha256: string;
     ctsVtsK10CddEvidencePath: string;
     ctsVtsK10CddEvidenceSha256: string;
+    ctsVtsK11FrameworkMeijiEvidencePath: string;
+    ctsVtsK11FrameworkMeijiEvidenceSha256: string;
   };
   childReceipts: {
     manifest: ChildReceiptRecord;
@@ -395,6 +404,7 @@ export interface ReadinessSuitePayload {
     ctsVtsK4RerunCommitted: ChildReceiptRecord;
     ctsVtsAiueosSubjectCommitted: ChildReceiptRecord;
     ctsVtsK10CddCommitted: ChildReceiptRecord;
+    ctsVtsK11FrameworkMeijiCommitted: ChildReceiptRecord;
   };
   gates: {
     gateA_manifest: {
@@ -643,6 +653,11 @@ export interface ReadinessSuitePayload {
       k10CddReferenceSerial: string;
       k10CddStatus: string;
       k10CddCheckCounts: { pass: number; fail: number; notRun: number };
+      k11FrameworkMeijiReceiptCid: string;
+      k11FrameworkMeijiReferenceBuildId: string;
+      k11FrameworkMeijiReferenceSerial: string;
+      k11FrameworkMeijiStatus: string;
+      k11FrameworkMeijiCheckCounts: { pass: number; fail: number; notRun: number };
       verifiedSurfaceIds: string[];
       negativeSelfCheckCount: number;
       nonDestructiveReadOnly: true;
@@ -658,7 +673,7 @@ export interface ReadinessSuitePayload {
   summary: {
     allElevenGatesPassed: true;
     gateCount: 11;
-    verifiedChildReceiptCount: 24;
+    verifiedChildReceiptCount: 25;
     scorecardRowCount: 55;
     scorecardWeightSum: 100;
     lineage24SurfaceCount: 36;
@@ -735,6 +750,8 @@ export interface RunReadinessSuiteOptions {
   ctsVtsAiueosSubjectCommittedOverride?: AiueosSubjectReceipt;
   ctsVtsK10CddEvidencePath?: string;
   ctsVtsK10CddCommittedOverride?: K10CddReceipt;
+  ctsVtsK11FrameworkMeijiEvidencePath?: string;
+  ctsVtsK11FrameworkMeijiCommittedOverride?: K11FrameworkMeijiReceipt;
   surfacesOverride?: readonly Lineage24DifferentialSurface[];
   surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
   logicalSectorBytesOverride?: number;
@@ -2809,6 +2826,38 @@ export async function run7735hsP5ReadinessSuite(
     );
   }
 
+  // Gate K K11 Framework/LineageOS 24 & L9 Awai/Manimani parity receipt (isolated 127.0.0.1:6521).
+  const ctsVtsK11FrameworkMeijiEvidenceRel =
+    options.ctsVtsK11FrameworkMeijiEvidencePath ?? DEFAULT_CTS_VTS_K11_FRAMEWORK_MEIJI_EVIDENCE_REL;
+  const ctsVtsK11FrameworkMeijiRaw = readFileSync(
+    resolve(repoRoot, ctsVtsK11FrameworkMeijiEvidenceRel),
+    "utf8",
+  );
+  assertNoSecretMaterialInReceipt(ctsVtsK11FrameworkMeijiRaw);
+  const ctsVtsK11FrameworkMeijiCommitted =
+    options.ctsVtsK11FrameworkMeijiCommittedOverride ??
+    (JSON.parse(ctsVtsK11FrameworkMeijiRaw) as K11FrameworkMeijiReceipt);
+  let verifiedK11FrameworkMeiji: ReturnType<typeof verifyK11FrameworkMeijiReceipt>;
+  try {
+    verifiedK11FrameworkMeiji = verifyK11FrameworkMeijiReceipt(ctsVtsK11FrameworkMeijiCommitted, {
+      repoRoot,
+      requireLiveExecution: true,
+    });
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new P5ReadinessSuiteError(
+      code === "ERR_RECEIPT_CID_MISMATCH" ? "ERR_CHILD_RECEIPT_CID_MISMATCH" : "ERR_CHILD_RECEIPT_INVALID",
+      `gateK_ctsVtsDifferentialOracle.k11FrameworkMeiji: ${msg}`,
+    );
+  }
+  if (ctsVtsK11FrameworkMeijiCommitted.baselineGateKReceiptCid !== ctsVtsOracleCommitted.receiptCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      "gateK_ctsVtsDifferentialOracle.k11FrameworkMeiji: baselineGateKReceiptCid does not match the committed K1-K4 receipt.",
+    );
+  }
+
   const k4RerunProvesGreenCross =
     ctsVtsK4RerunCommitted.runs.length === 2 &&
     ["as-booted", "egress-off-control"].every((id) => {
@@ -3210,6 +3259,20 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
+    ctsVtsK11FrameworkMeijiCommitted: {
+      gate: "K",
+      role: "cts-vts-k11-framework-meiji-committed-isolated-cuttlefish-evidence",
+      toolOrArtifact: ctsVtsK11FrameworkMeijiEvidenceRel,
+      receiptCid: ctsVtsK11FrameworkMeijiCommitted.receiptCid,
+      receiptCidType: ctsVtsK11FrameworkMeijiCommitted.receiptCidType,
+      dagCborSha256: ctsVtsK11FrameworkMeijiCommitted.dagCborSha256,
+      dagCborByteLength: ctsVtsK11FrameworkMeijiCommitted.dagCborByteLength,
+      evidenceLevel: ctsVtsK11FrameworkMeijiCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
   };
 
   const payload: ReadinessSuitePayload = {
@@ -3267,6 +3330,8 @@ export async function run7735hsP5ReadinessSuite(
       ctsVtsAiueosSubjectEvidenceSha256: sha256Utf8(ctsVtsAiueosSubjectRaw),
       ctsVtsK10CddEvidencePath: ctsVtsK10CddEvidenceRel,
       ctsVtsK10CddEvidenceSha256: sha256Utf8(ctsVtsK10CddRaw),
+      ctsVtsK11FrameworkMeijiEvidencePath: ctsVtsK11FrameworkMeijiEvidenceRel,
+      ctsVtsK11FrameworkMeijiEvidenceSha256: sha256Utf8(ctsVtsK11FrameworkMeijiRaw),
     },
     childReceipts,
     gates: {
@@ -3547,6 +3612,11 @@ export async function run7735hsP5ReadinessSuite(
         k10CddReferenceSerial: ctsVtsK10CddCommitted.targetIdentity!.serial,
         k10CddStatus: verifiedK10Cdd.status,
         k10CddCheckCounts: { ...verifiedK10Cdd.counts },
+        k11FrameworkMeijiReceiptCid: ctsVtsK11FrameworkMeijiCommitted.receiptCid,
+        k11FrameworkMeijiReferenceBuildId: ctsVtsK11FrameworkMeijiCommitted.referenceImage!.buildId,
+        k11FrameworkMeijiReferenceSerial: ctsVtsK11FrameworkMeijiCommitted.targetIdentity!.serial,
+        k11FrameworkMeijiStatus: verifiedK11FrameworkMeiji.status,
+        k11FrameworkMeijiCheckCounts: { ...verifiedK11FrameworkMeiji.counts },
         verifiedSurfaceIds: [...gateKVerifiedSurfaceIds].sort(),
         negativeSelfCheckCount: ctsVtsOracleCommitted.negativeSelfChecks.count,
         nonDestructiveReadOnly: true,
@@ -3562,7 +3632,7 @@ export async function run7735hsP5ReadinessSuite(
     summary: {
       allElevenGatesPassed: true,
       gateCount: 11,
-      verifiedChildReceiptCount: 24,
+      verifiedChildReceiptCount: 25,
       scorecardRowCount: 55,
       scorecardWeightSum: 100,
       lineage24SurfaceCount: 36,
@@ -3595,7 +3665,7 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
-    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 24 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle: baseline K1-K4 3/4 domains (baseline 2026-12-16 6520 K4 Green-Cross stays voided), isolated Awai OS / LineageOS 24 K4 re-run (127.0.0.1:6521, vsoc_x86_64, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 backing L4.3), widened domains K5-K9 (33 pass / 0 fail / 5 not-run including both LineageOS K7 checks), AIUEOS-subject v2 (KERNEL_M3_7735HS.ELF from kotoba a6116ec6b on isolated gad KVM: 2/0/58 CTS/VTS + 8/0/0 separated kernel-layer sub-checks with countedAsCtsVts=false), and K10 Android 17 CDD platform baseline on isolated Awai OS RC147 Cuttlefish 127.0.0.1:6521 (9 pass / 0 fail / 1 not-run; StrongBox/Keymaster stays not-run behind KOTOBA-296)). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 25 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle: baseline K1-K4 3/4 domains (baseline 2026-12-16 6520 K4 Green-Cross stays voided), isolated Awai OS / LineageOS 24 K4 re-run (127.0.0.1:6521, vsoc_x86_64, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 backing L4.3), widened domains K5-K9 (33 pass / 0 fail / 5 not-run including both LineageOS K7 checks), AIUEOS-subject v2 (KERNEL_M3_7735HS.ELF from kotoba a6116ec6b on isolated gad KVM: 2/0/58 CTS/VTS + 8/0/0 separated kernel-layer sub-checks with countedAsCtsVts=false), K10 Android 17 CDD platform baseline on isolated Awai OS RC147 Cuttlefish 127.0.0.1:6521 (9 pass / 0 fail / 1 not-run; StrongBox/Keymaster stays not-run behind KOTOBA-296), and K11 Framework/LineageOS 24 and L9 Awai/Manimani parity on isolated Awai OS RC147 Cuttlefish 127.0.0.1:6521 (honest fail/pass breakdown with zero raw screenshots committed and absent Meiji L9 packages and Awai FS/WNFS mounts never faked)). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1051 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
   };
 
   assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
@@ -3744,6 +3814,7 @@ export function verify7735hsP5ReadinessReceipt(
     ["ctsVtsK4RerunCommitted", cr.ctsVtsK4RerunCommitted],
     ["ctsVtsAiueosSubjectCommitted", cr.ctsVtsAiueosSubjectCommitted],
     ["ctsVtsK10CddCommitted", cr.ctsVtsK10CddCommitted],
+    ["ctsVtsK11FrameworkMeijiCommitted", cr.ctsVtsK11FrameworkMeijiCommitted],
   ];
   for (const [name, child] of allChildEntries) {
     assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
@@ -4131,6 +4202,28 @@ export function verify7735hsP5ReadinessReceipt(
     throw new P5ReadinessSuiteError(
       "ERR_CHILD_RECEIPT_CID_MISMATCH",
       `Committed Gate K K10 CDD evidence CID/SHA mismatch: receipt=${String(cr.ctsVtsK10CddCommitted?.receiptCid)}, disk=${k10CddParsed.receiptCid}.`,
+    );
+  }
+  const k11Raw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.ctsVtsK11FrameworkMeijiEvidencePath),
+    "utf8",
+  );
+  const k11Parsed = JSON.parse(k11Raw) as K11FrameworkMeijiReceipt;
+  try {
+    verifyK11FrameworkMeijiReceipt(k11Parsed, { repoRoot, requireLiveExecution: true });
+  } catch (err) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `verify.ctsVtsK11FrameworkMeijiCommitted: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (
+    cr.ctsVtsK11FrameworkMeijiCommitted?.receiptCid !== k11Parsed.receiptCid ||
+    receipt.sourceBindings.ctsVtsK11FrameworkMeijiEvidenceSha256 !== sha256Utf8(k11Raw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Gate K K11 Framework/Meiji evidence CID/SHA mismatch: receipt=${String(cr.ctsVtsK11FrameworkMeijiCommitted?.receiptCid)}, disk=${k11Parsed.receiptCid}.`,
     );
   }
   if (

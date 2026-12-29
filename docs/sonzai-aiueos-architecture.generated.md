@@ -1,4 +1,4 @@
-<!-- Generated from ontology/aiueos-7735hs-sonzai.kotoba (bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u) and ontology/aiueos-aosp-compat-sonzai.kotoba (bafyreiaatb3isf5jtyswxt6gn426cwaqnn336qpcmiff7kv6r5hw4cwq2i); DO NOT EDIT BY HAND. -->
+<!-- Generated from ontology/aiueos-7735hs-sonzai.kotoba (bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u) and ontology/aiueos-aosp-compat-sonzai.kotoba (bafyreicm4w564umdu5nadsmtb3mphcccycdbgumw4fpk7yy2lcosneyndi); DO NOT EDIT BY HAND. -->
 # AIUEOS 7735HS x LineageOS 24 OaC-Driven Architecture (`kotoba/oac/v1` + `kotoba.sonzai/v1`)
 
 > Generated deterministically by [`tools/sonzai-aiueos-codegen.mts`](../tools/sonzai-aiueos-codegen.mts). Do **not** edit by hand; regenerate via `node tools/sonzai-aiueos-codegen.mts --write` and verify drift-free parity with `node tools/sonzai-aiueos-codegen.mts --check`.
@@ -8,7 +8,7 @@
 | Module | File | DAG-CBOR Bytes | Ontology CID (`:cid/ontology`) | Schema |
 |---|---|---:|---|---|
 | `aiueos.7735hs.sonzai` | [`ontology/aiueos-7735hs-sonzai.kotoba`](../ontology/aiueos-7735hs-sonzai.kotoba) | 39284 | `bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u` | `kotoba/oac/v1` / `kotoba.sonzai/v1` |
-| `aiueos.aosp.compat.sonzai` | [`ontology/aiueos-aosp-compat-sonzai.kotoba`](../ontology/aiueos-aosp-compat-sonzai.kotoba) | 70209 | `bafyreiaatb3isf5jtyswxt6gn426cwaqnn336qpcmiff7kv6r5hw4cwq2i` | `kotoba/oac/v1` / `kotoba.sonzai/v1` |
+| `aiueos.aosp.compat.sonzai` | [`ontology/aiueos-aosp-compat-sonzai.kotoba`](../ontology/aiueos-aosp-compat-sonzai.kotoba) | 70239 | `bafyreicm4w564umdu5nadsmtb3mphcccycdbgumw4fpk7yy2lcosneyndi` | `kotoba/oac/v1` / `kotoba.sonzai/v1` |
 
 Generated Config Parity SHA-256:
 - `distributions/7735hs-lineageos24/profile.json`: `a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1`
@@ -26,7 +26,7 @@ Generated Config Parity SHA-256:
 
 ---
 
-## 3. 11-Gate P5 Readiness Suite Traceability Matrix (Gates A–K, 24 Child Receipts)
+## 3. 11-Gate P5 Readiness Suite Traceability Matrix (Gates A–K, 25 Child Receipts)
 
 | Gate | Key | Action (`Data != Authority`) | Tool | Expected CID Type | Evidence Levels | Child Receipts | Sample Fail-Closed Codes |
 |---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Generated Config Parity SHA-256:
 | **Gate H** | `gateH_cuttlefishInteractiveGui` | `:action/run-gate-h` | `tools/verify-cuttlefish-interactive-gui.mts` | `:cid/p5-7735hs-cuttlefish-gui-live-receipt` | `cuttlefish` | `cuttlefishGuiDryRun, cuttlefishGuiCommitted` | `ERR_FORBIDDEN_ADB_SERIAL, ERR_FORBIDDEN_PHYSICAL_HOST, ERR_CUTTLEFISH_DEVICE_MISMATCH, ERR_CUTTLEFISH_RELEASE_MISMATCH` |
 | **Gate I** | `gateI_liveOvmfSecureBoot` | `:action/run-gate-i` | `tools/verify-live-ovmf-secureboot.mts` | `:cid/p5-7735hs-live-ovmf-secureboot-receipt` | `qemu` | `liveOvmfSecureBootDryRun, liveOvmfSecureBootCommitted` | `ERR_INVALID_PE32PLUS_IMAGE, ERR_POSITIVE_SIGNED_TRIAL_FAILED, ERR_NEGATIVE_TRIAL_EXECUTED_UNEXPECTEDLY, ERR_NEGATIVE_TRIAL_MISSING_REFUSAL_EVIDENCE` |
 | **Gate J** | `gateJ_zygoteArtDexOracle` | `:action/run-gate-j` | `tools/verify-zygote-art-dex-oracle.mts` | `:cid/p5-7735hs-zygote-art-oracle-receipt` | `cuttlefish` | `zygoteArtOracleDryRun, zygoteArtOracleCommitted` | `ERR_ZYGOTE_TOPOLOGY_INVALID, ERR_ZYGOTE_CAPABILITY_ESCALATION, ERR_APP_PROCESS_ELF_INVALID, ERR_DALVIKVM_PARITY_MISMATCH` |
-| **Gate K** | `gateK_ctsVtsDifferentialOracle` | `:action/run-gate-k` | `tools/verify-cts-vts-differential-oracle.mts` | `:cid/p5-7735hs-cts-vts-oracle-receipt` | `cuttlefish, kvm` | `ctsVtsOracleDryRun, ctsVtsOracleCommitted, ctsVtsWidenedCommitted, ctsVtsK4RerunCommitted, ctsVtsAiueosSubjectCommitted, ctsVtsK10CddCommitted` | `ERR_FORBIDDEN_ADB_SERIAL, ERR_CUTTLEFISH_DEVICE_MISMATCH, ERR_CUTTLEFISH_RELEASE_MISMATCH, ERR_SELINUX_NOT_ENFORCING` |
+| **Gate K** | `gateK_ctsVtsDifferentialOracle` | `:action/run-gate-k` | `tools/verify-cts-vts-differential-oracle.mts` | `:cid/p5-7735hs-cts-vts-oracle-receipt` | `cuttlefish, kvm` | `ctsVtsOracleDryRun, ctsVtsOracleCommitted, ctsVtsWidenedCommitted, ctsVtsK4RerunCommitted, ctsVtsAiueosSubjectCommitted, ctsVtsK10CddCommitted, ctsVtsK11FrameworkMeijiCommitted` | `ERR_FORBIDDEN_ADB_SERIAL, ERR_CUTTLEFISH_DEVICE_MISMATCH, ERR_CUTTLEFISH_RELEASE_MISMATCH, ERR_SELINUX_NOT_ENFORCING` |
 
 ### 3.1 Non-Destructive Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight (Zero NVMe Writes)
 
@@ -120,5 +120,6 @@ node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-
 node tools/verify-cts-vts-k4-green-cross-rerun.mts --verify docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json
 node tools/verify-cts-vts-aiueos-subject.mts --verify docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json
 node tools/verify-cts-vts-k10-cdd-platform.mts --verify docs/evidence/7735hs-cts-vts-k10-cdd-20261229.json
+node tools/verify-cts-vts-k11-framework-meiji.mts --verify docs/evidence/7735hs-cts-vts-k11-framework-meiji-20261229.json
 node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261229.json
 ```
