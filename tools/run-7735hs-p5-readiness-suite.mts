@@ -102,6 +102,11 @@ import {
   verifyAiueosSubjectReceipt,
   type AiueosSubjectReceipt,
 } from "./verify-cts-vts-aiueos-subject.mts";
+import {
+  DEFAULT_K10_CDD_EVIDENCE_REL,
+  verifyK10CddReceipt,
+  type K10CddReceipt,
+} from "./verify-cts-vts-k10-cdd-platform.mts";
 
 // ---------------------------------------------------------------------------
 // Constants & Fail-Closed Error Class
@@ -126,7 +131,8 @@ export const DEFAULT_CTS_VTS_ORACLE_EVIDENCE_REL =
 export const DEFAULT_CTS_VTS_WIDENED_EVIDENCE_REL = DEFAULT_WIDENED_EVIDENCE_REL;
 export const DEFAULT_CTS_VTS_K4_RERUN_EVIDENCE_REL = DEFAULT_K4_RERUN_EVIDENCE_REL;
 export const DEFAULT_CTS_VTS_AIUEOS_SUBJECT_EVIDENCE_REL = DEFAULT_AIUEOS_SUBJECT_EVIDENCE_REL;
-export const EXPECTED_CHILD_RECEIPT_COUNT = 23;
+export const DEFAULT_CTS_VTS_K10_CDD_EVIDENCE_REL = DEFAULT_K10_CDD_EVIDENCE_REL;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 24;
 // Lineage24 surfaces that a passing Gate K widened domain (K5-K9) may back.
 export const CTS_VTS_WIDENED_SURFACE_IDS: readonly string[] = WIDENED_DOMAIN_DEFINITIONS.flatMap(
   (d) => d.lineage24SurfaceIds,
@@ -361,6 +367,8 @@ export interface ReadinessSuitePayload {
     ctsVtsK4RerunEvidenceSha256: string;
     ctsVtsAiueosSubjectEvidencePath: string;
     ctsVtsAiueosSubjectEvidenceSha256: string;
+    ctsVtsK10CddEvidencePath: string;
+    ctsVtsK10CddEvidenceSha256: string;
   };
   childReceipts: {
     manifest: ChildReceiptRecord;
@@ -386,6 +394,7 @@ export interface ReadinessSuitePayload {
     ctsVtsWidenedCommitted: ChildReceiptRecord;
     ctsVtsK4RerunCommitted: ChildReceiptRecord;
     ctsVtsAiueosSubjectCommitted: ChildReceiptRecord;
+    ctsVtsK10CddCommitted: ChildReceiptRecord;
   };
   gates: {
     gateA_manifest: {
@@ -629,6 +638,11 @@ export interface ReadinessSuitePayload {
       aiueosSubjectKernelSha256: string;
       aiueosSubjectCheckCounts: { pass: number; fail: number; notRun: number };
       aiueosSubjectKernelLayerCheckCounts: { pass: number; fail: number; notRun: number };
+      k10CddReceiptCid: string;
+      k10CddReferenceBuildId: string;
+      k10CddReferenceSerial: string;
+      k10CddStatus: string;
+      k10CddCheckCounts: { pass: number; fail: number; notRun: number };
       verifiedSurfaceIds: string[];
       negativeSelfCheckCount: number;
       nonDestructiveReadOnly: true;
@@ -644,7 +658,7 @@ export interface ReadinessSuitePayload {
   summary: {
     allElevenGatesPassed: true;
     gateCount: 11;
-    verifiedChildReceiptCount: 23;
+    verifiedChildReceiptCount: 24;
     scorecardRowCount: 55;
     scorecardWeightSum: 100;
     lineage24SurfaceCount: 36;
@@ -719,6 +733,8 @@ export interface RunReadinessSuiteOptions {
   ctsVtsK4RerunCommittedOverride?: K4RerunReceipt;
   ctsVtsAiueosSubjectEvidencePath?: string;
   ctsVtsAiueosSubjectCommittedOverride?: AiueosSubjectReceipt;
+  ctsVtsK10CddEvidencePath?: string;
+  ctsVtsK10CddCommittedOverride?: K10CddReceipt;
   surfacesOverride?: readonly Lineage24DifferentialSurface[];
   surfaceClassificationsOverride?: Readonly<Record<string, SurfaceClassificationRule>>;
   logicalSectorBytesOverride?: number;
@@ -2764,6 +2780,35 @@ export async function run7735hsP5ReadinessSuite(
     );
   }
 
+  // Gate K K10 Android 17 CDD platform baseline receipt (isolated 127.0.0.1:6521).
+  const ctsVtsK10CddEvidenceRel =
+    options.ctsVtsK10CddEvidencePath ?? DEFAULT_CTS_VTS_K10_CDD_EVIDENCE_REL;
+  const ctsVtsK10CddRaw = readFileSync(resolve(repoRoot, ctsVtsK10CddEvidenceRel), "utf8");
+  assertNoSecretMaterialInReceipt(ctsVtsK10CddRaw);
+  const ctsVtsK10CddCommitted =
+    options.ctsVtsK10CddCommittedOverride ??
+    (JSON.parse(ctsVtsK10CddRaw) as K10CddReceipt);
+  let verifiedK10Cdd: ReturnType<typeof verifyK10CddReceipt>;
+  try {
+    verifiedK10Cdd = verifyK10CddReceipt(ctsVtsK10CddCommitted, {
+      repoRoot,
+      requireLiveExecution: true,
+    });
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new P5ReadinessSuiteError(
+      code === "ERR_RECEIPT_CID_MISMATCH" ? "ERR_CHILD_RECEIPT_CID_MISMATCH" : "ERR_CHILD_RECEIPT_INVALID",
+      `gateK_ctsVtsDifferentialOracle.k10Cdd: ${msg}`,
+    );
+  }
+  if (ctsVtsK10CddCommitted.baselineGateKReceiptCid !== ctsVtsOracleCommitted.receiptCid) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_BINDING_MISMATCH",
+      "gateK_ctsVtsDifferentialOracle.k10Cdd: baselineGateKReceiptCid does not match the committed K1-K4 receipt.",
+    );
+  }
+
   const k4RerunProvesGreenCross =
     ctsVtsK4RerunCommitted.runs.length === 2 &&
     ["as-booted", "egress-off-control"].every((id) => {
@@ -3151,6 +3196,20 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
+    ctsVtsK10CddCommitted: {
+      gate: "K",
+      role: "cts-vts-k10-cdd-committed-isolated-cuttlefish-evidence",
+      toolOrArtifact: ctsVtsK10CddEvidenceRel,
+      receiptCid: ctsVtsK10CddCommitted.receiptCid,
+      receiptCidType: ctsVtsK10CddCommitted.receiptCidType,
+      dagCborSha256: ctsVtsK10CddCommitted.dagCborSha256,
+      dagCborByteLength: ctsVtsK10CddCommitted.dagCborByteLength,
+      evidenceLevel: ctsVtsK10CddCommitted.evidenceLevel,
+      cidVerified: true,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      requiresOwnerPhysicalGate: true,
+    },
   };
 
   const payload: ReadinessSuitePayload = {
@@ -3206,6 +3265,8 @@ export async function run7735hsP5ReadinessSuite(
       ctsVtsK4RerunEvidenceSha256: sha256Utf8(ctsVtsK4RerunRaw),
       ctsVtsAiueosSubjectEvidencePath: ctsVtsAiueosSubjectEvidenceRel,
       ctsVtsAiueosSubjectEvidenceSha256: sha256Utf8(ctsVtsAiueosSubjectRaw),
+      ctsVtsK10CddEvidencePath: ctsVtsK10CddEvidenceRel,
+      ctsVtsK10CddEvidenceSha256: sha256Utf8(ctsVtsK10CddRaw),
     },
     childReceipts,
     gates: {
@@ -3481,6 +3542,11 @@ export async function run7735hsP5ReadinessSuite(
         aiueosSubjectKernelLayerCheckCounts: {
           ...(verifiedAiueosSubject.kernelLayerCheckCounts ?? { pass: 0, fail: 0, notRun: 0 }),
         },
+        k10CddReceiptCid: ctsVtsK10CddCommitted.receiptCid,
+        k10CddReferenceBuildId: ctsVtsK10CddCommitted.referenceImage!.buildId,
+        k10CddReferenceSerial: ctsVtsK10CddCommitted.targetIdentity!.serial,
+        k10CddStatus: verifiedK10Cdd.status,
+        k10CddCheckCounts: { ...verifiedK10Cdd.counts },
         verifiedSurfaceIds: [...gateKVerifiedSurfaceIds].sort(),
         negativeSelfCheckCount: ctsVtsOracleCommitted.negativeSelfChecks.count,
         nonDestructiveReadOnly: true,
@@ -3496,7 +3562,7 @@ export async function run7735hsP5ReadinessSuite(
     summary: {
       allElevenGatesPassed: true,
       gateCount: 11,
-      verifiedChildReceiptCount: 23,
+      verifiedChildReceiptCount: 24,
       scorecardRowCount: 55,
       scorecardWeightSum: 100,
       lineage24SurfaceCount: 36,
@@ -3529,7 +3595,7 @@ export async function run7735hsP5ReadinessSuite(
       strictHardwareVerified: false,
       requiresOwnerPhysicalGate: true,
     },
-    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 23 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle: baseline K1-K4 3/4 domains (baseline 2026-12-16 6520 K4 Green-Cross stays voided), isolated Awai OS / LineageOS 24 K4 re-run (127.0.0.1:6521, vsoc_x86_64, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 backing L4.3), widened domains K5-K9 (33 pass / 0 fail / 5 not-run including both LineageOS K7 checks), and AIUEOS-subject v2 (KERNEL_M3_7735HS.ELF from kotoba a6116ec6b on isolated gad KVM: 2/0/58 CTS/VTS + 8/0/0 separated kernel-layer sub-checks with countedAsCtsVts=false)). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
+    note: "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 24 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle: baseline K1-K4 3/4 domains (baseline 2026-12-16 6520 K4 Green-Cross stays voided), isolated Awai OS / LineageOS 24 K4 re-run (127.0.0.1:6521, vsoc_x86_64, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 backing L4.3), widened domains K5-K9 (33 pass / 0 fail / 5 not-run including both LineageOS K7 checks), AIUEOS-subject v2 (KERNEL_M3_7735HS.ELF from kotoba a6116ec6b on isolated gad KVM: 2/0/58 CTS/VTS + 8/0/0 separated kernel-layer sub-checks with countedAsCtsVts=false), and K10 Android 17 CDD platform baseline on isolated Awai OS RC147 Cuttlefish 127.0.0.1:6521 (9 pass / 0 fail / 1 not-run; StrongBox/Keymaster stays not-run behind KOTOBA-296)). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093).",
   };
 
   assertStrictPreHardwarePhysicalGate(payload, "composite-readiness-payload");
@@ -3677,6 +3743,7 @@ export function verify7735hsP5ReadinessReceipt(
     ["ctsVtsWidenedCommitted", cr.ctsVtsWidenedCommitted],
     ["ctsVtsK4RerunCommitted", cr.ctsVtsK4RerunCommitted],
     ["ctsVtsAiueosSubjectCommitted", cr.ctsVtsAiueosSubjectCommitted],
+    ["ctsVtsK10CddCommitted", cr.ctsVtsK10CddCommitted],
   ];
   for (const [name, child] of allChildEntries) {
     assertValidCidV1Format(child?.receiptCid, `childReceipts.${name}`);
@@ -4042,6 +4109,28 @@ export function verify7735hsP5ReadinessReceipt(
     throw new P5ReadinessSuiteError(
       "ERR_CHILD_RECEIPT_CID_MISMATCH",
       `Committed Gate K AIUEOS-subject evidence CID/SHA mismatch: receipt=${String(cr.ctsVtsAiueosSubjectCommitted?.receiptCid)}, disk=${aiueosSubjectParsed.receiptCid}.`,
+    );
+  }
+  const k10CddRaw = readFileSync(
+    resolve(repoRoot, receipt.sourceBindings.ctsVtsK10CddEvidencePath),
+    "utf8",
+  );
+  const k10CddParsed = JSON.parse(k10CddRaw) as K10CddReceipt;
+  try {
+    verifyK10CddReceipt(k10CddParsed, { repoRoot, requireLiveExecution: true });
+  } catch (err) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_INVALID",
+      `verify.ctsVtsK10CddCommitted: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (
+    cr.ctsVtsK10CddCommitted?.receiptCid !== k10CddParsed.receiptCid ||
+    receipt.sourceBindings.ctsVtsK10CddEvidenceSha256 !== sha256Utf8(k10CddRaw)
+  ) {
+    throw new P5ReadinessSuiteError(
+      "ERR_CHILD_RECEIPT_CID_MISMATCH",
+      `Committed Gate K K10 CDD evidence CID/SHA mismatch: receipt=${String(cr.ctsVtsK10CddCommitted?.receiptCid)}, disk=${k10CddParsed.receiptCid}.`,
     );
   }
   if (

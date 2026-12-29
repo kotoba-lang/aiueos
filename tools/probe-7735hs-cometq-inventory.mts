@@ -28,6 +28,70 @@ export const COMETQ_INVENTORY_RECEIPT_SCHEMA =
 export const COMETQ_INVENTORY_RECEIPT_CID_TYPE =
   ":cid/p5-7735hs-cometq-inventory-receipt" as const;
 
+export const COMETQ_OWNER_INVENTORY_INPUT_SCHEMA =
+  "aiueos.7735hs-cometq-owner-inventory.v1" as const;
+export const COMETQ_OWNER_INVENTORY_TEMPLATE_REL =
+  "docs/schemas/7735hs-cometq-owner-inventory.template.json" as const;
+export const COMETQ_OWNER_INVENTORY_SCHEMA_REL =
+  "docs/schemas/7735hs-cometq-owner-inventory.schema.json" as const;
+export const COMETQ_OWNER_INVENTORY_REQUIRED_10_FIELDS = [
+  "compatibilityVerified",
+  "imageSha256",
+  "rollbackPathVerified",
+  "targetDeviceConfirmed",
+  "inventory.inventoryId",
+  "inventory.inventoriedAt",
+  "inventory.serialSha256",
+  "observed.serialSha256",
+  "inventory.imageSha256",
+  "observed.imageSha256",
+] as const;
+
+export interface CometQOwnerChecklistItem {
+  field: (typeof COMETQ_OWNER_INVENTORY_REQUIRED_10_FIELDS)[number];
+  jsonPointer: string;
+  expectedFormat: string;
+  measurementProcedureReadOnly: string;
+  failClosedCode: string;
+}
+
+export interface CometQOwnerInventoryFile {
+  schema: typeof COMETQ_OWNER_INVENTORY_INPUT_SCHEMA;
+  operation: "os-flash";
+  deviceClass: typeof EXPECTED_7735HS_DEVICE_CLASS;
+  deviceRegistryId: string;
+  registeredOwnedDevice: true;
+  smbiosUuid: string;
+  compatibilityVerified: boolean;
+  imageSha256: string | null;
+  logicalSectorBytes: 512;
+  vmKind: "awai-vm-android";
+  stopConditionsDefined: true;
+  stopConditions: string[];
+  rollbackPathVerified: boolean;
+  targetDeviceConfirmed: boolean;
+  permanentHardwareStateChange: false;
+  personalDataRecorded: false;
+  secretsLogged: false;
+  mutatesPort8788: false;
+  touchesGftd: false;
+  observedAt: string | null;
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  requiresOwnerPhysicalGate: true;
+  deviceAccess: {
+    channel: "comet-q" | "lab-lan";
+    onLabLan?: boolean;
+    inventory: DeviceInventoryRecord;
+    observed: DeviceIdentity;
+    observedAt: string | null;
+    secretsLogged: false;
+    mutatesPort8788: false;
+    touchesGftd: false;
+  };
+  ownerChecklist: CometQOwnerChecklistItem[];
+}
+
 export const OWNER_GATES_SCOPE = "codex:I-1-owner-gates" as const;
 export const OWNER_GATES_POLICY_VERSION = "2026-12-16.2" as const;
 export const OWNER_GATES_MAX_AGE_MS = 1_800_000 as const; // 30 minutes
@@ -320,6 +384,8 @@ export interface ParsedCometQCliArgs {
   fallbackIp: string;
   outPath: string | null;
   verifyPath: string | null;
+  inventoryFilePath: string | null;
+  emitOwnerTemplate: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -1500,6 +1566,402 @@ export function verifyCometQInventoryReceipt(
 }
 
 // ---------------------------------------------------------------------------
+// Owner 10-Field Inventory Template Builder & Fail-Closed File Loader
+// ---------------------------------------------------------------------------
+
+const OWNER_INVENTORY_TOP_KEYS: ReadonlySet<string> = new Set([
+  "schema",
+  "operation",
+  "deviceClass",
+  "deviceRegistryId",
+  "registeredOwnedDevice",
+  "smbiosUuid",
+  "compatibilityVerified",
+  "imageSha256",
+  "logicalSectorBytes",
+  "vmKind",
+  "stopConditionsDefined",
+  "stopConditions",
+  "rollbackPathVerified",
+  "targetDeviceConfirmed",
+  "permanentHardwareStateChange",
+  "personalDataRecorded",
+  "secretsLogged",
+  "mutatesPort8788",
+  "touchesGftd",
+  "observedAt",
+  "physicalScorePct",
+  "strictHardwareVerified",
+  "requiresOwnerPhysicalGate",
+  "deviceAccess",
+  "ownerChecklist",
+]);
+
+const OWNER_INVENTORY_DEVICE_ACCESS_KEYS: ReadonlySet<string> = new Set([
+  "channel",
+  "onLabLan",
+  "inventory",
+  "observed",
+  "observedAt",
+  "secretsLogged",
+  "mutatesPort8788",
+  "touchesGftd",
+]);
+
+const OWNER_INVENTORY_RECORD_KEYS: ReadonlySet<string> = new Set([
+  "inventoryId",
+  "inventoriedAt",
+  "serialSha256",
+  "abi",
+  "imageSha256",
+]);
+
+const OWNER_INVENTORY_OBSERVED_KEYS: ReadonlySet<string> = new Set([
+  "serialSha256",
+  "abi",
+  "imageSha256",
+]);
+
+const OWNER_INVENTORY_CHECKLIST_KEYS: ReadonlySet<string> = new Set([
+  "field",
+  "jsonPointer",
+  "expectedFormat",
+  "measurementProcedureReadOnly",
+  "failClosedCode",
+]);
+
+function assertAllowedObjectKeys(
+  obj: Record<string, unknown>,
+  allowed: ReadonlySet<string>,
+  label: string,
+): void {
+  for (const k of Object.keys(obj)) {
+    if (!allowed.has(k)) {
+      throw new CometQInventoryError(
+        "ERR_OWNER_INVENTORY_UNKNOWN_KEY",
+        `${label}: unexpected key '${k}'.`,
+      );
+    }
+  }
+}
+
+export function buildCometQOwnerInventoryTemplate(
+  repoRoot?: string,
+): CometQOwnerInventoryFile {
+  const root = repoRoot ?? resolve(dirname(import.meta.filename), "..");
+  const bundle = loadAndValidateDistributionProfile(root);
+  const smbiosUuid = bundle.hardware.identity.smbiosUuid;
+  return {
+    schema: COMETQ_OWNER_INVENTORY_INPUT_SCHEMA,
+    operation: "os-flash",
+    deviceClass: EXPECTED_7735HS_DEVICE_CLASS,
+    deviceRegistryId: bundle.hardware.deviceId,
+    registeredOwnedDevice: true,
+    smbiosUuid,
+    compatibilityVerified: false,
+    imageSha256: null,
+    logicalSectorBytes: 512,
+    vmKind: "awai-vm-android",
+    stopConditionsDefined: true,
+    stopConditions: [
+      "abort-if-4kn-sector-detected",
+      "abort-if-serial-or-image-hash-mismatch",
+      "abort-if-rollback-unverified",
+      "abort-if-nvme-or-uefi-keys-mismatch",
+    ],
+    rollbackPathVerified: false,
+    targetDeviceConfirmed: false,
+    permanentHardwareStateChange: false,
+    personalDataRecorded: false,
+    secretsLogged: false,
+    mutatesPort8788: false,
+    touchesGftd: false,
+    observedAt: null,
+    physicalScorePct: 0,
+    strictHardwareVerified: false,
+    requiresOwnerPhysicalGate: true,
+    deviceAccess: {
+      channel: "comet-q",
+      inventory: {
+        inventoryId: null,
+        inventoriedAt: null,
+        serialSha256: null,
+        abi: "x86_64",
+        imageSha256: null,
+      },
+      observed: {
+        serialSha256: null,
+        abi: "x86_64",
+        imageSha256: null,
+      },
+      observedAt: null,
+      secretsLogged: false,
+      mutatesPort8788: false,
+      touchesGftd: false,
+    },
+    ownerChecklist: [
+      {
+        field: "compatibilityVerified",
+        jsonPointer: "/compatibilityVerified",
+        expectedFormat: "boolean (true only after verified)",
+        measurementProcedureReadOnly: `Confirm AMD Ryzen 7 7735HS CPUID (AuthenticAMD, family 25, model 68, 8C/16T, hypervisor bit 0), SMBIOS UUID ${smbiosUuid}, 512e NVMe (logical 512 B), and UEFI Secure Boot read-only via Comet Q / Lab LAN before setting true.`,
+        failClosedCode: "ERR_DEVICE_COMPATIBILITY_UNVERIFIED",
+      },
+      {
+        field: "imageSha256",
+        jsonPointer: "/imageSha256",
+        expectedFormat: "lowercase 64-hex SHA-256 string",
+        measurementProcedureReadOnly:
+          "Compute SHA-256 of the exact signed target OS image artifact to be evaluated; must match both deviceAccess.inventory.imageSha256 and deviceAccess.observed.imageSha256.",
+        failClosedCode: "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED",
+      },
+      {
+        field: "rollbackPathVerified",
+        jsonPointer: "/rollbackPathVerified",
+        expectedFormat: "boolean (true only after verified)",
+        measurementProcedureReadOnly:
+          "Confirm a tested physical recovery medium / A-B boot slot rollback path and UEFI recovery access exist before setting true (zero NVMe writes).",
+        failClosedCode: "ERR_ROLLBACK_PATH_UNVERIFIED",
+      },
+      {
+        field: "targetDeviceConfirmed",
+        jsonPointer: "/targetDeviceConfirmed",
+        expectedFormat: "boolean (true only after verified)",
+        measurementProcedureReadOnly: `Confirm over Comet Q KVM video/serial (${COMETQ_DEFAULT_HOSTNAME} / ${COMETQ_DEFAULT_IP}) that the attached target is physical device ${bundle.hardware.deviceId}.`,
+        failClosedCode: "ERR_TARGET_DEVICE_UNCONFIRMED",
+      },
+      {
+        field: "inventory.inventoryId",
+        jsonPointer: "/deviceAccess/inventory/inventoryId",
+        expectedFormat: "string matching ^[a-z0-9][a-z0-9._-]{1,63}$",
+        measurementProcedureReadOnly:
+          "Copy the registered device inventory identifier from the owner asset record (never use secrets or personal identifiers).",
+        failClosedCode: "ERR_INVENTORY_ID_MISSING",
+      },
+      {
+        field: "inventory.inventoriedAt",
+        jsonPointer: "/deviceAccess/inventory/inventoriedAt",
+        expectedFormat: "ISO-8601 timestamp with timezone (not in the future)",
+        measurementProcedureReadOnly:
+          "Record the exact UTC ISO-8601 timestamp when the physical inventory record was created or confirmed.",
+        failClosedCode: "ERR_INVENTORY_TIMESTAMP_INVALID",
+      },
+      {
+        field: "inventory.serialSha256",
+        jsonPointer: "/deviceAccess/inventory/serialSha256",
+        expectedFormat: "lowercase 64-hex SHA-256 string (never raw serial)",
+        measurementProcedureReadOnly:
+          "Hash the registered hardware serial number locally with SHA-256 (UTF-8, no trailing newline) and store only the lowercase 64-hex digest.",
+        failClosedCode: "ERR_INVENTORY_SERIAL_UNVERIFIED",
+      },
+      {
+        field: "observed.serialSha256",
+        jsonPointer: "/deviceAccess/observed/serialSha256",
+        expectedFormat:
+          "lowercase 64-hex SHA-256 string (must match inventory.serialSha256)",
+        measurementProcedureReadOnly:
+          "Read the hardware serial read-only from the live 7735HS BIOS/SMBIOS view over Comet Q / Lab LAN, hash locally with SHA-256 (never store raw serial), and verify equality with inventory.serialSha256.",
+        failClosedCode: "ERR_INVENTORY_SERIAL_UNVERIFIED",
+      },
+      {
+        field: "inventory.imageSha256",
+        jsonPointer: "/deviceAccess/inventory/imageSha256",
+        expectedFormat:
+          "lowercase 64-hex SHA-256 string (must match top-level imageSha256)",
+        measurementProcedureReadOnly:
+          "Record the lowercase 64-hex SHA-256 of the expected signed image from the inventory manifest.",
+        failClosedCode: "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED",
+      },
+      {
+        field: "observed.imageSha256",
+        jsonPointer: "/deviceAccess/observed/imageSha256",
+        expectedFormat:
+          "lowercase 64-hex SHA-256 string (must match inventory.imageSha256)",
+        measurementProcedureReadOnly:
+          "Recompute the lowercase 64-hex SHA-256 read-only on the staged target image artifact and verify equality with inventory.imageSha256 and top-level imageSha256.",
+        failClosedCode: "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED",
+      },
+    ],
+  };
+}
+
+export function loadAndParseCometQOwnerInventoryFile(
+  filePath: string,
+  now: Date = new Date(),
+  repoRoot?: string,
+): Owned7735hsRule1PreFlightInput {
+  const raw = readFileSync(resolve(filePath), "utf8");
+  assertForbiddenTokensAbsentFromInventoryReceipt(raw);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_JSON",
+      `Failed to parse owner inventory file '${filePath}': ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+      "Owner inventory file must be a JSON object.",
+    );
+  }
+  const o = parsed as Record<string, unknown>;
+  if (o.schema !== COMETQ_OWNER_INVENTORY_INPUT_SCHEMA) {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+      `Expected schema '${COMETQ_OWNER_INVENTORY_INPUT_SCHEMA}', got '${String(o.schema)}'.`,
+    );
+  }
+  assertAllowedObjectKeys(o, OWNER_INVENTORY_TOP_KEYS, "owner-inventory");
+
+  if (o.logicalSectorBytes !== EXPECTED_LOGICAL_SECTOR_BYTES) {
+    throw new CometQInventoryError(
+      "ERR_SECTOR_SIZE_NOT_512E",
+      `Owner inventory logicalSectorBytes must be 512 (512e); got ${String(o.logicalSectorBytes)}.`,
+    );
+  }
+  if (o.vmKind !== "awai-vm-android" || isRetiredLinuxVmValue(o.vmKind)) {
+    throw new CometQInventoryError(
+      "ERR_RETIRED_LINUX_VM_PREMISE",
+      `Owner inventory vmKind must be 'awai-vm-android'; got '${String(o.vmKind)}'.`,
+    );
+  }
+  assertStrictPreFlightPhysicalGate(
+    {
+      evidenceLevel: "pre-hardware-inventory-preflight",
+      physicalScorePct: o.physicalScorePct,
+      strictHardwareVerified: o.strictHardwareVerified,
+      physicalAcceptanceClaimed: false,
+      requiresOwnerPhysicalGate: o.requiresOwnerPhysicalGate,
+    },
+    "owner-inventory-file",
+  );
+
+  const root = repoRoot ?? resolve(dirname(import.meta.filename), "..");
+  const bundle = loadAndValidateDistributionProfile(root);
+  if (o.operation !== "os-flash") {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+      `Owner inventory operation must be 'os-flash'; got '${String(o.operation)}'.`,
+    );
+  }
+  if (o.deviceClass !== EXPECTED_7735HS_DEVICE_CLASS) {
+    throw new CometQInventoryError(
+      "ERR_DEVICE_CLASS_MISMATCH",
+      `Owner inventory deviceClass must be '${EXPECTED_7735HS_DEVICE_CLASS}'; got '${String(o.deviceClass)}'.`,
+    );
+  }
+  if (o.smbiosUuid !== bundle.hardware.identity.smbiosUuid) {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+      `Owner inventory smbiosUuid does not match authoritative hardware anchor '${bundle.hardware.identity.smbiosUuid}'.`,
+    );
+  }
+
+  const da = o.deviceAccess;
+  if (!da || typeof da !== "object" || Array.isArray(da)) {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+      "Owner inventory deviceAccess must be an object.",
+    );
+  }
+  const dao = da as Record<string, unknown>;
+  assertAllowedObjectKeys(dao, OWNER_INVENTORY_DEVICE_ACCESS_KEYS, "owner-inventory.deviceAccess");
+  if (!dao.inventory || typeof dao.inventory !== "object" || Array.isArray(dao.inventory)) {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+      "Owner inventory deviceAccess.inventory must be an object.",
+    );
+  }
+  const inv = dao.inventory as Record<string, unknown>;
+  assertAllowedObjectKeys(inv, OWNER_INVENTORY_RECORD_KEYS, "owner-inventory.deviceAccess.inventory");
+  if (!dao.observed || typeof dao.observed !== "object" || Array.isArray(dao.observed)) {
+    throw new CometQInventoryError(
+      "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+      "Owner inventory deviceAccess.observed must be an object.",
+    );
+  }
+  const obs = dao.observed as Record<string, unknown>;
+  assertAllowedObjectKeys(obs, OWNER_INVENTORY_OBSERVED_KEYS, "owner-inventory.deviceAccess.observed");
+
+  if (o.ownerChecklist !== undefined) {
+    if (!Array.isArray(o.ownerChecklist) || o.ownerChecklist.length !== 10) {
+      throw new CometQInventoryError(
+        "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+        "Owner inventory ownerChecklist must contain exactly 10 entries.",
+      );
+    }
+    for (const item of o.ownerChecklist) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new CometQInventoryError(
+          "ERR_OWNER_INVENTORY_INVALID_SCHEMA",
+          "Owner inventory ownerChecklist entry must be an object.",
+        );
+      }
+      assertAllowedObjectKeys(
+        item as Record<string, unknown>,
+        OWNER_INVENTORY_CHECKLIST_KEYS,
+        "owner-inventory.ownerChecklist[]",
+      );
+    }
+  }
+
+  // Only default the probe's own observedAt when the owner template leaves it null;
+  // never default inventory.inventoriedAt or any of the 10 owner-supplied fields.
+  const effectiveObservedAt =
+    typeof o.observedAt === "string" ? o.observedAt : o.observedAt === null ? now.toISOString() : String(o.observedAt);
+  const effectiveDeviceObservedAt =
+    typeof dao.observedAt === "string"
+      ? dao.observedAt
+      : dao.observedAt === null || dao.observedAt === undefined
+        ? effectiveObservedAt
+        : String(dao.observedAt);
+
+  return {
+    operation: "os-flash",
+    deviceClass: o.deviceClass as string,
+    deviceRegistryId: o.deviceRegistryId as string,
+    registeredOwnedDevice: o.registeredOwnedDevice as boolean,
+    compatibilityVerified: o.compatibilityVerified as boolean,
+    imageSha256: (o.imageSha256 ?? null) as string | null,
+    logicalSectorBytes: o.logicalSectorBytes as number,
+    vmKind: o.vmKind as string,
+    stopConditionsDefined: o.stopConditionsDefined as boolean,
+    stopConditions: o.stopConditions as string[],
+    rollbackPathVerified: o.rollbackPathVerified as boolean,
+    targetDeviceConfirmed: o.targetDeviceConfirmed as boolean,
+    permanentHardwareStateChange: o.permanentHardwareStateChange as boolean,
+    personalDataRecorded: o.personalDataRecorded as boolean,
+    secretsLogged: o.secretsLogged as boolean,
+    mutatesPort8788: o.mutatesPort8788 as boolean,
+    touchesGftd: o.touchesGftd as boolean,
+    observedAt: effectiveObservedAt,
+    deviceAccess: {
+      channel: dao.channel as "comet-q" | "lab-lan",
+      ...(dao.onLabLan !== undefined ? { onLabLan: dao.onLabLan as boolean } : {}),
+      inventory: {
+        inventoryId: (inv.inventoryId ?? null) as string | null,
+        inventoriedAt: (inv.inventoriedAt ?? null) as string | null,
+        serialSha256: (inv.serialSha256 ?? null) as string | null,
+        abi: (inv.abi ?? null) as string | null,
+        imageSha256: (inv.imageSha256 ?? null) as string | null,
+      },
+      observed: {
+        serialSha256: (obs.serialSha256 ?? null) as string | null,
+        abi: (obs.abi ?? null) as string | null,
+        imageSha256: (obs.imageSha256 ?? null) as string | null,
+      },
+      observedAt: effectiveDeviceObservedAt,
+      secretsLogged: dao.secretsLogged as boolean,
+      mutatesPort8788: dao.mutatesPort8788 as boolean,
+      touchesGftd: dao.touchesGftd as boolean,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Fail-Closed CLI Parser & Entrypoint
 // ---------------------------------------------------------------------------
 
@@ -1578,6 +2040,8 @@ export function parseCometQInventoryCliArgs(argv: string[]): ParsedCometQCliArgs
         "write-evidence": { type: "string" },
         out: { type: "string" },
         verify: { type: "string" },
+        "inventory-file": { type: "string" },
+        "emit-owner-template": { type: "boolean", default: false },
         "vm-kind": { type: "string" },
         "physical-score-pct": { type: "string" },
       },
@@ -1615,6 +2079,11 @@ export function parseCometQInventoryCliArgs(argv: string[]): ParsedCometQCliArgs
     fallbackIp: String(parsed.values.ip ?? COMETQ_DEFAULT_IP),
     outPath,
     verifyPath: typeof parsed.values.verify === "string" ? parsed.values.verify : null,
+    inventoryFilePath:
+      typeof parsed.values["inventory-file"] === "string"
+        ? parsed.values["inventory-file"]
+        : null,
+    emitOwnerTemplate: Boolean(parsed.values["emit-owner-template"]),
   };
 }
 
@@ -1622,6 +2091,7 @@ export async function runCometQInventoryCli(
   argv: string[],
   options: Omit<RunCometQInventoryOptions, "mode" | "hostname" | "fallbackIp"> = {},
 ): Promise<
+  | CometQOwnerInventoryFile
   | CometQInventoryReceiptOutput
   | {
       verified: true;
@@ -1640,6 +2110,18 @@ export async function runCometQInventoryCli(
   const cli = parseCometQInventoryCliArgs(argv);
   const repoRoot = options.repoRoot ?? resolve(dirname(import.meta.filename), "..");
 
+  if (cli.emitOwnerTemplate) {
+    const template = buildCometQOwnerInventoryTemplate(repoRoot);
+    if (cli.outPath) {
+      const absOut = resolve(cli.outPath);
+      const jsonText = `${JSON.stringify(template, null, 2)}\n`;
+      assertForbiddenTokensAbsentFromInventoryReceipt(jsonText);
+      mkdirSync(dirname(absOut), { recursive: true });
+      writeFileSync(absOut, jsonText, "utf8");
+    }
+    return template;
+  }
+
   if (cli.verifyPath) {
     const raw = readFileSync(resolve(cli.verifyPath), "utf8");
     assertForbiddenTokensAbsentFromInventoryReceipt(raw);
@@ -1647,12 +2129,20 @@ export async function runCometQInventoryCli(
     return verifyCometQInventoryReceipt(parsed, { repoRoot });
   }
 
+  const nowForLoader =
+    options.nowOverride ??
+    (cli.mode === "dry-run" ? new Date("2026-12-16T00:00:00.000Z") : new Date());
+  const inventoryInputOverride = cli.inventoryFilePath
+    ? loadAndParseCometQOwnerInventoryFile(cli.inventoryFilePath, nowForLoader, repoRoot)
+    : options.inventoryInputOverride;
+
   const output = await runCometQInventoryPreFlight({
     ...options,
     repoRoot,
     mode: cli.mode,
     hostname: cli.hostname,
     fallbackIp: cli.fallbackIp,
+    ...(inventoryInputOverride ? { inventoryInputOverride } : {}),
   });
 
   if (cli.outPath) {

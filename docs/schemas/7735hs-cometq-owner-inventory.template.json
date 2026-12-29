@@ -1,0 +1,121 @@
+{
+  "schema": "aiueos.7735hs-cometq-owner-inventory.v1",
+  "operation": "os-flash",
+  "deviceClass": "pc-7735hs-awai-os",
+  "deviceRegistryId": "7735hs-shipment-1",
+  "registeredOwnedDevice": true,
+  "smbiosUuid": "E17C4588-8669-66FC-1CAF-0C47A9609D20",
+  "compatibilityVerified": false,
+  "imageSha256": null,
+  "logicalSectorBytes": 512,
+  "vmKind": "awai-vm-android",
+  "stopConditionsDefined": true,
+  "stopConditions": [
+    "abort-if-4kn-sector-detected",
+    "abort-if-serial-or-image-hash-mismatch",
+    "abort-if-rollback-unverified",
+    "abort-if-nvme-or-uefi-keys-mismatch"
+  ],
+  "rollbackPathVerified": false,
+  "targetDeviceConfirmed": false,
+  "permanentHardwareStateChange": false,
+  "personalDataRecorded": false,
+  "secretsLogged": false,
+  "mutatesPort8788": false,
+  "touchesGftd": false,
+  "observedAt": null,
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "requiresOwnerPhysicalGate": true,
+  "deviceAccess": {
+    "channel": "comet-q",
+    "inventory": {
+      "inventoryId": null,
+      "inventoriedAt": null,
+      "serialSha256": null,
+      "abi": "x86_64",
+      "imageSha256": null
+    },
+    "observed": {
+      "serialSha256": null,
+      "abi": "x86_64",
+      "imageSha256": null
+    },
+    "observedAt": null,
+    "secretsLogged": false,
+    "mutatesPort8788": false,
+    "touchesGftd": false
+  },
+  "ownerChecklist": [
+    {
+      "field": "compatibilityVerified",
+      "jsonPointer": "/compatibilityVerified",
+      "expectedFormat": "boolean (true only after verified)",
+      "measurementProcedureReadOnly": "Confirm AMD Ryzen 7 7735HS CPUID (AuthenticAMD, family 25, model 68, 8C/16T, hypervisor bit 0), SMBIOS UUID E17C4588-8669-66FC-1CAF-0C47A9609D20, 512e NVMe (logical 512 B), and UEFI Secure Boot read-only via Comet Q / Lab LAN before setting true.",
+      "failClosedCode": "ERR_DEVICE_COMPATIBILITY_UNVERIFIED"
+    },
+    {
+      "field": "imageSha256",
+      "jsonPointer": "/imageSha256",
+      "expectedFormat": "lowercase 64-hex SHA-256 string",
+      "measurementProcedureReadOnly": "Compute SHA-256 of the exact signed target OS image artifact to be evaluated; must match both deviceAccess.inventory.imageSha256 and deviceAccess.observed.imageSha256.",
+      "failClosedCode": "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED"
+    },
+    {
+      "field": "rollbackPathVerified",
+      "jsonPointer": "/rollbackPathVerified",
+      "expectedFormat": "boolean (true only after verified)",
+      "measurementProcedureReadOnly": "Confirm a tested physical recovery medium / A-B boot slot rollback path and UEFI recovery access exist before setting true (zero NVMe writes).",
+      "failClosedCode": "ERR_ROLLBACK_PATH_UNVERIFIED"
+    },
+    {
+      "field": "targetDeviceConfirmed",
+      "jsonPointer": "/targetDeviceConfirmed",
+      "expectedFormat": "boolean (true only after verified)",
+      "measurementProcedureReadOnly": "Confirm over Comet Q KVM video/serial (glkvm.local / 192.168.1.34) that the attached target is physical device 7735hs-shipment-1.",
+      "failClosedCode": "ERR_TARGET_DEVICE_UNCONFIRMED"
+    },
+    {
+      "field": "inventory.inventoryId",
+      "jsonPointer": "/deviceAccess/inventory/inventoryId",
+      "expectedFormat": "string matching ^[a-z0-9][a-z0-9._-]{1,63}$",
+      "measurementProcedureReadOnly": "Copy the registered device inventory identifier from the owner asset record (never use secrets or personal identifiers).",
+      "failClosedCode": "ERR_INVENTORY_ID_MISSING"
+    },
+    {
+      "field": "inventory.inventoriedAt",
+      "jsonPointer": "/deviceAccess/inventory/inventoriedAt",
+      "expectedFormat": "ISO-8601 timestamp with timezone (not in the future)",
+      "measurementProcedureReadOnly": "Record the exact UTC ISO-8601 timestamp when the physical inventory record was created or confirmed.",
+      "failClosedCode": "ERR_INVENTORY_TIMESTAMP_INVALID"
+    },
+    {
+      "field": "inventory.serialSha256",
+      "jsonPointer": "/deviceAccess/inventory/serialSha256",
+      "expectedFormat": "lowercase 64-hex SHA-256 string (never raw serial)",
+      "measurementProcedureReadOnly": "Hash the registered hardware serial number locally with SHA-256 (UTF-8, no trailing newline) and store only the lowercase 64-hex digest.",
+      "failClosedCode": "ERR_INVENTORY_SERIAL_UNVERIFIED"
+    },
+    {
+      "field": "observed.serialSha256",
+      "jsonPointer": "/deviceAccess/observed/serialSha256",
+      "expectedFormat": "lowercase 64-hex SHA-256 string (must match inventory.serialSha256)",
+      "measurementProcedureReadOnly": "Read the hardware serial read-only from the live 7735HS BIOS/SMBIOS view over Comet Q / Lab LAN, hash locally with SHA-256 (never store raw serial), and verify equality with inventory.serialSha256.",
+      "failClosedCode": "ERR_INVENTORY_SERIAL_UNVERIFIED"
+    },
+    {
+      "field": "inventory.imageSha256",
+      "jsonPointer": "/deviceAccess/inventory/imageSha256",
+      "expectedFormat": "lowercase 64-hex SHA-256 string (must match top-level imageSha256)",
+      "measurementProcedureReadOnly": "Record the lowercase 64-hex SHA-256 of the expected signed image from the inventory manifest.",
+      "failClosedCode": "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED"
+    },
+    {
+      "field": "observed.imageSha256",
+      "jsonPointer": "/deviceAccess/observed/imageSha256",
+      "expectedFormat": "lowercase 64-hex SHA-256 string (must match inventory.imageSha256)",
+      "measurementProcedureReadOnly": "Recompute the lowercase 64-hex SHA-256 read-only on the staged target image artifact and verify equality with inventory.imageSha256 and top-level imageSha256.",
+      "failClosedCode": "ERR_INVENTORY_IMAGE_HASH_UNVERIFIED"
+    }
+  ]
+}

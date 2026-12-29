@@ -1,0 +1,183 @@
+{
+  "receiptCid": "bafyreiaaxpipbtqhx7ljaf7hgfrwcxqhqooehgae7uenrkizzk6gdq4fym",
+  "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "dagCborSha256": "00bbd0f0ce07bfd69017e73163615e07839c439804fd08d8a919cabc61c385c3",
+  "dagCborByteLength": 5214,
+  "schema": "aiueos.7735hs-cts-vts-k10-cdd-receipt.v1",
+  "cidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "gateId": "K",
+  "domainId": "K10",
+  "mode": "live-gad-cuttlefish",
+  "evidenceLevel": "cuttlefish",
+  "vmKind": "awai-vm-android",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "devicePassCounted": false,
+  "requiresOwnerPhysicalGate": true,
+  "nonDestructiveReadOnly": true,
+  "noDeviceFlashed": true,
+  "strictCompatBpUnchanged": true,
+  "shared6520Touched": false,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1052",
+    "KOTOBA-296"
+  ],
+  "baselineGateKReceiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
+  "targetIdentity": {
+    "sshHost": "gad",
+    "serial": "127.0.0.1:6521",
+    "productDevice": "vsoc_x86_64",
+    "buildRelease": "17",
+    "buildFingerprint": "generic/lineage_cf_phone_x86_64/vsoc_x86_64:17/CP2A.260605.016/eng.gad:userdebug/test-keys",
+    "cpuAbi": "x86_64",
+    "shellSecurityContext": "u:r:shell:s0",
+    "adbdRoot": false,
+    "verityMode": "enforcing"
+  },
+  "referenceImage": {
+    "buildId": "1797949180",
+    "buildTarget": "lineage_cf_phone_x86_64-userdebug",
+    "fetchedImageSha256": {
+      "boot.img": "12b188814ff1426eaa9820ef1eff3b40d3af9686640f5d4cdd3868886cc5bffe",
+      "init_boot.img": "79f8669013bd53a9f2500c1cf042b84bf009ba6afcec628e2f79b4d1b47bb170",
+      "vendor_boot.img": "fd2a0dbad153d1ea339885b2af9d9e0408a3b74d9d66885877da8c00a4c5f399",
+      "vbmeta.img": "41389d7a4bfda2f9a76ed0f57bbc44dd7fed2f554fdf7ccf43c8ebbca51edc9a",
+      "vbmeta_system.img": "9ae6ca11524befa4e5e2a32e0f09bb62edc98d1f812f32d17cb88544894041e4",
+      "super.img": "c0071af13217f19ddf099827ab20fa5b07f67e24ecdc71af597946f9305ca6f0"
+    },
+    "bootedImageSha256": {
+      "boot.img": "12b188814ff1426eaa9820ef1eff3b40d3af9686640f5d4cdd3868886cc5bffe",
+      "init_boot.img": "79f8669013bd53a9f2500c1cf042b84bf009ba6afcec628e2f79b4d1b47bb170",
+      "vendor_boot.img": "fd2a0dbad153d1ea339885b2af9d9e0408a3b74d9d66885877da8c00a4c5f399",
+      "vbmeta.img": "41389d7a4bfda2f9a76ed0f57bbc44dd7fed2f554fdf7ccf43c8ebbca51edc9a",
+      "vbmeta_system.img": "9ae6ca11524befa4e5e2a32e0f09bb62edc98d1f812f32d17cb88544894041e4",
+      "super.img": "c0071af13217f19ddf099827ab20fa5b07f67e24ecdc71af597946f9305ca6f0"
+    },
+    "changedByAssembly": [],
+    "systemImagesUnchangedFromFetch": true
+  },
+  "status": "pass",
+  "counts": {
+    "pass": 9,
+    "fail": 0,
+    "notRun": 1
+  },
+  "checks": [
+    {
+      "checkId": "k10-cdd-abi64-x86-64",
+      "result": "pass",
+      "expected": "ro.product.cpu.abi=x86_64 and ro.product.cpu.abilist64 includes x86_64",
+      "observed": "abi=x86_64, abilist64=x86_64,arm64-v8a",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-treble-enabled",
+      "result": "pass",
+      "expected": "ro.treble.enabled=true",
+      "observed": "ro.treble.enabled=true",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-core-apex-mounted",
+      "result": "pass",
+      "expected": "all 7 core Mainline APEX directories present via [ -d /apex/<mod> ]",
+      "observed": "7/7 present",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-required-software-features",
+      "result": "pass",
+      "expected": "pm list features contains android.software.webview, android.software.verified_boot, android.software.secure_lock_screen, android.software.app_widgets, android.software.file_based_encryption",
+      "observed": "5/5 present",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-conscrypt-fbe-crypto",
+      "result": "pass",
+      "expected": "conscrypt.jar present, ro.crypto.state=encrypted, ro.crypto.type=file",
+      "observed": "conscryptJar=true, state=encrypted, type=file",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-media-swcodec-catalog",
+      "result": "pass",
+      "expected": "media_codecs.xml declares video/x-vnd.on2.vp9, video/av01, audio/opus, audio/mp4a-latm",
+      "observed": "4/4 MIME types declared",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-graphics-gles-version",
+      "result": "pass",
+      "expected": "ro.opengles.version >= 196608 (OpenGL ES 3.0+)",
+      "observed": "ro.opengles.version=196609",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-permission-appops-services",
+      "result": "pass",
+      "expected": "service list contains permissionmgr, appops, user, device_policy",
+      "observed": "4/4 registered",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-zygote-child-seccomp-bpf",
+      "result": "pass",
+      "expected": "system_server and com.android.systemui report Seccomp=2 and Seccomp_filters>=1 (zygote64=0 expected by Android design)",
+      "observed": "system_server(Seccomp=2,filters=1); com.android.systemui(Seccomp=2,filters=1); zygote64_context(Seccomp=0,filters=0)",
+      "reason": null
+    },
+    {
+      "checkId": "k10-cdd-hardware-strongbox-keymaster",
+      "result": "not-run",
+      "expected": "physical StrongBox/Keymaster chip attested on 7735HS",
+      "observed": "not observed",
+      "reason": "Cuttlefish has no physical StrongBox/Keymaster hardware security chip; hardware custody verification requires the physical 7735HS behind the owner gate (KOTOBA-296)."
+    }
+  ],
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 6,
+    "checks": [
+      {
+        "checkId": "k10neg-01-wrong-abi64-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k10neg-02-treble-disabled-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k10neg-03-missing-core-apex-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k10neg-04-missing-webview-feature-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k10neg-05-not-run-inflated-rejected",
+        "expected": "ERR_WIDENED_COUNT_INFLATION",
+        "actual": "ERR_WIDENED_COUNT_INFLATION",
+        "passed": true
+      },
+      {
+        "checkId": "k10neg-06-shared-6520-refused",
+        "expected": "ERR_FORBIDDEN_ADB_SERIAL",
+        "actual": "ERR_FORBIDDEN_ADB_SERIAL",
+        "passed": true
+      }
+    ]
+  },
+  "note": "Gate K K10 Android 17 CDD platform baseline on isolated Cuttlefish (127.0.0.1:6521, vsoc_x86_64, build 1797949180, unprivileged shell, verity enforcing): pass 9/0/1 (pass/fail/not-run). Core APEX probed via [ -d /apex/<mod> ]; seccomp-bpf checked on forked children system_server and com.android.systemui with zygote64=0 recorded as context; StrongBox/Keymaster stays not-run behind KOTOBA-296. Reference-only: physicalScorePct=0, strictHardwareVerified=false, devicePassCounted=false, requiresOwnerPhysicalGate=true."
+}
