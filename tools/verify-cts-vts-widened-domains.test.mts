@@ -29,6 +29,7 @@ import {
   sealCtsVtsWidenedPayload,
   verifyCtsVtsWidenedReceipt,
   DEFAULT_WIDENED_EVIDENCE_REL,
+  LEGACY_WIDENED_EVIDENCE_REL,
   type CtsVtsWidenedReceipt,
   WIDENED_DOMAIN_DEFINITIONS,
   WIDENED_DOMAIN_IDS,
@@ -178,6 +179,9 @@ test("receipt guard refuses physical serials, root shells and non-17 releases", 
     verityMode: "enforcing",
   };
   assertWidenedTargetIdentity(id);
+  assertWidenedTargetIdentity({ ...id, productDevice: "vsoc_x86_64" });
+  assert.throws(() => assertWidenedTargetIdentity({ ...id, productDevice: "lineage_generic_x86_64" }));
+  assert.throws(() => assertWidenedTargetIdentity({ ...id, productDevice: "mq" }));
   assert.throws(() => assertWidenedTargetIdentity({ ...id, shellSecurityContext: "u:r:su:s0", adbdRoot: true }));
   assert.throws(() => assertWidenedTargetIdentity({ ...id, buildRelease: "16" }));
 });
@@ -212,6 +216,12 @@ test("committed live widened receipt verifies and rejects tampering", () => {
   const r = JSON.parse(raw) as CtsVtsWidenedReceipt;
   const v = verifyCtsVtsWidenedReceipt(r, { repoRoot: REPO_ROOT, requireLiveExecution: true });
   assert.equal(r.mode, "live-gad-cuttlefish");
+  assert.equal(r.targetIdentity?.productDevice, "vsoc_x86_64");
+  assert.deepEqual(r.widenedDomains.checkCounts, { pass: 33, fail: 0, notRun: 5 });
+  assert.equal(
+    r.widenedDomains.domains.find((d) => d.domainId === "K7")?.checks.filter((c) => c.checkId.startsWith("k7-lineage-") && c.result === "pass").length,
+    2,
+  );
   assert.equal(r.physicalScorePct, 0);
   assert.equal(r.devicePassCounted, false);
   assert.equal(r.requiresOwnerPhysicalGate, true);
@@ -219,6 +229,10 @@ test("committed live widened receipt verifies and rejects tampering", () => {
   assert.equal(r.targetIdentity!.adbdRoot, false);
   assert.equal(r.referenceImage!.systemImagesUnchangedFromFetch, true);
   assert.deepEqual(v.verifiedLineage24SurfaceIds, r.widenedDomains.verifiedLineage24SurfaceIds);
+
+  const legacy = JSON.parse(readFileSync(resolve(REPO_ROOT, LEGACY_WIDENED_EVIDENCE_REL), "utf8")) as CtsVtsWidenedReceipt;
+  verifyCtsVtsWidenedReceipt(legacy, { repoRoot: REPO_ROOT, requireLiveExecution: true });
+  assert.deepEqual(legacy.widenedDomains.checkCounts, { pass: 31, fail: 0, notRun: 7 });
 
   const bumped = JSON.parse(raw) as CtsVtsWidenedReceipt;
   bumped.widenedDomains.checkCounts.pass += 1;

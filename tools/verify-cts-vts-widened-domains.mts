@@ -935,12 +935,16 @@ export function buildSyntheticWidenedSnapshot(): LiveWidenedSnapshot {
 export const CTS_VTS_WIDENED_RECEIPT_SCHEMA = "aiueos.7735hs-cts-vts-widened-receipt.v1" as const;
 // Same CID kind as the K1-K4 receipt: both are Gate K CTS/VTS oracle receipts.
 export const CTS_VTS_WIDENED_RECEIPT_CID_TYPE = ":cid/p5-7735hs-cts-vts-oracle-receipt" as const;
-export const DEFAULT_WIDENED_EVIDENCE_REL = "docs/evidence/7735hs-cts-vts-widened-20261218.json" as const;
+export const DEFAULT_WIDENED_EVIDENCE_REL = "docs/evidence/7735hs-cts-vts-widened-20261229.json" as const;
+export const LEGACY_WIDENED_EVIDENCE_REL = "docs/evidence/7735hs-cts-vts-widened-20261218.json" as const;
 export const BASELINE_GATE_K_EVIDENCE_REL = "docs/evidence/7735hs-cts-vts-oracle-20261216.json" as const;
 export const WIDENED_DEFAULT_SSH_HOST = "gad" as const;
 // 6520 is the shared instance; 6521 is the per-session isolated instance 2.
 export const WIDENED_ALLOWED_SERIALS: readonly string[] = ["127.0.0.1:6520", "127.0.0.1:6521"];
 export const WIDENED_REQUIRED_DEVICE = "vsoc_x86_64_only" as const;
+// Owned LineageOS 24 / Awai OS Cuttlefish builds report vsoc_x86_64; stock Google
+// AOSP CI builds report vsoc_x86_64_only. Both are x86_64 Android 17 Cuttlefish.
+export const WIDENED_ALLOWED_DEVICES: readonly string[] = ["vsoc_x86_64_only", "vsoc_x86_64"];
 export const WIDENED_REQUIRED_RELEASE = "17" as const;
 export const WIDENED_REQUIRED_ABI = "x86_64" as const;
 export const WIDENED_REQUIRED_SHELL_CONTEXT = "u:r:shell:s0" as const;
@@ -1051,10 +1055,10 @@ export function assertWidenedHostAndSerial(sshHost: string, serial: string): voi
 // shell: a root adbd measures a different system (same rule as K1).
 export function assertWidenedTargetIdentity(id: WidenedTargetIdentity): void {
   assertWidenedHostAndSerial(id.sshHost, id.serial);
-  if (id.productDevice !== WIDENED_REQUIRED_DEVICE || id.cpuAbi !== WIDENED_REQUIRED_ABI) {
+  if (!WIDENED_ALLOWED_DEVICES.includes(id.productDevice) || id.cpuAbi !== WIDENED_REQUIRED_ABI) {
     throw new CtsVtsWidenedDomainError(
       "ERR_CUTTLEFISH_DEVICE_MISMATCH",
-      `Expected ${WIDENED_REQUIRED_DEVICE}/${WIDENED_REQUIRED_ABI}, got ${id.productDevice}/${id.cpuAbi}.`,
+      `Expected ${WIDENED_ALLOWED_DEVICES.join(" or ")}/${WIDENED_REQUIRED_ABI}, got ${id.productDevice}/${id.cpuAbi}.`,
     );
   }
   if (id.buildRelease !== WIDENED_REQUIRED_RELEASE) {
@@ -1090,7 +1094,7 @@ export function parseReferenceImageProvenance(
   const fetched = parseSha256Sums(fetchedSha256sumRaw);
   const booted = parseSha256Sums(bootedSha256sumRaw);
   const missing = [...new Set([...fetched.missing, ...booted.missing])];
-  const ids = [...fetcherConfigRaw.matchAll(/"build_id"\s*:\s*"(\d+)"/g)].map((m) => m[1]);
+  const ids = [...fetcherConfigRaw.matchAll(/"build_id"\s*:\s*"([A-Za-z0-9._-]+)"/g)].map((m) => m[1]);
   const targets = [...fetcherConfigRaw.matchAll(/"build_target"\s*:\s*"([A-Za-z0-9_.-]+)"/g)].map(
     (m) => m[1],
   );
@@ -1110,7 +1114,7 @@ export function parseReferenceImageProvenance(
   }
   return {
     buildId: ids[0],
-    buildTarget: targets.find((t) => t.includes("cf_x86_64")) ?? "",
+    buildTarget: targets.find((t) => /cf_(?:phone_)?x86_64/.test(t)) ?? "",
     fetchedImageSha256: fetched.hashes,
     bootedImageSha256: booted.hashes,
     changedByAssembly,
@@ -1135,7 +1139,12 @@ export function collectReferenceImageProvenance(sshHost: string, dir: string): W
   }
   const fetched = sshText(sshHost, ["cat", `${dir}/../image-sha256.txt`]);
   const booted = sshText(sshHost, ["sha256sum", ...REFERENCE_IMAGE_FILES.map((f) => `${dir}/${f}`)], 600000);
-  const cfg = sshText(sshHost, ["cat", `${dir}/fetcher_config.json`]);
+  let cfg = "";
+  try {
+    cfg = sshText(sshHost, ["cat", `${dir}/fetcher_config.json`]);
+  } catch {
+    cfg = sshText(sshHost, ["cat", `${dir}/image-provenance.json`]);
+  }
   return parseReferenceImageProvenance(fetched, booted, cfg);
 }
 

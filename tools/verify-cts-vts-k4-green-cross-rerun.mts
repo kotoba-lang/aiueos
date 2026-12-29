@@ -55,6 +55,8 @@ import {
 export const K4_RERUN_RECEIPT_SCHEMA = "aiueos.7735hs-cts-vts-k4-green-cross-rerun-receipt.v1" as const;
 export const K4_RERUN_RECEIPT_CID_TYPE = ":cid/p5-7735hs-cts-vts-oracle-receipt" as const;
 export const DEFAULT_K4_RERUN_EVIDENCE_REL =
+  "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json" as const;
+export const LEGACY_K4_RERUN_EVIDENCE_REL =
   "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json" as const;
 export const K4_RERUN_RUN_IDS = ["as-booted", "egress-off-control"] as const;
 export type K4RerunRunId = (typeof K4_RERUN_RUN_IDS)[number];
@@ -430,7 +432,7 @@ export function sealK4RerunPayload(payload: K4RerunPayload): K4RerunReceipt {
 }
 
 export const RUN_NETWORK_CONFIGURATION: Record<K4RerunRunId, string> = {
-  "as-booted": "stock image network as booted (Cuttlefish cellular data on buried_eth0)",
+  "as-booted": "image network state as booted (no runtime network toggle before measurement)",
   "egress-off-control":
     "same disposable instance after `cmd connectivity airplane-mode enable` (runtime setting only; no image, partition or root change)",
 };
@@ -501,9 +503,10 @@ export function runK4GreenCrossRerun(options: RunK4RerunOptions = {}): K4RerunRe
     for (const runId of K4_RERUN_RUN_IDS) {
       let snap = options.snapshotsOverride?.[runId];
       if (!snap) {
-        const egressOff = runId === "egress-off-control";
-        setAirplaneMode(adb, egressOff);
-        waitForAirplaneMode(adb, egressOff);
+        if (runId === "egress-off-control") {
+          setAirplaneMode(adb, true);
+          waitForAirplaneMode(adb, true);
+        }
         snap = collectK4Snapshot(adb);
       }
       runs.push(buildK4Run(runId, RUN_NETWORK_CONFIGURATION[runId], snap));

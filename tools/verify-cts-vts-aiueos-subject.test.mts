@@ -5,9 +5,13 @@ import test from "node:test";
 
 import {
   AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT,
+  AIUEOS_SUBJECT_RECEIPT_SCHEMA,
+  AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2,
   DEFAULT_AIUEOS_SUBJECT_EVIDENCE_REL,
+  LEGACY_AIUEOS_SUBJECT_EVIDENCE_REL,
   evaluateAiueosSubject,
   evaluateKernelElfChecks,
+  evaluateKernelLayerChecks,
   gateKCheckInventory,
   observeKernelPolicy,
   runAiueosSubject,
@@ -21,6 +25,10 @@ const REPO_ROOT = resolve(dirname(import.meta.filename), "..");
 
 function committed(): AiueosSubjectReceipt {
   return JSON.parse(readFileSync(resolve(REPO_ROOT, DEFAULT_AIUEOS_SUBJECT_EVIDENCE_REL), "utf8")) as AiueosSubjectReceipt;
+}
+
+function legacyCommitted(): AiueosSubjectReceipt {
+  return JSON.parse(readFileSync(resolve(REPO_ROOT, LEGACY_AIUEOS_SUBJECT_EVIDENCE_REL), "utf8")) as AiueosSubjectReceipt;
 }
 
 function elf(flags: number[], extra: { type: number; flags: number }[] = []): Uint8Array {
@@ -83,30 +91,49 @@ test("negative self-checks run", () => {
 
 test("dry-run receipt verifies and counts nothing", () => {
   const r = runAiueosSubject({ repoRoot: REPO_ROOT });
+  assert.equal(r.schema, AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2);
   assert.equal(r.mode, "dry-run");
   assert.deepEqual(r.checkCounts, { pass: 0, fail: 0, notRun: 60 });
+  assert.deepEqual(r.kernelLayerCheckCounts, { pass: 0, fail: 0, notRun: 8 });
+  assert.ok(r.kernelLayerChecks?.every((c) => c.result === "not-run" && c.countedAsCtsVts === false));
   verifyAiueosSubjectReceipt(r, { repoRoot: REPO_ROOT });
   assert.throws(() => verifyAiueosSubjectReceipt(r, { repoRoot: REPO_ROOT, requireLiveExecution: true }), /live run/);
 });
 
-test("committed live receipt verifies: AIUEOS kernel booted on gad KVM, 2 pass / 0 fail / 58 not-run", () => {
+test("committed live v2 receipt verifies: AIUEOS kernel booted on gad KVM, 2 pass / 0 fail / 58 not-run CTS/VTS + 8/0/0 kernel-layer", () => {
   const r = committed();
   const v = verifyAiueosSubjectReceipt(r, { repoRoot: REPO_ROOT, requireLiveExecution: true });
+  assert.equal(r.schema, AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2);
   assert.deepEqual(v.checkCounts, { pass: 2, fail: 0, notRun: 58 });
+  assert.deepEqual(v.kernelLayerCheckCounts, { pass: 8, fail: 0, notRun: 0 });
   assert.equal(r.mode, "live-gad-kvm");
   assert.equal(r.kernelBoot?.host, "gad");
   assert.equal(r.kernelBoot?.qemuExitCode, 85);
+  assert.equal(r.kernelBoot?.kotobaRepoCommit, "a6116ec6b2eda7087c961148b2b344e543eb92e4");
+  assert.equal(r.kernelBoot?.tcbAudit?.harnessCLines, 0);
+  assert.equal(r.kernelBoot?.tcbAudit?.noNicControlTrapped, true);
   assert.equal(r.physicalScorePct, 0);
   assert.equal(r.devicePassCounted, false);
   assert.equal(r.shared6520Touched, false);
+  assert.equal(r.kernelPolicyObservations.length, 13);
   assert.ok(r.kernelPolicyObservations.every((o) => o.observed && !o.countedAsCtsVts));
+  assert.ok(r.kernelLayerChecks?.every((c) => c.result === "pass" && c.countedAsCtsVts === false));
   assert.deepEqual(
     r.domains.filter((d) => d.status === "pass").map((d) => d.domainId),
     ["K2"],
   );
+  assert.deepEqual(evaluateKernelLayerChecks(r.kernelBoot), r.kernelLayerChecks);
 });
 
-test("tampering with a result, the ELF headers or the CID is refused", () => {
+test("legacy committed v1 receipt (2026-12-18) remains backward-compatible", () => {
+  const r = legacyCommitted();
+  assert.equal(r.schema, AIUEOS_SUBJECT_RECEIPT_SCHEMA);
+  const v = verifyAiueosSubjectReceipt(r, { repoRoot: REPO_ROOT, requireLiveExecution: true });
+  assert.deepEqual(v.checkCounts, { pass: 2, fail: 0, notRun: 58 });
+  assert.equal(v.kernelLayerCheckCounts, undefined);
+});
+
+test("tampering with a result, the ELF headers, PVH note, TCB audit, countedAsCtsVts or CID is refused", () => {
   const notRunAsPass = structuredClone(committed());
   notRunAsPass.domains[0].checks[0].result = "pass";
   notRunAsPass.domains[0].counts = { pass: 1, fail: 0, notRun: 3 };
@@ -123,6 +150,29 @@ test("tampering with a result, the ELF headers or the CID is refused", () => {
   rwx.kernelBoot!.elfHeaderAndPhdrsHex = hdr.toString("hex");
   assert.throws(
     () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(rwx), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_WIDENED_COUNT_INFLATION",
+  );
+
+  const badNote = structuredClone(committed());
+  const nb = Buffer.from(badNote.kernelBoot!.pvhNoteBytesHex!, "hex");
+  nb.writeUInt32LE(99, 8);
+  badNote.kernelBoot!.pvhNoteBytesHex = nb.toString("hex");
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(badNote), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_WIDENED_COUNT_INFLATION",
+  );
+
+  const badTcb = structuredClone(committed());
+  badTcb.kernelBoot!.tcbAudit!.harnessCLines = 12;
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(badTcb), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_WIDENED_COUNT_INFLATION",
+  );
+
+  const klCounted = structuredClone(committed()) as unknown as { kernelLayerChecks: Array<{ countedAsCtsVts: boolean }> } & AiueosSubjectReceipt;
+  klCounted.kernelLayerChecks[0].countedAsCtsVts = true;
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(klCounted), { repoRoot: REPO_ROOT }),
     (e: { code?: string }) => e.code === "ERR_WIDENED_COUNT_INFLATION",
   );
 

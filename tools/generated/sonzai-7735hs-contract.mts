@@ -1,7 +1,7 @@
 // DO NOT EDIT BY HAND.
 // Generated deterministically by tools/sonzai-aiueos-codegen.mts from canonical S-form ontologies:
 //   - ontology/aiueos-7735hs-sonzai.kotoba (:cid/ontology = bafyreifmog2ymu2kfirhqyrdowztfql6tpktdq3rhhncmj7bihps2ouz5u)
-//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreicph4wgprhnvu3r5jtw6p5unsmwcvyyj3fbjbijzecy47wydwzk24)
+//   - ontology/aiueos-aosp-compat-sonzai.kotoba (:cid/ontology = bafyreihiwkfgbyfvrh5qpyiwcqezv2pbk7ae5yzhh5jlr2fpumf2ygxuem)
 
 export const SONZAI_CONTRACT_SCHEMA = "aiueos.sonzai-7735hs-contract.v1" as const;
 export const OAC_SCHEMA_VERSION = "kotoba/oac/v1" as const;
@@ -24,9 +24,9 @@ export const SONZAI_ONTOLOGY_PROVENANCE = {
   "aospCompat": {
     "moduleName": "aiueos.aosp.compat.sonzai",
     "relPath": "ontology/aiueos-aosp-compat-sonzai.kotoba",
-    "ontologyCid": "bafyreicph4wgprhnvu3r5jtw6p5unsmwcvyyj3fbjbijzecy47wydwzk24",
-    "dagCborSha256": "4f3f2c67c4edad371ea676f3fb46c996157184eca148509c9058e7ed81db2ad7",
-    "dagCborByteLength": 70106,
+    "ontologyCid": "bafyreihiwkfgbyfvrh5qpyiwcqezv2pbk7ae5yzhh5jlr2fpumf2ygxuem",
+    "dagCborSha256": "e8b28a60e0b589fb07e11614099ae9e157c04ee3273f52b8e8afa30bac1af423",
+    "dagCborByteLength": 70182,
     "schemaVersion": "kotoba/oac/v1",
     "sonzaiVersion": "kotoba.sonzai/v1",
     "asOf": "2026-12-16",
@@ -765,9 +765,10 @@ export const LINEAGE24_SURFACES: readonly SonzaiLineage24SurfaceContract[] = [
     "category": "implementedInOracleOrQemu",
     "evidenceGates": [
       "gateB_liveQemu",
-      "gateC_secureBootAvb2"
+      "gateC_secureBootAvb2",
+      "gateK_ctsVtsDifferentialOracle"
     ],
-    "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on. Gate K no longer backs this surface: its 2026-12-16 Cuttlefish verdict read the main routing table only, and the recorded 6520 ConnectivityService routes show a per-network 0.0.0.0/0 default route (K4 re-run, KOTOBA-1045).",
+    "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND the 2026-12-29 isolated Awai OS / LineageOS 24 Cuttlefish K4 re-run (127.0.0.1:6521, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 across main table, all routing tables, and ConnectivityService per-network routes). The 2026-12-16 6520 baseline K4 Green-Cross verdict remains voided (greenCrossBaselineCounted=false).",
     "status": "unverified",
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
@@ -1250,7 +1251,7 @@ export interface SonzaiP5ReadinessGateContract {
   readonly requiresOwnerPhysicalGate: true;
 }
 
-export const EXPECTED_CHILD_RECEIPT_COUNT = 22 as const;
+export const EXPECTED_CHILD_RECEIPT_COUNT = 23 as const;
 
 export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
   {
@@ -1583,19 +1584,21 @@ export const P5_READINESS_GATES: readonly SonzaiP5ReadinessGateContract[] = [
     "order": 11,
     "gate": "K",
     "gateKey": "gateK_ctsVtsDifferentialOracle",
-    "title": "Live gad Cuttlefish CTS/VTS Differential Oracle (4 Baseline + 5 Widened Domains, Read-Only)",
+    "title": "Live gad Cuttlefish CTS/VTS Differential Oracle (K1-K9 + K4 Awai OS + AIUEOS-Subject KVM)",
     "actionRef": ":action/run-gate-k",
     "toolPath": "tools/verify-cts-vts-differential-oracle.mts",
     "committedEvidencePath": "docs/evidence/7735hs-cts-vts-oracle-20261216.json",
     "expectedReceiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
     "evidenceLevels": [
-      "cuttlefish"
+      "cuttlefish",
+      "kvm"
     ],
     "childReceiptKeys": [
       "ctsVtsOracleDryRun",
       "ctsVtsOracleCommitted",
       "ctsVtsWidenedCommitted",
-      "ctsVtsK4RerunCommitted"
+      "ctsVtsK4RerunCommitted",
+      "ctsVtsAiueosSubjectCommitted"
     ],
     "negativeFailureCodes": [
       "ERR_FORBIDDEN_ADB_SERIAL",
@@ -1655,7 +1658,7 @@ export const PHYSICAL_PREFLIGHT_INVENTORY_CONTRACTS: readonly SonzaiPhysicalPref
     "title": "Non-Destructive Rule (1)/(8) Comet Q & Lab LAN 7735HS Inventory Pre-Flight Verifier",
     "actionRef": ":action/probe-7735hs-cometq-inventory",
     "toolPath": "tools/probe-7735hs-cometq-inventory.mts",
-    "committedEvidencePath": "docs/evidence/7735hs-cometq-inventory-20261216.json",
+    "committedEvidencePath": "docs/evidence/7735hs-cometq-inventory-20261229.json",
     "expectedReceiptCidType": ":cid/p5-7735hs-cometq-inventory-receipt",
     "policyRules": [
       "owner-gates-policy.mts#owned-device-verification",
@@ -1860,7 +1863,7 @@ export const P5_GATE_ACTIONS = [
     ],
     "receiptRequired": true,
     "authoritySource": "host-grant-intersection",
-    "meaning": "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted. K4 Green-Cross egress-off reads the main table, every routing table and ConnectivityService per-network routes; the K4 re-run measures that on an isolated stock reference (as booted and in an egress-off control) and replays the recorded 6520 output, whose per-network default route voids the 2026-12-16 Green-Cross verdict."
+    "meaning": "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off), widened domains K5-K9 measured on isolated Awai OS / LineageOS 24 Android 17 Cuttlefish (vsoc_x86_64, 127.0.0.1:6521, build 1797949180, 33 pass / 0 fail / 5 not-run; both LineageOS K7 checks pass), the K4 re-run (WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 across main table, all routing tables, and ConnectivityService per-network routes; baseline 2026-12-16 6520 Green-Cross stays voided), and AIUEOS-subject (KERNEL_M3_7735HS.ELF from kotoba a6116ec6b on isolated gad KVM: 2 pass / 0 fail / 58 not-run CTS/VTS + 8 pass / 0 fail / 0 not-run separated kernel-layer sub-checks with countedAsCtsVts=false)."
   },
   {
     "actionId": ":action/probe-7735hs-cometq-inventory",
