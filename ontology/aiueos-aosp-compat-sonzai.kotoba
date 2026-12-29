@@ -636,8 +636,8 @@
     (:oracle-vector-family nil)
     (:mapped-scorecard-rows ["E2" "G4"])
     (:category :implementedInOracleOrQemu)
-    (:evidence-gates ["gateB_liveQemu" "gateC_secureBootAvb2"])
-    (:rationale "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on. Gate K no longer backs this surface: its 2026-12-16 Cuttlefish verdict read the main routing table only, and the recorded 6520 ConnectivityService routes show a per-network 0.0.0.0/0 default route (K4 re-run, KOTOBA-1045).")
+    (:evidence-gates ["gateB_liveQemu" "gateC_secureBootAvb2" "gateK_ctsVtsDifferentialOracle"])
+    (:rationale "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND the 2026-12-29 isolated Awai OS / LineageOS 24 Cuttlefish K4 re-run (127.0.0.1:6521, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 across main table, all routing tables, and ConnectivityService per-network routes). The 2026-12-16 6520 baseline K4 Green-Cross verdict remains voided (greenCrossBaselineCounted=false).")
     (:status "unverified")
     (:physical-score-pct 0)
     (:strict-hardware-verified false)
@@ -1345,19 +1345,19 @@
     (:modes #{:validate-only :validate-and-execute})
     (:receipt-required true)
     (:authority-source :host-grant-intersection)
-    (:meaning "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off) plus widened domains K5-K9, chosen by remaining gap bp from kotoba-lang check-aiueos-aosp-compat-oac.bb and measured on a stock Android 17 Cuttlefish reference with a recorded image hash (K5 L3 syscall/VFS/init, K6 L5 Treble VINTF/AIDL HALs, K7 L8 system_server/system apps/LineageOS SDK, K8 L1 AVB 2.0/A-B, K9 L4 Keystore2/KeyMint/DMA-BUF); each check is pass, fail or not-run and not-run is never counted. K4 Green-Cross egress-off reads the main table, every routing table and ConnectivityService per-network routes; the K4 re-run measures that on an isolated stock reference (as booted and in an egress-off control) and replays the recorded 6520 output, whose per-network default route voids the 2026-12-16 Green-Cross verdict."))
+    (:meaning "Gate K: executes read-only live gad Cuttlefish CTS/VTS subset differential oracle (Binder/SELinux/kotoba.grant, Bionic linker64/libc PT_TLS/namespaces, Zygote64/ART/APK v2+v3, SurfaceFlinger/WebView 157/Green-Cross egress-off), widened domains K5-K9 measured on isolated Awai OS / LineageOS 24 Android 17 Cuttlefish (vsoc_x86_64, 127.0.0.1:6521, build 1797949180, 33 pass / 0 fail / 5 not-run; both LineageOS K7 checks pass), the K4 re-run (WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 across main table, all routing tables, and ConnectivityService per-network routes; baseline 2026-12-16 6520 Green-Cross stays voided), and AIUEOS-subject (KERNEL_M3_7735HS.ELF from kotoba a6116ec6b on isolated gad KVM: 2 pass / 0 fail / 58 not-run CTS/VTS + 8 pass / 0 fail / 0 not-run separated kernel-layer sub-checks with countedAsCtsVts=false)."))
 
   (instance :aiueos/P5ReadinessGate :gate/gate-k
     (:order 11)
     (:gate "K")
     (:gate-key "gateK_ctsVtsDifferentialOracle")
-    (:title "Live gad Cuttlefish CTS/VTS Differential Oracle (4 Baseline + 5 Widened Domains, Read-Only)")
+    (:title "Live gad Cuttlefish CTS/VTS Differential Oracle (K1-K9 + K4 Awai OS + AIUEOS-Subject KVM)")
     (:action-ref :action/run-gate-k)
     (:tool-path "tools/verify-cts-vts-differential-oracle.mts")
     (:committed-evidence-path "docs/evidence/7735hs-cts-vts-oracle-20261216.json")
     (:expected-receipt-cid-type :cid/p5-7735hs-cts-vts-oracle-receipt)
-    (:evidence-levels ["cuttlefish"])
-    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted" "ctsVtsWidenedCommitted" "ctsVtsK4RerunCommitted"])
+    (:evidence-levels ["cuttlefish" "kvm"])
+    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted" "ctsVtsWidenedCommitted" "ctsVtsK4RerunCommitted" "ctsVtsAiueosSubjectCommitted"])
     (:negative-failure-codes ["ERR_FORBIDDEN_ADB_SERIAL"
                               "ERR_CUTTLEFISH_DEVICE_MISMATCH"
                               "ERR_CUTTLEFISH_RELEASE_MISMATCH"
@@ -1400,7 +1400,7 @@
     (:title "Non-Destructive Rule (1)/(8) Comet Q & Lab LAN 7735HS Inventory Pre-Flight Verifier")
     (:action-ref :action/probe-7735hs-cometq-inventory)
     (:tool-path "tools/probe-7735hs-cometq-inventory.mts")
-    (:committed-evidence-path "docs/evidence/7735hs-cometq-inventory-20261216.json")
+    (:committed-evidence-path "docs/evidence/7735hs-cometq-inventory-20261229.json")
     (:expected-receipt-cid-type :cid/p5-7735hs-cometq-inventory-receipt)
     (:policy-rules ["owner-gates-policy.mts#owned-device-verification"
                     "owner-gates-policy.mts#device-access-channel"])

@@ -17,6 +17,7 @@ import {
   buildRecorded6520Replay,
   buildSyntheticEgressOffK4Snapshot,
   DEFAULT_K4_RERUN_EVIDENCE_REL,
+  LEGACY_K4_RERUN_EVIDENCE_REL,
   evaluateK4Checks,
   runK4GreenCrossRerun,
   runK4RerunNegativeSelfChecks,
@@ -190,34 +191,56 @@ test("dry-run K4 re-run is reproducible and holds no measured runs", () => {
   );
 });
 
-test("committed K4 re-run receipt verifies with the measured counts", () => {
+test("committed K4 re-run receipt (Awai OS RC147) verifies 8/0/0 as-booted and egress-off-control; legacy 2026-12-18 stays valid", () => {
   const r = JSON.parse(readFileSync(resolve(REPO_ROOT, DEFAULT_K4_RERUN_EVIDENCE_REL), "utf8")) as K4RerunReceipt;
   const v = verifyK4GreenCrossRerunReceipt(r, { repoRoot: REPO_ROOT, requireLiveExecution: true });
   assert.equal(r.targetIdentity?.serial, "127.0.0.1:6521");
+  assert.equal(r.targetIdentity?.productDevice, "vsoc_x86_64");
   assert.equal(r.targetIdentity?.shellSecurityContext, "u:r:shell:s0");
   assert.equal(r.targetIdentity?.adbdRoot, false);
-  assert.equal(r.referenceImage?.buildId, "17174557");
+  assert.equal(r.referenceImage?.buildId, "1797949180");
   assert.deepEqual(
     v.runs.map((x) => [x.runId, x.status, x.counts.pass, x.counts.fail, x.counts.notRun]),
+    [
+      ["as-booted", "pass", 8, 0, 0],
+      ["egress-off-control", "pass", 8, 0, 0],
+    ],
+  );
+  assert.equal(v.runs[0].checks.find((c) => c.checkId === "k4-webview-major-157")?.observed, "157.0.8103.78");
+  assert.equal(v.recordedReplay.status, "fail");
+  assert.deepEqual(v.recordedReplay.counts, { pass: 1, fail: 1, notRun: 6 });
+  assert.equal(r.physicalScorePct, 0);
+  assert.equal(r.devicePassCounted, false);
+  assert.equal(r.shared6520Touched, false);
+
+  const legacy = JSON.parse(readFileSync(resolve(REPO_ROOT, LEGACY_K4_RERUN_EVIDENCE_REL), "utf8")) as K4RerunReceipt;
+  const lv = verifyK4GreenCrossRerunReceipt(legacy, { repoRoot: REPO_ROOT, requireLiveExecution: true });
+  assert.equal(legacy.referenceImage?.buildId, "17174557");
+  assert.deepEqual(
+    lv.runs.map((x) => [x.runId, x.status, x.counts.pass, x.counts.fail, x.counts.notRun]),
     [
       ["as-booted", "fail", 5, 3, 0],
       ["egress-off-control", "fail", 7, 1, 0],
     ],
   );
-  const ctl = v.runs[1].checks.filter((c) => c.checkId.startsWith("k4-green-cross-"));
+  const ctl = lv.runs[1].checks.filter((c) => c.checkId.startsWith("k4-green-cross-"));
   assert.ok(ctl.every((c) => c.result === "pass"));
-  assert.equal(r.physicalScorePct, 0);
-  assert.equal(r.devicePassCounted, false);
-  assert.equal(r.shared6520Touched, false);
 });
 
 test("K4 re-run verifier rejects inflated counts and a counted baseline", () => {
   const r = JSON.parse(readFileSync(resolve(REPO_ROOT, DEFAULT_K4_RERUN_EVIDENCE_REL), "utf8")) as K4RerunReceipt;
   const inflated = structuredClone(r);
-  inflated.runs[0].counts = { pass: 8, fail: 0, notRun: 0 };
+  inflated.runs[0].counts = { pass: 9, fail: 0, notRun: 0 };
   const { receiptCid: _c, receiptCidType: _t, dagCborSha256: _s, dagCborByteLength: _l, ...payload } = inflated;
   assert.throws(
     () => verifyK4GreenCrossRerunReceipt(sealK4RerunPayload(payload), { repoRoot: REPO_ROOT }),
+    (e: unknown) => (e as { code?: string }).code === "ERR_WIDENED_COUNT_INFLATION",
+  );
+  const legacyInflated = JSON.parse(readFileSync(resolve(REPO_ROOT, LEGACY_K4_RERUN_EVIDENCE_REL), "utf8")) as K4RerunReceipt;
+  legacyInflated.runs[0].counts = { pass: 8, fail: 0, notRun: 0 };
+  const { receiptCid: _lc, receiptCidType: _lt, dagCborSha256: _ls, dagCborByteLength: _ll, ...legacyPayload } = legacyInflated;
+  assert.throws(
+    () => verifyK4GreenCrossRerunReceipt(sealK4RerunPayload(legacyPayload), { repoRoot: REPO_ROOT }),
     (e: unknown) => (e as { code?: string }).code === "ERR_WIDENED_COUNT_INFLATION",
   );
   const counted = structuredClone(payload) as typeof payload & { baselineK4GreenCrossCounted: boolean };

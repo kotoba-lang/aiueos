@@ -53,6 +53,7 @@ const VALID_EVIDENCE_LEVEL_SET = new Set<string>([
   "protocol-verifier",
   "headless-protocol-contract",
   "cuttlefish",
+  "kvm",
 ]);
 const VALID_SURFACE_CATEGORIES = new Set<string>([
   "implementedInOracleOrQemu",
@@ -2053,10 +2054,10 @@ function enforceDomainInvariants(bundle: SonzaiBundleModel): void {
     totalChildReceipts += g.childReceiptKeys.length;
     gateKeySet.add(g.gateKey);
   }
-  if (totalChildReceipts !== 22) {
+  if (totalChildReceipts !== 23) {
     throw new SonzaiCodegenError(
       "ERR_GATE_CONTRACT_INVARIANT",
-      `Expected 22 total child receipts across Gates A..K; got ${totalChildReceipts}.`,
+      `Expected 23 total child receipts across Gates A..K; got ${totalChildReceipts}.`,
     );
   }
 
@@ -2733,7 +2734,10 @@ node tools/sonzai-aiueos-codegen.mts --check
 node --test tools/*.test.mts tools/generated/*.test.mts
 node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261216.json
 node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
-node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
+node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261229.json
+node tools/verify-cts-vts-k4-green-cross-rerun.mts --verify docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json
+node tools/verify-cts-vts-aiueos-subject.mts --verify docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json
+node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261229.json
 \`\`\`
 `;
 }
@@ -2884,10 +2888,10 @@ test("OaC-driven 36 LineageOS 24 verification surfaces match build-7735hs-p5-man
   }
 });
 
-test("OaC-driven 11-Gate (A-K) registry and 22 child receipts match readiness suite and committed evidence receipt", () => {
+test("OaC-driven 11-Gate (A-K) registry and 23 child receipts match readiness suite and committed evidence receipt", () => {
   assert.equal(P5_READINESS_GATES.length, 11);
   assert.equal(P5_GATE_ACTIONS.length, 12);
-  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 22);
+  assert.equal(EXPECTED_CHILD_RECEIPT_COUNT, 23);
 
   const compositeReceipt = JSON.parse(
     readFileSync(resolve(REPO_ROOT, "docs/evidence/7735hs-p5-readiness-20261216.json"), "utf8"),
@@ -2927,7 +2931,7 @@ test("OaC-driven 11-Gate (A-K) registry and 22 child receipts match readiness su
     assert.equal(gate.strictHardwareVerified, false);
     assert.equal(gate.requiresOwnerPhysicalGate, true);
   }
-  assert.equal(childKeyCount, 22);
+  assert.equal(childKeyCount, 23);
 });
 
 test("OaC-driven Rule (1)/(8) Comet Q 7735HS inventory pre-flight contract matches committed evidence receipt", () => {

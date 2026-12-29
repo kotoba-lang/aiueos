@@ -27,6 +27,10 @@ const REPO_ROOT = resolve(dirname(import.meta.filename), "..");
 const PROBE_SCRIPT = resolve(REPO_ROOT, "tools/probe-7735hs-cometq-inventory.mts");
 const COMMITTED_INVENTORY_EVIDENCE = resolve(
   REPO_ROOT,
+  "docs/evidence/7735hs-cometq-inventory-20261229.json",
+);
+const LEGACY_INVENTORY_EVIDENCE = resolve(
+  REPO_ROOT,
   "docs/evidence/7735hs-cometq-inventory-20261216.json",
 );
 
@@ -373,4 +377,13 @@ test("committed Comet Q Rule (1)/(8) live pre-flight receipt passes CIDv1, zero-
   assert.equal(receipt.strictHardwareVerified, false);
   assert.equal(receipt.physicalAcceptanceClaimed, false);
   assert.equal(receipt.requiresOwnerPhysicalGate, true);
+
+  const legacyRaw = readFileSync(LEGACY_INVENTORY_EVIDENCE, "utf8");
+  assertForbiddenTokensAbsentFromInventoryReceipt(legacyRaw);
+  const legacyVerified = verifyCometQInventoryReceipt(
+    JSON.parse(legacyRaw) as CometQInventoryReceiptOutput,
+    { repoRoot: REPO_ROOT },
+  );
+  assert.equal(legacyVerified.verified, true);
+  assert.equal(legacyVerified.status, "blocked-unverified-inventory");
 });

@@ -2,8 +2,8 @@
 
 - **Scope / スコープ**: `codex:KOTOBA-1045`, `KOTOBA-1050`, `KOTOBA-1036`, `KOTOBA-1051`, `KOTOBA-1052`, `KOTOBA-296`, `AWAI-160`
 - **Composite Readiness Evidence / 統合レディネス証跡**: [`docs/evidence/7735hs-p5-readiness-20261216.json`](./evidence/7735hs-p5-readiness-20261216.json)
-- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreiaqyactu3cfck27cpl6z2qnd3ic3pbdq6qive6m6qz2uqbtarl2qe`
-- **DAG-CBOR SHA-256**: `10c0053a6c4512b5f13d7ecea0d1ed02dbc2387a08a93ccf433aa40330457a81` (`63,018` bytes DAG-CBOR; file SHA-256 `55a3b1416353ee80cb9d9cc261d5396200b2b2dce8cd0490d8dd9d72c77493d5`, `86,279` bytes)
+- **Composite CIDv1 (`:cid/p5-7735hs-readiness-suite-receipt`)**: `bafyreibkqppzpwn3te5s2nmpe4s6uisgfhsqg6vggcvcihnp5fodv5o3iu`
+- **DAG-CBOR SHA-256**: `2a83df97d9bb993b2d358f2725ea224629e5037aa630aa241dafe95c3af5db45` (`69,102` bytes DAG-CBOR; file SHA-256 `d8565d534d81561c60d1e7184a54bc0a7c942ffc3dd66a7456af8c246d3ead8a`, `94,362` bytes)
 - **Current Physical Status / 現在の実機状態 (`KOTOBA-296`)**: `physicalScorePct: 0` | `strictHardwareVerified: false` | `physicalAcceptanceClaimed: false` | `requiresOwnerPhysicalGate: true` | **Comet Q Pre-Flight (`KOTOBA-1036` Rule 1/8)**: `admissibleForPhysicalFlash: false` (`blocked-unverified-inventory`)
 
 > **Anti-Conflation Notice / 非混同原則 (`KOTOBA-296` / `KOTOBA-1036`)**:
@@ -14,11 +14,11 @@
 
 ## 1. Verified Child Receipt CIDs / 検証済み子レシート CID 一覧
 
-All 11 sub-gates (Gates A–K, 22 verified child receipts) plus the non-destructive Rule (1)/(8) Comet Q inventory pre-flight are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) and [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
+All 11 sub-gates (Gates A–K, 23 verified child receipts) plus the non-destructive Rule (1)/(8) Comet Q inventory pre-flight are orchestrated programmatically by [`tools/run-7735hs-p5-readiness-suite.mts`](../tools/run-7735hs-p5-readiness-suite.mts) and [`tools/probe-7735hs-cometq-inventory.mts`](../tools/probe-7735hs-cometq-inventory.mts) (Node 26 native `.mts`, zero `.sh`, zero `.mjs`).
 
 | Gate | Role | Tool / Committed Artifact | CIDv1 (`bafyrei...`) | Evidence Level | `physicalScorePct` |
 |---|---|---|---|---|---:|
-| **Composite** | 11-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261216.json` | `bafyreiaqyactu3cfck27cpl6z2qnd3ic3pbdq6qive6m6qz2uqbtarl2qe` | `pre-hardware-composite` | `0` |
+| **Composite** | 11-Gate Readiness Suite | `docs/evidence/7735hs-p5-readiness-20261216.json` | `bafyreibkqppzpwn3te5s2nmpe4s6uisgfhsqg6vggcvcihnp5fodv5o3iu` | `pre-hardware-composite` | `0` |
 | **Gate A** | P5 RAM-Live Manifest | `tools/build-7735hs-p5-manifest.mts` | `bafyreihccrcicvsb62oeupgoy3xb3xxx6ocucpo47hg5pgv3qvfthsuyem` | `design` | `0` |
 | **Gate B (dry-run)** | Live QEMU/OVMF Dry-Run | `tools/run-7735hs-live-qemu.mts --dry-run` | `bafyreigcsql2n3fovfa6er7wljj244pqm3tfxs66thglxttugoitd3sdxe` | `qemu` | `0` |
 | **Gate B (live)** | Live QEMU/OVMF Evidence | `docs/evidence/7735hs-live-qemu-20261215.json` | `bafyreidpu7m6qwq7zuhfytekow7bwprfrvn767of7fwohkh7zvwoonvnya` | `qemu` | `0` |
@@ -39,11 +39,15 @@ All 11 sub-gates (Gates A–K, 22 verified child receipts) plus the non-destruct
 | **Gate J (live)** | Live `gad` Cuttlefish Zygote64 / `dalvikvm64` (`5/5` parity, `4/4` refused) / APK v2+v3 | `docs/evidence/7735hs-zygote-art-oracle-20261216.json` | `bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u` | `cuttlefish` | `0` |
 | **Gate K (dry-run)** | CTS/VTS Subset Differential Oracle Dry-Run (`4` domains, `16` negative checks) | `tools/verify-cts-vts-differential-oracle.mts --mode dry-run` | `bafyreiecpu5a7r6y3w7tkdhmdwxmtjbjcfarfbbjibwfgo3frnapsgz6tm` | `cuttlefish` | `0` |
 | **Gate K (live)** | Live `gad` Cuttlefish Read-Only CTS/VTS Differential Oracle (`365` Binder; sealed `4/4`, now `3/4`: its K4 Green-Cross verdict read the main routing table only and no longer counts, see K4 re-run) | `docs/evidence/7735hs-cts-vts-oracle-20261216.json` | `bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi` | `cuttlefish` | `0` |
-| **Gate K (widened, live)** | Widened CTS/VTS domains K5-K9 on a stock Android 17 Cuttlefish reference (build `17174557`, isolated instance `127.0.0.1:6521`, unprivileged shell, verity enforcing): `5/5` domains pass, checks `31` pass / `0` fail / `7` not-run (not-run is never counted) | `docs/evidence/7735hs-cts-vts-widened-20261218.json` | `bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y` | `cuttlefish` | `0` |
-| **Gate K (K4 re-run, live)** | K4 with the per-network Green-Cross check (main table, every routing table, ConnectivityService per-network routes) on an isolated stock Android 17 Cuttlefish (build `17174557`, `127.0.0.1:6521`, unprivileged shell, verity enforcing): as booted `fail` 5/3/0, egress-off control (airplane mode) `fail` 7/1/0 (WebView `149` < `157`; all Green-Cross checks pass); recorded 6520 replay `fail` 1/1/6 | `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json` | `bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24` | `cuttlefish` | `0` |
-| **Gate K (AIUEOS subject, live)** | Gate K K1-K9 asked of AIUEOS itself: `KERNEL_M3_7735HS.ELF` (17 Amu-compiled pure-Kotoba objects, kotoba `fc31c2c33`) booted on an isolated `gad` KVM, exit `85`, 10/10 M3 self-check markers (boot observations, not counted). CTS/VTS checks `2` pass / `0` fail / `58` not-run: only the K2 ELF64 header and no-RWX-PT_LOAD checks can run, because AIUEOS has no Android userspace or adb yet | `docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json` | `bafyreigprumg4y5bdbljneo7ewbbewnsenuwttiacfudv6unam4ok4sc5y` | `kvm` | `0` |
+| **Gate K (widened, live, Awai OS RC147)** | Widened CTS/VTS domains K5-K9 on isolated Awai OS / LineageOS 24 Android 17 Cuttlefish (`vsoc_x86_64`, build `1797949180`, `127.0.0.1:6521`, unprivileged shell, verity enforcing): `5/5` domains pass, checks `33` pass / `0` fail / `5` not-run (both LineageOS K7 checks pass; not-run is never counted) | `docs/evidence/7735hs-cts-vts-widened-20261229.json` | `bafyreifuiv3glhv2kg3rcbhzipzd5x7j6n7acr3hykerj76ttqftomnnzi` | `cuttlefish` | `0` |
+| **Gate K (widened, legacy stock)** | Legacy widened CTS/VTS domains K5-K9 on stock Android 17 Cuttlefish (`17174557`, `127.0.0.1:6521`): `5/5` domains pass, `31` pass / `0` fail / `7` not-run | `docs/evidence/7735hs-cts-vts-widened-20261218.json` | `bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y` | `cuttlefish` | `0` |
+| **Gate K (K4 re-run, live, Awai OS RC147)** | K4 with per-network Green-Cross check on isolated Awai OS / LineageOS 24 Cuttlefish (`vsoc_x86_64`, build `1797949180`, `127.0.0.1:6521`, unprivileged shell, verity enforcing): as booted `pass` `8/0/0`, egress-off control `pass` `8/0/0` (WebView `157.0.8103.78`, all 3 Green-Cross checks pass; backs `L4.3`); recorded 6520 replay stays `fail` `1/1/6` | `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json` | `bafyreidqrxqvus25qiy3vkctddw75znyi72lq5vhxzykrt4gpkxs4gc5p4` | `cuttlefish` | `0` |
+| **Gate K (K4 re-run, legacy stock)** | Legacy K4 re-run on stock Android 17 Cuttlefish (`17174557`, `127.0.0.1:6521`): as booted `fail` `5/3/0`, egress-off control `fail` `7/1/0` (WebView `149` < `157`); recorded 6520 replay `fail` `1/1/6` | `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json` | `bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24` | `cuttlefish` | `0` |
+| **Gate K (AIUEOS subject v2, live)** | Gate K K1-K9 asked of AIUEOS itself: `KERNEL_M3_7735HS.ELF` (`kotoba` `a6116ec6b`, `548,624` B, `99.81%` Kotoba text, `sha256` `181d2701...`, exit `85`, `[control:no-nic]` trapped exit `87`). CTS/VTS checks `2` pass / `0` fail / `58` not-run; separated kernel-layer sub-checks (`countedAsCtsVts=false`): `8` pass / `0` fail / `0` not-run (ELF64 `ET_EXEC`, 4K W^X disjoint, PVH Xen note, no `PT_DYNAMIC`/`PT_INTERP`, C-free TCB, O1 exports, boot invariants) | `docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json` | `bafyreidy5tsfnateal45upqxjq6gro5luknzirwtl4fl67dshem7rdhhgy` | `kvm` | `0` |
+| **Gate K (AIUEOS subject v1, legacy)** | Legacy AIUEOS-subject v1 (`kotoba` `fc31c2c33`, exit `85`, 10/10 M3 boot observations): CTS/VTS `2` pass / `0` fail / `58` not-run | `docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json` | `bafyreigprumg4y5bdbljneo7ewbbewnsenuwttiacfudv6unam4ok4sc5y` | `kvm` | `0` |
 | **Pre-Flight (dry-run)** | Rule (1)/(8) Comet Q & Lab LAN Inventory Pre-Flight Dry-Run | `tools/probe-7735hs-cometq-inventory.mts --mode dry-run` | `bafyreibd4gj5m6xbgmmkrcr2fron3pzqwbhwqw5kwcfrbysi4hcdmx6naa` | `pre-hardware-inventory-preflight` | `0` |
-| **Pre-Flight (live read-only)** | Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes) | `docs/evidence/7735hs-cometq-inventory-20261216.json` | `bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4` | `pre-hardware-inventory-preflight` | `0` |
+| **Pre-Flight (live read-only, 2026-12-29)** | Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes, `cometQReachable=false` from `21mbp`, 10 missing fields) | `docs/evidence/7735hs-cometq-inventory-20261229.json` | `bafyreib4hh6iw7xroph65dzyjtnnvbvysvmsynlwwudcrfz3g3e7oulmz4` | `pre-hardware-inventory-preflight` | `0` |
+| **Pre-Flight (live read-only, legacy 2026-12-16)** | Legacy Rule (1)/(8) Comet Q Pre-Flight (`blocked-unverified-inventory`, 0 NVMe writes, `cometQReachable=true`) | `docs/evidence/7735hs-cometq-inventory-20261216.json` | `bafyreicd43xq5zfqngvzclocxbufbz4w75bwqhkl6zsm2uodnvnwc7b2j4` | `pre-hardware-inventory-preflight` | `0` |
 
 **Canonical Source SHA-256 Bindings**:
 - `distributions/7735hs-lineageos24/profile.json`: `a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1`
@@ -56,9 +60,13 @@ All 11 sub-gates (Gates A–K, 22 verified child receipts) plus the non-destruct
 - `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json`: `54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5`
 - `docs/evidence/7735hs-zygote-art-oracle-20261216.json`: `4e06e909ad78d2f759896b312e3de4287841fad4f3536037e6f4ac4a27491681`
 - `docs/evidence/7735hs-cts-vts-oracle-20261216.json`: `793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042`
+- `docs/evidence/7735hs-cts-vts-widened-20261229.json`: `1755b46f203efd892a52463be51496cdd64bb1bdb55e84c1216463c07d84d56b`
 - `docs/evidence/7735hs-cts-vts-widened-20261218.json`: `40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b`
+- `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json`: `f6cf1d5735a935db9415c0572fd51d01bf0f245b51e422e3197ec2b799e49eac`
 - `docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json`: `9e0e8ca1d7a5a0360fba71aff6d63d58041daeb7e3d43023450a6ab39d62da8c`
+- `docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json`: `f1da2004f8f2328c9502e908e92bcb7435ce80b610130355db5de589a56bf386`
 - `docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json`: `be19687746b307b70447b760ad1b3fecdf537c4c4d5671842d054ed2bc8e18d1`
+- `docs/evidence/7735hs-cometq-inventory-20261229.json`: `e06969fbdfeece1587ed487b1fc5abf8bab76ed64c947f882694e6e31b9882f0`
 - `docs/evidence/7735hs-cometq-inventory-20261216.json`: `82409d019dcb46bbaaa4fb4ec2db36c6ab4009d469ea22dc0025bea1df1c9ccb`
 
 ---
@@ -107,7 +115,7 @@ Perform these **read-only** checks on the physical reference machine (`7735hs-sh
 # Verify Sonzai OaC generated artifacts have zero drift (exit 0)
 node tools/sonzai-aiueos-codegen.mts --check
 
-# Verify committed 11-gate composite readiness receipt and all 22 child CIDs (exit 0)
+# Verify committed 11-gate composite readiness receipt and all 23 child CIDs (exit 0)
 node tools/run-7735hs-p5-readiness-suite.mts --verify docs/evidence/7735hs-p5-readiness-20261216.json
 
 # Run full readiness suite dry-run across all 11 sub-gates (zero files written)
@@ -122,9 +130,13 @@ node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-c
 node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json
 node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json
 node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
+node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261229.json
 node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261218.json
+node tools/verify-cts-vts-k4-green-cross-rerun.mts --verify docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json
 node tools/verify-cts-vts-k4-green-cross-rerun.mts --verify docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json
+node tools/verify-cts-vts-aiueos-subject.mts --verify docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json
 node tools/verify-cts-vts-aiueos-subject.mts --verify docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json
+node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261229.json
 node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json
 node --test tools/*.test.mts tools/generated/*.test.mts
 ```

@@ -1,8 +1,8 @@
 {
-  "receiptCid": "bafyreig2g5b2bgunwe7k2ma34yk7qw3puj2vbs4w2qmqaoq4qpmzmk4h44",
+  "receiptCid": "bafyreibkqppzpwn3te5s2nmpe4s6uisgfhsqg6vggcvcihnp5fodv5o3iu",
   "receiptCidType": ":cid/p5-7735hs-readiness-suite-receipt",
-  "dagCborSha256": "da3743a09a8db13ead301be615f85b6fa27550cb96d419003a1c83d9962b87e7",
-  "dagCborByteLength": 67857,
+  "dagCborSha256": "2a83df97d9bb993b2d358f2725ea224629e5037aa630aa241dafe95c3af5db45",
+  "dagCborByteLength": 69102,
   "schema": "aiueos.7735hs-p5-readiness-receipt.v1",
   "cidType": ":cid/p5-7735hs-readiness-suite-receipt",
   "mode": "seal",
@@ -54,10 +54,12 @@
     "zygoteArtOracleEvidenceSha256": "4e06e909ad78d2f759896b312e3de4287841fad4f3536037e6f4ac4a27491681",
     "ctsVtsOracleEvidencePath": "docs/evidence/7735hs-cts-vts-oracle-20261216.json",
     "ctsVtsOracleEvidenceSha256": "793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042",
-    "ctsVtsWidenedEvidencePath": "docs/evidence/7735hs-cts-vts-widened-20261218.json",
-    "ctsVtsWidenedEvidenceSha256": "40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b",
-    "ctsVtsK4RerunEvidencePath": "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json",
-    "ctsVtsK4RerunEvidenceSha256": "9e0e8ca1d7a5a0360fba71aff6d63d58041daeb7e3d43023450a6ab39d62da8c"
+    "ctsVtsWidenedEvidencePath": "docs/evidence/7735hs-cts-vts-widened-20261229.json",
+    "ctsVtsWidenedEvidenceSha256": "1755b46f203efd892a52463be51496cdd64bb1bdb55e84c1216463c07d84d56b",
+    "ctsVtsK4RerunEvidencePath": "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json",
+    "ctsVtsK4RerunEvidenceSha256": "f6cf1d5735a935db9415c0572fd51d01bf0f245b51e422e3197ec2b799e49eac",
+    "ctsVtsAiueosSubjectEvidencePath": "docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json",
+    "ctsVtsAiueosSubjectEvidenceSha256": "f1da2004f8f2328c9502e908e92bcb7435ce80b610130355db5de589a56bf386"
   },
   "childReceipts": {
     "manifest": {
@@ -106,9 +108,9 @@
       "gate": "C",
       "role": "secureboot-avb2-dry-run",
       "toolOrArtifact": "tools/verify-7735hs-secure-boot-avb.mts --dry-run",
-      "receiptCid": "bafyreifzmtxbwgbwcexjmwhlxvcyaniwblzhgpwawewitfyro4jrw6fo2m",
+      "receiptCid": "bafyreieeedbhzvmnjahuvg2cbrurz7i4vhy7rb6ordglevrplhaefpscbe",
       "receiptCidType": ":cid/p5-7735hs-secureboot-avb2-receipt",
-      "dagCborSha256": "b964ee1b1836112e9658ebbd458035160af2733ec0b12c89971177131b78aed3",
+      "dagCborSha256": "8420c27cd58d480f4a9b420c691cfd1ca9f1f887ce88ccb2562f59c042be4209",
       "dagCborByteLength": 6797,
       "evidenceLevel": "crypto-sim",
       "cidVerified": true,
@@ -343,11 +345,11 @@
     "ctsVtsWidenedCommitted": {
       "gate": "K",
       "role": "cts-vts-widened-domains-committed-stock-cuttlefish-evidence",
-      "toolOrArtifact": "docs/evidence/7735hs-cts-vts-widened-20261218.json",
-      "receiptCid": "bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y",
+      "toolOrArtifact": "docs/evidence/7735hs-cts-vts-widened-20261229.json",
+      "receiptCid": "bafyreifuiv3glhv2kg3rcbhzipzd5x7j6n7acr3hykerj76ttqftomnnzi",
       "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
-      "dagCborSha256": "0f1b7e3831298e3aeb576bffca80a8a10c0c67aee16331a3c7285166c4cbc3ee",
-      "dagCborByteLength": 13416,
+      "dagCborSha256": "b44576659eba51b71104f943f23edfe9f37e014767c28914ffd39c0b3731adca",
+      "dagCborByteLength": 13046,
       "evidenceLevel": "cuttlefish",
       "cidVerified": true,
       "physicalScorePct": 0,
@@ -356,13 +358,27 @@
     },
     "ctsVtsK4RerunCommitted": {
       "gate": "K",
-      "role": "cts-vts-k4-green-cross-rerun-committed-stock-cuttlefish-evidence",
-      "toolOrArtifact": "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261218.json",
-      "receiptCid": "bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24",
+      "role": "cts-vts-k4-green-cross-rerun-committed-isolated-cuttlefish-evidence",
+      "toolOrArtifact": "docs/evidence/7735hs-cts-vts-k4-green-cross-rerun-20261229.json",
+      "receiptCid": "bafyreidqrxqvus25qiy3vkctddw75znyi72lq5vhxzykrt4gpkxs4gc5p4",
       "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
-      "dagCborSha256": "be240aae9b9070834d7947fbec43c239f4d9e51c571ecbd4c6e537fd80ee98d7",
-      "dagCborByteLength": 8726,
+      "dagCborSha256": "708de15a4b5d8231baa85318edfee5b847f4b876a7be70a8cf867aaf2e185d7f",
+      "dagCborByteLength": 8573,
       "evidenceLevel": "cuttlefish",
+      "cidVerified": true,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "requiresOwnerPhysicalGate": true
+    },
+    "ctsVtsAiueosSubjectCommitted": {
+      "gate": "K",
+      "role": "cts-vts-aiueos-subject-committed-live-kvm-evidence",
+      "toolOrArtifact": "docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json",
+      "receiptCid": "bafyreidy5tsfnateal45upqxjq6gro5luknzirwtl4fl67dshem7rdhhgy",
+      "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+      "dagCborSha256": "78ece456826402f9da3e174c3c68bbaba29b9446d35f0abf7c723919f88ce736",
+      "dagCborByteLength": 23446,
+      "evidenceLevel": "kvm",
       "cidVerified": true,
       "physicalScorePct": 0,
       "strictHardwareVerified": false,
@@ -410,7 +426,7 @@
     },
     "gateC_secureBootAvb2": {
       "passed": true,
-      "dryRunReceiptCid": "bafyreifzmtxbwgbwcexjmwhlxvcyaniwblzhgpwawewitfyro4jrw6fo2m",
+      "dryRunReceiptCid": "bafyreieeedbhzvmnjahuvg2cbrurz7i4vhy7rb6ordglevrplhaefpscbe",
       "committedReceiptCid": "bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e",
       "evidenceLevel": "crypto-sim",
       "uefiSecureBootKeyHierarchy": [
@@ -627,22 +643,22 @@
       "subsetDomainCount": 4,
       "passedDomainCount": 3,
       "baselineK4Status": "fail",
-      "k4RerunReceiptCid": "bafyreif6eqfk5g4qocbu26kh7pwehqrz6tm6khcxd3f5jrxfg76yb3uy24",
-      "k4RerunReferenceBuildId": "17174557",
+      "k4RerunReceiptCid": "bafyreidqrxqvus25qiy3vkctddw75znyi72lq5vhxzykrt4gpkxs4gc5p4",
+      "k4RerunReferenceBuildId": "1797949180",
       "k4RerunReferenceSerial": "127.0.0.1:6521",
       "k4RerunRuns": [
         {
           "runId": "as-booted",
-          "status": "fail",
-          "pass": 5,
-          "fail": 3,
+          "status": "pass",
+          "pass": 8,
+          "fail": 0,
           "notRun": 0
         },
         {
           "runId": "egress-off-control",
-          "status": "fail",
-          "pass": 7,
-          "fail": 1,
+          "status": "pass",
+          "pass": 8,
+          "fail": 0,
           "notRun": 0
         }
       ],
@@ -653,17 +669,17 @@
         "fail": 1,
         "notRun": 6
       },
-      "widenedReceiptCid": "bafyreiapdn7dqmjjry5owv3l77fibkfbbqggplxbmmy2hrzikftmjs6d5y",
-      "widenedReferenceBuildId": "17174557",
+      "widenedReceiptCid": "bafyreifuiv3glhv2kg3rcbhzipzd5x7j6n7acr3hykerj76ttqftomnnzi",
+      "widenedReferenceBuildId": "1797949180",
       "widenedReferenceSerial": "127.0.0.1:6521",
       "widenedDomainCount": 5,
       "widenedPassedDomainCount": 5,
       "widenedFailedDomainCount": 0,
       "widenedNotRunDomainCount": 0,
       "widenedCheckCounts": {
-        "pass": 31,
+        "pass": 33,
         "fail": 0,
-        "notRun": 7
+        "notRun": 5
       },
       "widenedPerDomain": [
         {
@@ -685,9 +701,9 @@
         {
           "domainId": "K7",
           "status": "pass",
-          "pass": 5,
+          "pass": 7,
           "fail": 0,
-          "notRun": 2,
+          "notRun": 0,
           "remainingGapBp": 70
         },
         {
@@ -716,12 +732,26 @@
         "L5.4-credential-cards-keystore",
         "L2.4-userdata-fscrypt-awai-wnfs"
       ],
+      "aiueosSubjectReceiptCid": "bafyreidy5tsfnateal45upqxjq6gro5luknzirwtl4fl67dshem7rdhhgy",
+      "aiueosSubjectKotobaCommit": "a6116ec6b2eda7087c961148b2b344e543eb92e4",
+      "aiueosSubjectKernelSha256": "181d270120d9458f23c8367cf8e5527e88e5f4c6e71922aae7177ed08ecbe362",
+      "aiueosSubjectCheckCounts": {
+        "pass": 2,
+        "fail": 0,
+        "notRun": 58
+      },
+      "aiueosSubjectKernelLayerCheckCounts": {
+        "pass": 8,
+        "fail": 0,
+        "notRun": 0
+      },
       "verifiedSurfaceIds": [
         "L0.2-avb2-vbmeta-rollback",
         "L0.3-ab-boot-control-slot-fallback",
         "L0.4-ram-live-initramfs-boot",
         "L1.1-gki-x86_64-syscall-abi",
         "L2.4-userdata-fscrypt-awai-wnfs",
+        "L4.3-green-cross-default-egress-off",
         "L5.1-binder-parcel-ipc-framing",
         "L5.2-selinux-enforcing-baseline",
         "L5.3-kotoba-grant-default-deny",
@@ -1361,13 +1391,14 @@
         "oracleVectorFamilyPassed": null,
         "evidenceGates": [
           "gateB_liveQemu",
-          "gateC_secureBootAvb2"
+          "gateC_secureBootAvb2",
+          "gateK_ctsVtsDifferentialOracle"
         ],
         "mappedScorecardRows": [
           "E2",
           "G4"
         ],
-        "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier and QEMU user-net restrict=on. Gate K no longer backs this surface: its 2026-12-16 Cuttlefish verdict read the main routing table only, and the recorded 6520 ConnectivityService routes show a per-network 0.0.0.0/0 default route (K4 re-run, KOTOBA-1045).",
+        "rationale": "Green-Cross ADR-2608130100 fail-closed egress='off' and zero unreviewed fallback proven in 5-way custody verifier, QEMU user-net restrict=on, AND the 2026-12-29 isolated Awai OS / LineageOS 24 Cuttlefish K4 re-run (127.0.0.1:6521, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 across main table, all routing tables, and ConnectivityService per-network routes). The 2026-12-16 6520 baseline K4 Green-Cross verdict remains voided (greenCrossBaselineCounted=false).",
         "headlessProtocolContractVerified": false,
         "interactiveCuttlefishGuiVerified": false,
         "gapVerifierChecksPassed": false,
@@ -2036,13 +2067,13 @@
       "verifyLiveOvmfSecureBootEvidence": "node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json",
       "verifyZygoteArtOracleEvidence": "node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json",
       "verifyCtsVtsOracleEvidence": "node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json",
-      "verifyCometQInventoryPreflight": "node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261216.json"
+      "verifyCometQInventoryPreflight": "node tools/probe-7735hs-cometq-inventory.mts --verify docs/evidence/7735hs-cometq-inventory-20261229.json"
     }
   },
   "summary": {
     "allElevenGatesPassed": true,
     "gateCount": 11,
-    "verifiedChildReceiptCount": 22,
+    "verifiedChildReceiptCount": 23,
     "scorecardRowCount": 55,
     "scorecardWeightSum": 100,
     "lineage24SurfaceCount": 36,
@@ -2062,11 +2093,11 @@
     "liveZygoteArtPositiveParityCount": 5,
     "liveZygoteArtNegativeRefusedCount": 4,
     "liveCtsVtsSubsetDomainsPassedCount": 3,
-    "liveCtsVtsVerifiedSurfaceCount": 16,
+    "liveCtsVtsVerifiedSurfaceCount": 17,
     "zeroPrivateKeyMaterialConfirmed": true,
     "physicalScorePct": 0,
     "strictHardwareVerified": false,
     "requiresOwnerPhysicalGate": true
   },
-  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 22 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle covering Binder/SELinux/kotoba.grant, linker64/libc PT_TLS/namespaces, Zygote/ART/APK v2+v3, and SurfaceFlinger/WebView157 (3/4 baseline domains still pass: the K4 Green-Cross verdict read the main routing table only and the recorded 6520 per-network default route fails the stricter K4 re-run, so L4.3 is no longer backed by Gate K), plus Gate K widened domains K5-K9 measured read-only on a stock Android 17 Cuttlefish reference with a recorded image hash, counted only where measured). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093)."
+  "note": "Composite pre-hardware P5 readiness receipt orchestrating all 11 7735HS x LineageOS 24 sub-gates (Gates A-K, 23 verified child receipts: manifest, live QEMU/OVMF, Secure Boot + AVB 2.0 + Green-Cross, AOSP golden differential oracle + 36-surface conformance matrix, P5 accept + physical handoff schema, Gate F gap-surface verifiers, Gate G headless UI/Shell/WebView protocol contracts, Gate H live Android 17 Awai OS Cuttlefish interactive GUI 3/3 closing L7.2/L9.1/L9.4, Gate I live gad KVM EDK2 OVMF UEFI Secure Boot positive + unsigned + 1-byte tampered negative proof, Gate J live gad Cuttlefish Android 17 Zygote64/ART dalvikvm64/DEX 035/APK v2+v3 differential oracle, and Gate K live read-only gad Cuttlefish CTS/VTS subset differential oracle: baseline K1-K4 3/4 domains (baseline 2026-12-16 6520 K4 Green-Cross stays voided), isolated Awai OS / LineageOS 24 K4 re-run (127.0.0.1:6521, vsoc_x86_64, WebView 157.0.8103.78, as-booted 8/0/0 + egress-off-control 8/0/0 backing L4.3), widened domains K5-K9 (33 pass / 0 fail / 5 not-run including both LineageOS K7 checks), and AIUEOS-subject v2 (KERNEL_M3_7735HS.ELF from kotoba a6116ec6b on isolated gad KVM: 2/0/58 CTS/VTS + 8/0/0 separated kernel-layer sub-checks with countedAsCtsVts=false)). 36-surface breakdown stays strictly honest at 31 implementedInOracleOrQemu / 0 remainingPreHardwareEngineeringGap / 5 requiresPhysical7735hsOrThirdPartyReadback with interactiveCuttlefishGuiVerifiedCount=3. Strictly pre-hardware: physicalScorePct=0, strictHardwareVerified=false, requiresOwnerPhysicalGate=true (KOTOBA-296 / KOTOBA-1036 / KOTOBA-1050 / KOTOBA-1052 / ADR-0011 / ADR-0093)."
 }

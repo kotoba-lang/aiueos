@@ -241,9 +241,9 @@ test("full 11-gate 7735HS P5 readiness suite produces reproducible verifiable DA
   assert.equal(run1.gates.gateK_ctsVtsDifferentialOracle.requiresOwnerPhysicalGate, true);
   assert.equal(run1.summary.allElevenGatesPassed, true);
   assert.equal(run1.summary.gateCount, 11);
-  assert.equal(run1.summary.verifiedChildReceiptCount, 22);
+  assert.equal(run1.summary.verifiedChildReceiptCount, 23);
   assert.equal(run1.summary.liveCtsVtsSubsetDomainsPassedCount, 3);
-  assert.equal(run1.summary.liveCtsVtsVerifiedSurfaceCount, 16);
+  assert.equal(run1.summary.liveCtsVtsVerifiedSurfaceCount, 17);
   assert.equal(run1.summary.implementedInOracleOrQemuCount, 31);
   assert.equal(run1.summary.remainingPreHardwareEngineeringGapCount, 0);
   assert.equal(run1.summary.requiresPhysical7735hsOrThirdPartyReadbackCount, 5);
@@ -879,7 +879,7 @@ test("CLI subprocess E2E: supports --dry-run, --out + --verify round-trip, and e
   assert.equal(dryJson.requiresOwnerPhysicalGate, true);
   assert.equal(dryJson.summary.allElevenGatesPassed, true);
   assert.equal(dryJson.summary.gateCount, 11);
-  assert.equal(dryJson.summary.verifiedChildReceiptCount, 22);
+  assert.equal(dryJson.summary.verifiedChildReceiptCount, 23);
   assert.equal(dryJson.summary.headlessProtocolContractVerifiedCount, 3);
   assert.equal(dryJson.summary.interactiveCuttlefishGuiVerifiedCount, 3);
   assert.equal(dryJson.summary.liveOvmfSecureBootTrialsPassedCount, 3);
@@ -963,9 +963,9 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261216.json
   assert.equal(receipt.vmKind, "awai-vm-android");
   assert.equal(receipt.summary.allElevenGatesPassed, true);
   assert.equal(receipt.summary.gateCount, 11);
-  assert.equal(receipt.summary.verifiedChildReceiptCount, 22);
+  assert.equal(receipt.summary.verifiedChildReceiptCount, 23);
   assert.equal(receipt.summary.liveCtsVtsSubsetDomainsPassedCount, 3);
-  assert.equal(receipt.summary.liveCtsVtsVerifiedSurfaceCount, 16);
+  assert.equal(receipt.summary.liveCtsVtsVerifiedSurfaceCount, 17);
   assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.passed, true);
   assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.passedDomainCount, 3);
   const gk = receipt.gates.gateK_ctsVtsDifferentialOracle;
@@ -979,7 +979,12 @@ test("committed evidence receipt docs/evidence/7735hs-p5-readiness-20261216.json
     gk.widenedCheckCounts.pass,
   );
   for (const id of gk.widenedVerifiedSurfaceIds) assert.ok(gk.verifiedSurfaceIds.includes(id));
+  assert.ok(gk.verifiedSurfaceIds.includes("L4.3-green-cross-default-egress-off"));
   assert.equal(receipt.childReceipts.ctsVtsWidenedCommitted.gate, "K");
+  assert.equal(receipt.childReceipts.ctsVtsAiueosSubjectCommitted.gate, "K");
+  assert.equal(receipt.childReceipts.ctsVtsAiueosSubjectCommitted.evidenceLevel, "kvm");
+  assert.deepEqual(gk.aiueosSubjectCheckCounts, { pass: 2, fail: 0, notRun: 58 });
+  assert.deepEqual(gk.aiueosSubjectKernelLayerCheckCounts, { pass: 8, fail: 0, notRun: 0 });
   assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.selinuxMode, "Enforcing");
   assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.libcPtTlsPresent, true);
   assert.equal(receipt.gates.gateK_ctsVtsDifferentialOracle.linkerDefaultNamespaceIsolated, true);
