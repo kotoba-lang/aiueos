@@ -1351,13 +1351,13 @@
     (:order 11)
     (:gate "K")
     (:gate-key "gateK_ctsVtsDifferentialOracle")
-    (:title "Live gad Cuttlefish CTS/VTS Differential Oracle (K1-K10 CDD + K4 Awai OS + AIUEOS-Subject KVM)")
+    (:title "Live gad Cuttlefish CTS/VTS Differential Oracle (K1-K11 + K4 Awai OS + AIUEOS-Subject KVM)")
     (:action-ref :action/run-gate-k)
     (:tool-path "tools/verify-cts-vts-differential-oracle.mts")
     (:committed-evidence-path "docs/evidence/7735hs-cts-vts-oracle-20261216.json")
     (:expected-receipt-cid-type :cid/p5-7735hs-cts-vts-oracle-receipt)
     (:evidence-levels ["cuttlefish" "kvm"])
-    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted" "ctsVtsWidenedCommitted" "ctsVtsK4RerunCommitted" "ctsVtsAiueosSubjectCommitted" "ctsVtsK10CddCommitted"])
+    (:child-receipt-keys ["ctsVtsOracleDryRun" "ctsVtsOracleCommitted" "ctsVtsWidenedCommitted" "ctsVtsK4RerunCommitted" "ctsVtsAiueosSubjectCommitted" "ctsVtsK10CddCommitted" "ctsVtsK11FrameworkMeijiCommitted"])
     (:negative-failure-codes ["ERR_FORBIDDEN_ADB_SERIAL"
                               "ERR_CUTTLEFISH_DEVICE_MISMATCH"
                               "ERR_CUTTLEFISH_RELEASE_MISMATCH"

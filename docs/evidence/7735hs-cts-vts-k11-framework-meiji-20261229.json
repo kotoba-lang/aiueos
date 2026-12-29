@@ -1,0 +1,210 @@
+{
+  "receiptCid": "bafyreidlp4a32bvv3uasiyhhzqzoip3itc72mn74kpiv5heizune4xstci",
+  "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "dagCborSha256": "6b7f01bd06b5dd012460e7cc32e43f6898bfa637fc53d15e9c88cd1a4e5e5312",
+  "dagCborByteLength": 6118,
+  "schema": "aiueos.7735hs-cts-vts-k11-framework-meiji-receipt.v1",
+  "cidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "gateId": "K",
+  "domainId": "K11",
+  "mode": "live-gad-cuttlefish",
+  "evidenceLevel": "cuttlefish",
+  "vmKind": "awai-vm-android",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "devicePassCounted": false,
+  "requiresOwnerPhysicalGate": true,
+  "nonDestructiveReadOnly": true,
+  "noDeviceFlashed": true,
+  "strictCompatBpUnchanged": true,
+  "shared6520Touched": false,
+  "zeroRawScreenshotCommitted": true,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1051",
+    "KOTOBA-1045",
+    "KOTOBA-1052",
+    "KOTOBA-296"
+  ],
+  "baselineGateKReceiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
+  "targetIdentity": {
+    "sshHost": "gad",
+    "serial": "127.0.0.1:6521",
+    "productDevice": "vsoc_x86_64",
+    "buildRelease": "17",
+    "buildFingerprint": "generic/lineage_cf_phone_x86_64/vsoc_x86_64:17/CP2A.260605.016/eng.gad:userdebug/test-keys",
+    "cpuAbi": "x86_64",
+    "shellSecurityContext": "u:r:shell:s0",
+    "adbdRoot": false,
+    "verityMode": "enforcing"
+  },
+  "referenceImage": {
+    "buildId": "1797949180",
+    "buildTarget": "lineage_cf_phone_x86_64-userdebug",
+    "fetchedImageSha256": {
+      "boot.img": "12b188814ff1426eaa9820ef1eff3b40d3af9686640f5d4cdd3868886cc5bffe",
+      "init_boot.img": "79f8669013bd53a9f2500c1cf042b84bf009ba6afcec628e2f79b4d1b47bb170",
+      "vendor_boot.img": "fd2a0dbad153d1ea339885b2af9d9e0408a3b74d9d66885877da8c00a4c5f399",
+      "vbmeta.img": "41389d7a4bfda2f9a76ed0f57bbc44dd7fed2f554fdf7ccf43c8ebbca51edc9a",
+      "vbmeta_system.img": "9ae6ca11524befa4e5e2a32e0f09bb62edc98d1f812f32d17cb88544894041e4",
+      "super.img": "c0071af13217f19ddf099827ab20fa5b07f67e24ecdc71af597946f9305ca6f0"
+    },
+    "bootedImageSha256": {
+      "boot.img": "12b188814ff1426eaa9820ef1eff3b40d3af9686640f5d4cdd3868886cc5bffe",
+      "init_boot.img": "79f8669013bd53a9f2500c1cf042b84bf009ba6afcec628e2f79b4d1b47bb170",
+      "vendor_boot.img": "fd2a0dbad153d1ea339885b2af9d9e0408a3b74d9d66885877da8c00a4c5f399",
+      "vbmeta.img": "41389d7a4bfda2f9a76ed0f57bbc44dd7fed2f554fdf7ccf43c8ebbca51edc9a",
+      "vbmeta_system.img": "9ae6ca11524befa4e5e2a32e0f09bb62edc98d1f812f32d17cb88544894041e4",
+      "super.img": "c0071af13217f19ddf099827ab20fa5b07f67e24ecdc71af597946f9305ca6f0"
+    },
+    "changedByAssembly": [],
+    "systemImagesUnchangedFromFetch": true
+  },
+  "screencapMeta": {
+    "byteLength": 71267,
+    "magic": true,
+    "width": 720,
+    "height": 1280,
+    "bitDepth": 8,
+    "colorType": 6,
+    "ihdrCrcOk": true,
+    "iend": true,
+    "sha256": "81f3a3461c375d332cf2e50df9852935c75eb56ff0dd1b94deac35315d9d3b59"
+  },
+  "status": "fail",
+  "counts": {
+    "pass": 8,
+    "fail": 4,
+    "notRun": 0
+  },
+  "checks": [
+    {
+      "checkId": "k11-system-server-core-services",
+      "result": "pass",
+      "expected": "all 10 SystemServer core services registered (activity, window, package, notification, display, input, audio, mount, storaged, connectivity)",
+      "observed": "10/10 registered (363 total services)",
+      "reason": null
+    },
+    {
+      "checkId": "k11-system-server-dumpsys-health",
+      "result": "pass",
+      "expected": "*PERS* UID 1000 system process + sanitized display/audio/connectivity/notification service dumps healthy",
+      "observed": "amsPersSystem=true, display=true, audio=true, connectivity=true, notification=true",
+      "reason": null
+    },
+    {
+      "checkId": "k11-surfaceflinger-hwc-display-topology",
+      "result": "pass",
+      "expected": "HWC display 0 present, valid wm size/density, >= 1 SurfaceFlinger layer, sanitized layer-list SHA-256",
+      "observed": "hwc0=true, size=720x1280, density=320, layers=77, layersSha256=6befba468a2a5e78",
+      "reason": null
+    },
+    {
+      "checkId": "k11-inputflinger-device-topology",
+      "result": "pass",
+      "expected": "Input Reader State + Input Dispatcher State present, >= 1 /dev/input/event* device, sanitized digest",
+      "observed": "reader=true, dispatcher=true, devices=6, devicesSha256=bade8866f700d9dd",
+      "reason": null
+    },
+    {
+      "checkId": "k11-screencap-metadata-hash-only",
+      "result": "pass",
+      "expected": "in-memory PNG magic/IHDR CRC/IEND valid, positive dimensions/bytes, 64-hex SHA-256 (zero raw PNG committed)",
+      "observed": "bytes=71267, 720x1280, magic=true, crcOk=true, iend=true, sha256=81f3a3461c375d33",
+      "reason": null
+    },
+    {
+      "checkId": "k11-lineageos24-sdk-and-packages",
+      "result": "pass",
+      "expected": "ro.lineage.version=24.0-*, ro.lineage.build.version=24.0, >= 1 org.lineageos.* package",
+      "observed": "version=24.0-20261222-UNOFFICIAL-cf_phone_x86_64, buildVersion=24.0, lineagePackages=24",
+      "reason": null
+    },
+    {
+      "checkId": "k11-webview-provider-157",
+      "result": "pass",
+      "expected": "com.android.webview >= 157, installed, valid, non-dirty, relros >= 1",
+      "observed": "pkg=com.android.webview, version=157.0.8103.78, installed=true, valid=true, dirty=false, relros=2",
+      "reason": null
+    },
+    {
+      "checkId": "k11-namespace-selinux-grant-boundary",
+      "result": "pass",
+      "expected": "SELinux Enforcing, u:r:shell:s0, uid=2000, adbdRoot=false, /data nosuid+nodev, /proc hidepid=invisible",
+      "observed": "enforce=Enforcing, ctx=u:r:shell:s0, uid=2000, adbdRoot=false, dataNosuidNodev=true, procHidepidInvisible=true",
+      "reason": null
+    },
+    {
+      "checkId": "k11-meiji-awai-home-package",
+      "result": "fail",
+      "expected": "network.awai.home installed",
+      "observed": "installed=false (launcher3=true, systemui=true)",
+      "reason": null
+    },
+    {
+      "checkId": "k11-meiji-awai-store-package",
+      "result": "fail",
+      "expected": "network.awai.store installed",
+      "observed": "installed=false",
+      "reason": null
+    },
+    {
+      "checkId": "k11-meiji-itonami-manimani-package",
+      "result": "fail",
+      "expected": "network.itonami.app installed",
+      "observed": "installed=false",
+      "reason": null
+    },
+    {
+      "checkId": "k11-awai-fs-wnfs-mount-boundary",
+      "result": "fail",
+      "expected": ">= 1 Awai FS / WNFS mount in /proc/mounts or service in service list",
+      "observed": "awaiFsOrWnfsEntries=0 (rc147 reference carries standard erofs/f2fs/fuse only)",
+      "reason": null
+    }
+  ],
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 6,
+    "checks": [
+      {
+        "checkId": "k11neg-01-missing-core-service-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k11neg-02-empty-inputflinger-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k11neg-03-invalid-png-magic-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k11neg-04-webview-149-fails",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "k11neg-05-count-inflation-rejected",
+        "expected": "ERR_WIDENED_COUNT_INFLATION",
+        "actual": "ERR_WIDENED_COUNT_INFLATION",
+        "passed": true
+      },
+      {
+        "checkId": "k11neg-06-shared-6520-refused",
+        "expected": "ERR_FORBIDDEN_ADB_SERIAL",
+        "actual": "ERR_FORBIDDEN_ADB_SERIAL",
+        "passed": true
+      }
+    ]
+  },
+  "note": "Gate K K11 Framework/LineageOS 24 and L9 Awai/Manimani parity on isolated Cuttlefish (127.0.0.1:6521, vsoc_x86_64, build 1797949180, unprivileged shell, verity enforcing): fail 8/4/0 (pass/fail/not-run). Metadata/hashes only (zero raw screenshots committed, zero notification body text read). Absent Meiji L9 packages and Awai FS/WNFS mounts remain honestly recorded as fail. Reference-only: physicalScorePct=0, strictHardwareVerified=false, devicePassCounted=false, requiresOwnerPhysicalGate=true (KOTOBA-296)."
+}
