@@ -249,7 +249,7 @@ function applyWmWindows(j) {
     el.style.zIndex = String(w.z || 1);
     var focused = !!w["focused?"];
     el.classList.toggle("is-focused", focused);
-    var chip = el.querySelector(".dads-chip-label");
+    var chip = el.querySelector(".ui-chip");
     if (chip) chip.hidden = !focused;
   });
 }
