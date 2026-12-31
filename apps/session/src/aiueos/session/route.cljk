@@ -5,7 +5,7 @@
   The nav is generated from `views` so a view cannot exist without being
   reachable. Unknown, empty and nil fragments land on the default rather
   than rendering nothing."
-  (:require [jp-go-dds.core :as dds]
+  (:require [aiueos.session.ui :as ui]
             [aiueos.session.app-catalog :as app-catalog]
             [kotoba.lang.text :as str]))
 
@@ -62,13 +62,13 @@
         default-view)))
 
 (defn nav
-  "Real links that are still DADS controls. No app CSS for the switcher."
+  "Real links styled with standalone AWAI-4144 UI controls."
   [active-id]
-  (into [:nav {:class "dds-ext-row session-nav" :aria-label "Views"}]
+  (into [:nav {:class "ui-row session-nav" :aria-label "Views"}]
         (for [{:keys [id fragment label]} views
               :let [active? (= id active-id)]]
-          (dds/button label {:type (if active? :solid-fill :text)
-                             :size "sm"
-                             :href fragment
-                             :attrs (cond-> {}
-                                      active? (assoc :aria-current "page"))}))))
+          (ui/button label {:type (if active? :primary :ghost)
+                            :size "sm"
+                            :href fragment
+                            :attrs (cond-> {}
+                                     active? (assoc :aria-current "page"))}))))

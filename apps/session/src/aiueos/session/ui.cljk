@@ -1,0 +1,506 @@
+(ns aiueos.session.ui
+  "Standalone AWAI-4144 semantic design tokens, accessible base CSS,
+  Hiccup-to-HTML renderer, and minimal UI builders for the hosted shell.
+
+  Zero external design-system dependencies."
+  (:require [kotoba.lang.text :as str]))
+
+(def tokens-css
+  "AWAI-4144 semantic tokens (light + dark), accessible base rules,
+  44px minimum tap targets, 3px :focus-visible outline, reduced-motion,
+  and forced-colors support."
+  (str
+   ":root {\n"
+   "  color-scheme: light dark;\n"
+   "  --paper: #f6f3ec;\n"
+   "  --surface: #fffdf7;\n"
+   "  --ink: #172c29;\n"
+   "  --muted: #415e57;\n"
+   "  --action: #00655b;\n"
+   "  --action-hover: #005047;\n"
+   "  --on-action: #fffdf7;\n"
+   "  --focus: #8e381e;\n"
+   "  --line: #71867e;\n"
+   "  --radius: .875rem;\n"
+   "  --radius-sm: .5rem;\n"
+   "  --radius-pill: 999px;\n"
+   "  --space-1: .25rem;\n"
+   "  --space-2: .5rem;\n"
+   "  --space-3: .75rem;\n"
+   "  --space-4: 1rem;\n"
+   "  --space-5: 1.25rem;\n"
+   "  --space-6: 1.5rem;\n"
+   "  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, \"Hiragino Sans\", \"Yu Gothic UI\", \"Noto Sans JP\", sans-serif;\n"
+   "  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n"
+   "  --motion-fast: 120ms;\n"
+   "  --shadow-low: 0 1px 2px rgba(23, 44, 41, 0.08), 0 2px 8px rgba(23, 44, 41, 0.06);\n"
+   "  --shadow-mid: 0 2px 6px rgba(23, 44, 41, 0.10), 0 12px 28px rgba(23, 44, 41, 0.10);\n"
+   "  --shadow-dock: 0 2px 8px rgba(23, 44, 41, 0.10), 0 16px 36px rgba(23, 44, 41, 0.14);\n"
+   "}\n"
+   "@media (prefers-color-scheme: dark) {\n"
+   "  :root {\n"
+   "    --paper: #101918;\n"
+   "    --surface: #1b2926;\n"
+   "    --ink: #f0f5ee;\n"
+   "    --muted: #b4c8bf;\n"
+   "    --action: #8ee0c5;\n"
+   "    --action-hover: #a9eedd;\n"
+   "    --on-action: #0d241d;\n"
+   "    --focus: #ffac84;\n"
+   "    --line: #899e94;\n"
+   "    --shadow-low: 0 1px 2px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.32);\n"
+   "    --shadow-mid: 0 2px 8px rgba(0, 0, 0, 0.44), 0 12px 28px rgba(0, 0, 0, 0.42);\n"
+   "    --shadow-dock: 0 2px 10px rgba(0, 0, 0, 0.48), 0 16px 36px rgba(0, 0, 0, 0.46);\n"
+   "  }\n"
+   "}\n"
+   "*, *::before, *::after { box-sizing: border-box; }\n"
+   "html { background: var(--paper); color: var(--ink); font-family: var(--font-sans); line-height: 1.6; }\n"
+   "body {\n"
+   "  margin: 0;\n"
+   "  background: var(--paper);\n"
+   "  color: var(--ink);\n"
+   "  font-family: var(--font-sans);\n"
+   "  line-height: 1.6;\n"
+   "  padding-top: env(safe-area-inset-top, 0px);\n"
+   "  padding-right: env(safe-area-inset-right, 0px);\n"
+   "  padding-bottom: env(safe-area-inset-bottom, 0px);\n"
+   "  padding-left: env(safe-area-inset-left, 0px);\n"
+   "}\n"
+   "img, svg { max-width: 100%; height: auto; }\n"
+   "code {\n"
+   "  font-family: var(--font-mono);\n"
+   "  font-size: 0.9em;\n"
+   "  padding: 0.1em 0.35em;\n"
+   "  background: var(--paper);\n"
+   "  border: 1px solid var(--line);\n"
+   "  border-radius: var(--radius-sm);\n"
+   "  color: var(--ink);\n"
+   "}\n"
+   ":is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {\n"
+   "  outline: 3px solid var(--focus);\n"
+   "  outline-offset: 2px;\n"
+   "  border-radius: .25rem;\n"
+   "}\n"
+   ".ui-button, .ui-input, .ui-link, .window-close, .session-nav a, .desktop-menu-link, .desktop-app, .dock-app, .app-return, .session-details > summary {\n"
+   "  min-height: 44px;\n"
+   "  min-width: 44px;\n"
+   "}\n"
+   ".ui-section {\n"
+   "  padding-block: var(--space-5);\n"
+   "}\n"
+   ".ui-row {\n"
+   "  display: flex;\n"
+   "  flex-wrap: wrap;\n"
+   "  gap: var(--space-3);\n"
+   "  align-items: center;\n"
+   "}\n"
+   ".ui-card {\n"
+   "  background: var(--surface);\n"
+   "  border: 1px solid var(--line);\n"
+   "  border-radius: var(--radius);\n"
+   "  padding: var(--space-5);\n"
+   "  margin: var(--space-4) 0;\n"
+   "  box-shadow: var(--shadow-low);\n"
+   "}\n"
+   ".ui-heading {\n"
+   "  margin: 0 0 var(--space-3);\n"
+   "  color: var(--ink);\n"
+   "  line-height: 1.3;\n"
+   "  font-weight: 700;\n"
+   "}\n"
+   ".ui-heading[data-size=\"32\"] { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -0.015em; }\n"
+   ".ui-heading[data-size=\"24\"] { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); letter-spacing: -0.01em; }\n"
+   ".ui-heading[data-size=\"16\"] { font-size: 1rem; line-height: 1.4; }\n"
+   ".ui-button {\n"
+   "  display: inline-flex;\n"
+   "  align-items: center;\n"
+   "  justify-content: center;\n"
+   "  gap: var(--space-2);\n"
+   "  min-height: 44px;\n"
+   "  min-width: 44px;\n"
+   "  padding: var(--space-2) var(--space-4);\n"
+   "  border: 2px solid var(--action);\n"
+   "  border-radius: var(--radius-sm);\n"
+   "  background: var(--action);\n"
+   "  color: var(--on-action);\n"
+   "  font-family: var(--font-sans);\n"
+   "  font-size: 1rem;\n"
+   "  font-weight: 700;\n"
+   "  line-height: 1.25;\n"
+   "  text-decoration: none;\n"
+   "  cursor: pointer;\n"
+   "  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;\n"
+   "}\n"
+   ".ui-button:hover {\n"
+   "  background: var(--action-hover);\n"
+   "  border-color: var(--action-hover);\n"
+   "  color: var(--on-action);\n"
+   "}\n"
+   ".ui-button[data-variant=\"outline\"] {\n"
+   "  background: var(--surface);\n"
+   "  color: var(--action);\n"
+   "  border-color: var(--action);\n"
+   "}\n"
+   ".ui-button[data-variant=\"outline\"]:hover {\n"
+   "  background: var(--action);\n"
+   "  color: var(--on-action);\n"
+   "  border-color: var(--action);\n"
+   "}\n"
+   ".ui-button[data-variant=\"ghost\"] {\n"
+   "  background: transparent;\n"
+   "  color: var(--action);\n"
+   "  border-color: transparent;\n"
+   "}\n"
+   ".ui-button[data-variant=\"ghost\"]:hover {\n"
+   "  background: var(--surface);\n"
+   "  color: var(--action-hover);\n"
+   "  border-color: var(--line);\n"
+   "}\n"
+   ".ui-button[data-size=\"sm\"] {\n"
+   "  min-height: 44px;\n"
+   "  min-width: 44px;\n"
+   "  padding: var(--space-1) var(--space-3);\n"
+   "  font-size: 0.9375rem;\n"
+   "}\n"
+   ".ui-chip {\n"
+   "  display: inline-flex;\n"
+   "  align-items: center;\n"
+   "  padding: 0.125rem var(--space-3);\n"
+   "  border: 1px solid var(--action);\n"
+   "  border-radius: var(--radius-pill);\n"
+   "  background: var(--action);\n"
+   "  color: var(--on-action);\n"
+   "  font-size: 0.875rem;\n"
+   "  font-weight: 700;\n"
+   "  line-height: 1.4;\n"
+   "}\n"
+   ".ui-chip[hidden] { display: none !important; }\n"
+   ".ui-link {\n"
+   "  display: inline-flex;\n"
+   "  align-items: center;\n"
+   "  min-height: 44px;\n"
+   "  min-width: 44px;\n"
+   "  color: var(--action);\n"
+   "  font-weight: 600;\n"
+   "  text-decoration: underline;\n"
+   "  text-decoration-thickness: 2px;\n"
+   "  text-underline-offset: .2em;\n"
+   "}\n"
+   ".ui-link:hover { color: var(--action-hover); }\n"
+   ".ui-link[hidden] { display: none !important; }\n"
+   ".ui-field {\n"
+   "  display: flex;\n"
+   "  flex-direction: column;\n"
+   "  gap: var(--space-2);\n"
+   "  margin: var(--space-4) 0;\n"
+   "}\n"
+   ".ui-field-label {\n"
+   "  color: var(--ink);\n"
+   "  font-weight: 700;\n"
+   "}\n"
+   ".ui-field-control {\n"
+   "  display: flex;\n"
+   "  align-items: center;\n"
+   "}\n"
+   ".ui-input {\n"
+   "  width: 100%;\n"
+   "  max-width: 24rem;\n"
+   "  min-height: 44px;\n"
+   "  padding: var(--space-2) var(--space-3);\n"
+   "  border: 1px solid var(--line);\n"
+   "  border-radius: var(--radius-sm);\n"
+   "  background: var(--surface);\n"
+   "  color: var(--ink);\n"
+   "  font-family: var(--font-sans);\n"
+   "  font-size: 1rem;\n"
+   "}\n"
+   ".session-details {\n"
+   "  margin: var(--space-4) 0;\n"
+   "  padding: var(--space-4);\n"
+   "  border: 1px solid var(--line);\n"
+   "  border-radius: var(--radius);\n"
+   "  background: var(--surface);\n"
+   "}\n"
+   ".session-details > summary {\n"
+   "  display: flex;\n"
+   "  align-items: center;\n"
+   "  font-weight: 700;\n"
+   "  color: var(--ink);\n"
+   "  cursor: pointer;\n"
+   "}\n"
+   "@media (prefers-reduced-motion: reduce) {\n"
+   "  html { scroll-behavior: auto; }\n"
+   "  *, *::before, *::after {\n"
+   "    animation-duration: 0.01ms !important;\n"
+   "    animation-iteration-count: 1 !important;\n"
+   "    transition-duration: 0.01ms !important;\n"
+   "    scroll-behavior: auto !important;\n"
+   "  }\n"
+   "}\n"
+   "@media (forced-colors: active) {\n"
+   "  :root {\n"
+   "    --paper: Canvas;\n"
+   "    --surface: Canvas;\n"
+   "    --ink: CanvasText;\n"
+   "    --muted: CanvasText;\n"
+   "    --action: LinkText;\n"
+   "    --action-hover: Highlight;\n"
+   "    --on-action: Canvas;\n"
+   "    --focus: Highlight;\n"
+   "    --line: CanvasText;\n"
+   "    --shadow-low: none;\n"
+   "    --shadow-mid: none;\n"
+   "    --shadow-dock: none;\n"
+   "  }\n"
+   "  .ui-card, .desktop-surface, .desktop-dock, .app-window, .wm-window, .ime-bar, .session-out, .session-details, .ui-input {\n"
+   "    border: 1px solid CanvasText;\n"
+   "    box-shadow: none;\n"
+   "  }\n"
+   "  .ui-button {\n"
+   "    background: ButtonFace;\n"
+   "    color: ButtonText;\n"
+   "    border-color: ButtonText;\n"
+   "  }\n"
+   "  .ui-chip {\n"
+   "    background: Canvas;\n"
+   "    color: CanvasText;\n"
+   "    border-color: CanvasText;\n"
+   "  }\n"
+   "  :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {\n"
+   "    outline: 3px solid Highlight;\n"
+   "    outline-offset: 2px;\n"
+   "  }\n"
+   "}\n"))
+
+;; ---------------------------------------------------------------------------
+;; Dependency-free Hiccup-to-HTML renderer
+;; ---------------------------------------------------------------------------
+
+(defn esc
+  "Escape &, <, >, and double quotes for HTML text and attribute context."
+  [s]
+  (-> (str s)
+      (str/replace "&" "&amp;")
+      (str/replace "<" "&lt;")
+      (str/replace ">" "&gt;")
+      (str/replace "\"" "&quot;")))
+
+(def void-tags
+  #{"area" "base" "br" "col" "embed" "hr" "img" "input"
+    "link" "meta" "param" "source" "track" "wbr"})
+
+(def raw-text-tags #{"script" "style"})
+
+(def preserve-whitespace-tags #{"pre" "textarea"})
+
+(defn- closing-tag-breakout?
+  [tag content]
+  (case tag
+    "script" (boolean (re-find #"</[sS][cC][rR][iI][pP][tT]" content))
+    "style" (boolean (re-find #"</[sS][tT][yY][lL][eE]" content))
+    false))
+
+(defn parse-tag
+  [kw]
+  (let [s (name kw)
+        id (second (re-find #"#([^.#]+)" s))
+        classes (map second (re-seq #"\.([^.#]+)" s))
+        tag (or (second (re-find #"^([^.#]+)" s)) "div")]
+    [tag (cond-> {}
+           (seq classes) (assoc :class (str/join " " classes))
+           id (assoc :id id))]))
+
+(defn class-str
+  [v]
+  (cond
+    (string? v) v
+    (keyword? v) (name v)
+    (symbol? v) (name v)
+    (coll? v) (str/join " " (map class-str (filter identity v)))
+    :else (str v)))
+
+(defn style-map->css
+  [m]
+  (->> m
+       (keep (fn [[k v]]
+               (when (and v (not (false? v)))
+                 (str (name k) ":" (if (true? v) "true" v) ";"))))
+       (str/join "")))
+
+(defn render-attrs
+  [attrs]
+  (->> attrs
+       (keep (fn [[k v]]
+               (when (and v (not (false? v)))
+                 (let [k (name k)]
+                   (cond
+                     (= k "class")
+                     (str " " k "=\"" (esc (class-str v)) "\"")
+                     (and (= k "style") (map? v))
+                     (str " " k "=\"" (esc (style-map->css v)) "\"")
+                     (true? v)
+                     (str " " k)
+                     :else
+                     (str " " k "=\"" (esc v) "\""))))))
+       (apply str)))
+
+(declare render-node)
+
+(defn- element-node?
+  [x]
+  (when (and (vector? x)
+             (keyword? (first x))
+             (not= :hiccup/raw (first x)))
+    (let [[tag] (parse-tag (first x))]
+      (not (contains? void-tags tag)))))
+
+(defn- block-children?
+  [children]
+  (and (seq children)
+       (every? element-node? children)))
+
+(defn render-node
+  ([node sb] (render-node node sb 0))
+  ([node sb ind]
+   (cond
+     (nil? node) sb
+     (string? node) (conj! sb (esc node))
+     (number? node) (conj! sb (str node))
+     (and (vector? node) (= :hiccup/raw (first node))) (conj! sb (str (second node)))
+     (and (vector? node) (= :<> (first node)))
+     (reduce (fn [s c] (render-node c s ind)) sb (rest node))
+     (and (vector? node) (seq node) (vector? (first node)))
+     (reduce (fn [s c] (render-node c s ind)) sb node)
+     (vector? node)
+     (let [[t & body] node
+           [tag base] (parse-tag t)
+           [attrs children] (if (map? (first body))
+                              [(first body) (rest body)]
+                              [{} body])
+           attrs (merge-with (fn [a b] (str (class-str a) " " (class-str b))) base attrs)
+           sb (conj! sb (str "<" tag (render-attrs attrs) ">"))]
+       (if (contains? void-tags tag)
+         sb
+         (let [sb (if (contains? raw-text-tags tag)
+                    (let [content (apply str (map (fn [child]
+                                                    (if (and (vector? child)
+                                                             (= :hiccup/raw (first child)))
+                                                      (str (second child))
+                                                      (str child)))
+                                                  children))]
+                      (when (closing-tag-breakout? tag content)
+                        (throw (ex-info (str "ui: raw-text content for <" tag
+                                             "> contains a closing-tag breakout")
+                                        {:tag tag})))
+                      (conj! sb content))
+                    (if (and (block-children? children)
+                             (not (contains? preserve-whitespace-tags tag)))
+                      (let [sb (reduce (fn [s child]
+                                         (render-node child
+                                                      (conj! (conj! s "\n")
+                                                             (apply str (repeat (inc ind) "  ")))
+                                                      (inc ind)))
+                                       sb children)]
+                        (conj! (conj! sb "\n") (apply str (repeat ind "  "))))
+                      (reduce (fn [s child] (render-node child s ind)) sb children)))]
+           (conj! sb (str "</" tag ">")))))
+     (seq? node) (reduce (fn [s c] (render-node c s ind)) sb node)
+     :else (conj! sb (esc node)))))
+
+(defn ->html
+  [node]
+  (str/join (persistent! (render-node node (transient [])))))
+
+(defn html
+  "Render one or more hiccup forms to an HTML fragment."
+  [& forms]
+  (str/join "\n" (map ->html forms)))
+
+(defn html5
+  "Render a full HTML document, prepending <!DOCTYPE html>."
+  [& body]
+  (str "<!DOCTYPE html>\n" (apply html body)))
+
+;; ---------------------------------------------------------------------------
+;; Semantic UI hiccup builders
+;; ---------------------------------------------------------------------------
+
+(defn- join-classes
+  [& parts]
+  (str/join " " (remove #(or (nil? %) (= "" %)) parts)))
+
+(defn heading
+  ([level text] (heading level text {}))
+  ([level text {:keys [size id class attrs]}]
+   (let [tag (keyword (str "h" level))
+         base (cond-> {:class (join-classes "ui-heading" class)
+                       :data-size (or size (case level 1 "32" 2 "24" "16"))}
+                id (assoc :id id))]
+     [tag (merge attrs base) text])))
+
+(defn card
+  [& children]
+  (into [:div {:class "ui-card"}] children))
+
+(defn button
+  ([label] (button label {}))
+  ([label {:keys [id size type href class attrs]}]
+   (let [variant (case type
+                   :outline "outline"
+                   :ghost "ghost"
+                   :text "ghost"
+                   :primary "primary"
+                   "primary")
+         base (cond-> {:class (join-classes "ui-button" class)
+                       :data-variant variant
+                       :data-size (or size "md")}
+                id (assoc :id id))]
+     (if href
+       [:a (merge attrs base {:href href}) label]
+       [:button (merge {:type "button"} attrs base) label]))))
+
+(defn chip
+  ([text] (chip text {}))
+  ([text {:keys [tone id class attrs]}]
+   (let [base (cond-> {:class (join-classes "ui-chip" class)}
+                tone (assoc :data-tone (name tone))
+                id (assoc :id id))]
+     [:span (merge attrs base) text])))
+
+(defn form-field
+  [{:keys [label for]} control]
+  [:div {:class "ui-field"}
+   [:label {:class "ui-field-label" :for for} label]
+   [:div {:class "ui-field-control"} control]])
+
+(defn input-text
+  [{:keys [id name value autocomplete type class attrs]}]
+  [:input (merge attrs
+                 (cond-> {:class (join-classes "ui-input" class)
+                          :type (or type "text")}
+                   id (assoc :id id)
+                   name (assoc :name name)
+                   (some? value) (assoc :value value)
+                   autocomplete (assoc :autocomplete autocomplete)))])
+
+;; ---------------------------------------------------------------------------
+;; Document shell builder
+;; ---------------------------------------------------------------------------
+
+(defn ->page
+  [{:keys [title description lang css app-css head]} & body]
+  (let [styles (str/join "\n" (remove #(or (nil? %) (= "" %)) [css app-css]))]
+    (html5
+     [:html {:lang (or lang "ja")}
+      (into [:head
+             [:meta {:charset "utf-8"}]
+             [:meta {:name "viewport" :content "width=device-width, initial-scale=1, viewport-fit=cover"}]
+             [:meta {:name "color-scheme" :content "light dark"}]
+             [:meta {:name "theme-color" :content "#f6f3ec" :media "(prefers-color-scheme: light)"}]
+             [:meta {:name "theme-color" :content "#101918" :media "(prefers-color-scheme: dark)"}]
+             [:title (or title "AIUEOS")]
+             (when description
+               [:meta {:name "description" :content description}])
+             [:style styles]]
+            head)
+      (into [:body] body)])))

@@ -2,8 +2,8 @@
 
 The product face of root ADR-2608221625 **P1**. AIUEOS opens on an app desktop
 with launch links for Murakumo, Itonami, Yataverse, and Aozora. The app surfaces
-are `.cljk` markup rendered by `kotoba-lang/browser` using the `jp-go-dds`
-design tokens. Murakumo invokes the existing session inference route and
+are `.cljk` markup rendered by `kotoba-lang/browser` using standalone
+AWAI-4144 semantic design tokens. Murakumo invokes the existing session inference route and
 Itonami invokes the existing grant-gated operator route. Yataverse and Aozora
 open their own app views; their service catalogs are not connected in this
 build. `#session`, `#compositor`, `#setup`, `#manage`, and `#devices` remain
@@ -56,11 +56,11 @@ P4 operator is `GET/POST /api/session/operator` against `itonami.cloud`
 
 ## Generate the document
 
-From a checkout that has `jp-go-digital-design-system`, `html`, and `css`:
+Using the standalone AWAI-4144 UI tokens and renderer in `aiueos.session.ui`:
 
 ```bash
-kbb --backend sci --classpath "apps/session/src:<dds>/src:<dds>/resources:<html>/src:<css>/src" \
-  apps/session/generate.cljk -- --repo . --dds-css <dds>/resources/jp_go_dds/dds.css
+KBB_NO_STDLIB=1 kbb --backend sci --classpath "apps/session/src:<kotoba.text/src>" \
+  apps/session/generate.cljk -- --repo .
 ```
 
 `index.html` is generated. Do not hand-edit it.
@@ -74,7 +74,7 @@ kbb -M:session operator  # P4: grant-gated live itonami.cloud from this document
 kbb -M:session serve   # leave the SPA up
 kbb -M:phone-bind smoke  # P1b: same SPA, headless QEMU + phone HTTP bind
 kbb -M:compositor smoke  # named-partial desktop: same SPA + surfaces + virtio-gpu-pci
-kbb -M:compositor wm     # hosted WM: two stacked windows, z-order, DADS title bars
+kbb -M:compositor wm     # hosted WM: two stacked windows, z-order, semantic title bars
 kbb -M:compositor ime    # hosted IME: romaji→kana in the same document
 kbb -M:compositor kanji  # hosted IME: Space converts か→加
 kbb --backend sci --classpath src scripts/compositor-guest.cljk guest-ime  # KERNEL.ELF Kotoba k+a→U+304B

@@ -1,7 +1,7 @@
 {:aiueos.ui/contract-version 1
  :aiueos.ui/engine :kotoba-lang/browser
  :aiueos.ui/document :aiueos/session
- :aiueos.ui/design-system :jp-go-dds
+ :aiueos.ui/design-system :awai-4144
  :aiueos.ui/desktop-backend {:contract-version 1
                              :required-capabilities [:frame/present :input/events]
                              :privileged-capabilities [:clipboard/read
