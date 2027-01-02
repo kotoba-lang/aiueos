@@ -7,7 +7,9 @@ import {
   buildSyntheticK11Snapshot,
   DEFAULT_K11_FRAMEWORK_MEIJI_EVIDENCE_REL,
   evaluateK11FrameworkMeijiChecks,
+  K11_DEFAULT_REMOTE_NODE_BIN,
   K11_NEGATIVE_SELF_CHECK_COUNT,
+  resolveK11RemoteNodeBin,
   runK11FrameworkMeijiVerifier,
   sealK11FrameworkMeijiPayload,
   verifyK11FrameworkMeijiReceipt,
@@ -148,6 +150,11 @@ test("committed K11 live RC147 receipt verifies honestly and fails closed on eve
     () => verifyK11FrameworkMeijiReceipt(sealK11FrameworkMeijiPayload(rawPngPayload), { repoRoot: REPO_ROOT }),
     "ERR_PHYSICAL_GATE_VIOLATION",
   );
+
+  assert.equal(K11_DEFAULT_REMOTE_NODE_BIN, "/home/gad/.local/bin/node");
+  assert.equal(resolveK11RemoteNodeBin("gad@gad"), "/home/gad/.local/bin/node");
+  assert.equal(resolveK11RemoteNodeBin("gad"), "/home/gad/.local/bin/node");
+  assert.equal(resolveK11RemoteNodeBin("root@gad"), "/root/.local/bin/node");
 
   // Tamper: re-sealed claiming 6520 serial
   const on6520Payload = stripCid(structuredClone(receipt));
