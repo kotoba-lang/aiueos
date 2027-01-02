@@ -1,0 +1,199 @@
+{
+  "schema": "aiueos.ghsa-triage-audit-receipt.v2",
+  "receiptCidType": ":cid/aiueos-ghsa-triage-audit-receipt",
+  "auditedAt": "2027-01-03",
+  "scope": "codex:KOTOBA-1045",
+  "itemRef": "item:2044",
+  "repositories": {
+    "aiueos": {
+      "repo": "kotoba-lang/aiueos",
+      "mainSha": "110952e5af5f68f77a07b482c18725da37f815f9",
+      "legacyPathsAllAbsent": true,
+      "presentLegacyPaths": []
+    },
+    "kotoba": {
+      "repo": "kotoba-lang/kotoba",
+      "mainSha": "10d50297df7ce50e7a4bcc4575d016ea8c4e290a",
+      "auditedReadOnly": true
+    }
+  },
+  "baselineReceipt": {
+    "path": "docs/evidence/aiueos-ghsa-triage-20261229.json",
+    "fileSha256": "aa2c8d9426f888c3df5028aefa21e371b9c963fd61b0a6ff36a0e818b1fe3603",
+    "receiptCid": "bafyreidmltgufaqagwhru3f6csr6adt67cerncii3zxyine5dwzrwq3wvm",
+    "dagCborSha256": "6c5ccd428200358f1a6cbe14a3e00e7ef889168908de6f84349d1db31b4376ab",
+    "baselineVerified": true
+  },
+  "liveGitHubApiChecks": {
+    "queriedOn": "2027-01-03",
+    "dependabotAlerts": {
+      "endpoint": "repos/kotoba-lang/aiueos/dependabot/alerts",
+      "httpStatus": 200,
+      "available": true,
+      "total": 11,
+      "open": 0,
+      "fixed": 11,
+      "dismissed": 0
+    },
+    "codeScanningAlerts": {
+      "endpoint": "repos/kotoba-lang/aiueos/code-scanning/alerts",
+      "httpStatus": 404,
+      "available": false,
+      "unavailableFailClosed": true,
+      "reason": "no analysis found"
+    },
+    "securityAdvisories": {
+      "endpoint": "repos/kotoba-lang/aiueos/security-advisories",
+      "httpStatus": 200,
+      "available": true,
+      "total": 10,
+      "triage": 10,
+      "otherStates": 0
+    }
+  },
+  "governance": {
+    "externalDisclosurePerformed": false,
+    "advisoryStateMutated": false,
+    "proposalOnly": true,
+    "requiresOwnerDisclosureGate": true,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "hardwareGateScore": 0,
+    "hardwareDriversMax": 15,
+    "zeroSecretsVerified": true
+  },
+  "counts": {
+    "total": 10,
+    "openDependabotAlerts": 0,
+    "fixedDependabotAlerts": 11,
+    "stillInGithubTriageState": 10,
+    "remediatedUpstreamKotoba": 10,
+    "stillLiveInAiueos": 0
+  },
+  "upstreamRemediations": [
+    {
+      "ghsaId": "GHSA-hmjq-6vrc-w2mv",
+      "vulnId": "VULN-001",
+      "githubAdvisoryState": "triage",
+      "severity": "high",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1493",
+      "upstreamKotobaMergeCommit": "7762b59a859c6ea0b9081e7d862f7ed53f4e275d",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "tls13-x509.kotoba present (19117 B); ecdsa-p256-sha256-verify-v1.edn line 32 records :trusts-caller-for [:none-for-tls13-chain-der-san-or-workspace-size].",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-fhrw-h8xq-q37h",
+      "vulnId": "VULN-002",
+      "githubAdvisoryState": "triage",
+      "severity": "high",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1493",
+      "upstreamKotobaMergeCommit": "7762b59a859c6ea0b9081e7d862f7ed53f4e275d",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "tls13-cert.kotoba (12400 B) and tls13-x509.kotoba (19117 B) updated with strict DER/X.509 parsing.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-2jcq-p9fx-g4qc",
+      "vulnId": "VULN-006",
+      "githubAdvisoryState": "triage",
+      "severity": "high",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1493",
+      "upstreamKotobaMergeCommit": "7762b59a859c6ea0b9081e7d862f7ed53f4e275d",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "tls13-san.kotoba present (10995 B) implementing RFC 6125 dNSName/iPAddress SAN verification.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-ff8q-j2vf-r244",
+      "vulnId": "VULN-003",
+      "githubAdvisoryState": "triage",
+      "severity": "medium",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1495",
+      "upstreamKotobaMergeCommit": "92b370caa9d1ec16a75221d2743cf3d78a3701d5",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "dhcp-build.kotoba line 59 refuses xid 0 and retired constant 2715835840 (0xa1e05dc0); pci.c line 3223 checks xid != 0 && xid != 0xa1e05dc0U.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-fwfm-x97q-qg47",
+      "vulnId": "VULN-004",
+      "githubAdvisoryState": "triage",
+      "severity": "medium",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1495",
+      "upstreamKotobaMergeCommit": "92b370caa9d1ec16a75221d2743cf3d78a3701d5",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "pci.c line 3210 rejects retired fixed ISNs 0xa1e00000U, 0xa1e01000U, and 0xa1e02000U.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-cprw-qphh-q5xr",
+      "vulnId": "VULN-005",
+      "githubAdvisoryState": "triage",
+      "severity": "medium",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1495",
+      "upstreamKotobaMergeCommit": "92b370caa9d1ec16a75221d2743cf3d78a3701d5",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "dns-query.kotoba line 56 and dns-answer.kotoba line 101 enforce txid in 1..65535 and refuse retired constant 41440 (0xa1e0); pci.c line 3240 checks txid != 0 && txid != 0xa1e0U.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-gpw2-4c9r-pwr4",
+      "vulnId": "VULN-009",
+      "githubAdvisoryState": "triage",
+      "severity": "medium",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1493",
+      "upstreamKotobaMergeCommit": "7762b59a859c6ea0b9081e7d862f7ed53f4e275d",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "tls13.c lines 75-77 and 926 add _Static_assert workspace bounds; lines 410, 508, 650, 927 use aiueos_tls13_ecdsa_verify_checked with sizeof(ecdsa_ws)/sizeof(ws).",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-gm6x-5pv7-2jjc",
+      "vulnId": "VULN-007",
+      "githubAdvisoryState": "triage",
+      "severity": "low",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1495",
+      "upstreamKotobaMergeCommit": "92b370caa9d1ec16a75221d2743cf3d78a3701d5",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "wm-hit.kotoba line 19 enforces canonical non-negative bounded coordinates 0 <= v <= 16384 with zero upper 32 bits.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-4gqh-7q9r-fqpf",
+      "vulnId": "VULN-008",
+      "githubAdvisoryState": "triage",
+      "severity": "low",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1495",
+      "upstreamKotobaMergeCommit": "92b370caa9d1ec16a75221d2743cf3d78a3701d5",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "kbd-reap.kotoba lines 20-21 permit only EV_SYN (0,0,0) and EV_KEY (1 <= code <= 767, value <= 2), recycling and rejecting invalid events.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    },
+    {
+      "ghsaId": "GHSA-ggpq-3qpq-qpjq",
+      "vulnId": "VULN-010",
+      "githubAdvisoryState": "triage",
+      "severity": "low",
+      "upstreamKotobaPr": "kotoba-lang/kotoba#1036; kotoba-lang/kotoba#1493",
+      "upstreamKotobaMergeCommit": "e939efc92757c494de7a724fff9c1677a5f62c59",
+      "upstreamStatusAt10d50297": "remediated-upstream-awaiting-owner-triage-decision",
+      "spotCheckEvidence": "tls13-verify.kotoba present (7166 B); stale prose in ecdsa-p256-sha256-verify-v1.edn line 11 updated in #1493 to document Kotoba-side enforcement.",
+      "proposalOnly": true,
+      "requiresOwner": true
+    }
+  ],
+  "note": "2027-01-03 live GHSA/Dependabot re-check on kotoba-lang/aiueos (0 open / 11 fixed Dependabot alerts; code-scanning HTTP 404 unavailable fail-closed; 10/10 GHSA advisories remain in triage with zero external mutation) and read-only spot-check of upstream kotoba-lang/kotoba main 10d50297 confirming PRs #1036, #1493, and #1495 remediations. Proposal-only awaiting owner disclosure/triage gate.",
+  "receiptCid": "bafyreidgdg3rogn26swk6uiofw3wfaspv2lqncksj7ut2mftawyz6obwna",
+  "dagCborSha256": "6619b71719baf4acaf510e2db762824fae970689524fe93d30b305b19f383668",
+  "dagCborByteLength": 6480
+}
