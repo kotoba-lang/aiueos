@@ -85,6 +85,12 @@ export const K11_MEIJI_PACKAGES = {
   itonamiManimani: "network.itonami.app",
 } as const;
 
+export const K11_DEFAULT_REMOTE_NODE_BIN = "/home/gad/.local/bin/node" as const;
+
+export function resolveK11RemoteNodeBin(sshHost: string): string {
+  return sshHost.startsWith("root@") ? "/root/.local/bin/node" : K11_DEFAULT_REMOTE_NODE_BIN;
+}
+
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
 export interface K11ScreencapMeta {
@@ -688,7 +694,7 @@ process.stdout.write(JSON.stringify({ identity, fetchedRaw, bootedRaw, cfgRaw, s
 
   const stdout = execFileSync(
     "ssh",
-    ["-o", "BatchMode=yes", "-o", "ConnectTimeout=30", sshHost, "/root/.local/bin/node", "-"],
+    ["-o", "BatchMode=yes", "-o", "ConnectTimeout=30", sshHost, resolveK11RemoteNodeBin(sshHost), "-"],
     { input: remoteScript, encoding: "utf8", timeout: 180000, maxBuffer: 16 * 1024 * 1024 },
   );
   const parsed = JSON.parse(stdout) as {

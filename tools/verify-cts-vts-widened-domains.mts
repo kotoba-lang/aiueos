@@ -938,7 +938,7 @@ export const CTS_VTS_WIDENED_RECEIPT_CID_TYPE = ":cid/p5-7735hs-cts-vts-oracle-r
 export const DEFAULT_WIDENED_EVIDENCE_REL = "docs/evidence/7735hs-cts-vts-widened-20261229.json" as const;
 export const LEGACY_WIDENED_EVIDENCE_REL = "docs/evidence/7735hs-cts-vts-widened-20261218.json" as const;
 export const BASELINE_GATE_K_EVIDENCE_REL = "docs/evidence/7735hs-cts-vts-oracle-20261216.json" as const;
-export const WIDENED_DEFAULT_SSH_HOST = "gad" as const;
+export const WIDENED_DEFAULT_SSH_HOST = "gad@gad" as const;
 // 6520 is the shared instance; 6521 is the per-session isolated instance 2.
 export const WIDENED_ALLOWED_SERIALS: readonly string[] = ["127.0.0.1:6520", "127.0.0.1:6521"];
 export const WIDENED_REQUIRED_DEVICE = "vsoc_x86_64_only" as const;
@@ -961,6 +961,7 @@ export const WIDENED_NEGATIVE_SELF_CHECK_COUNT = 8;
 const FORBIDDEN_HOST_TOKENS = ["7735hs", "comet", "physical", "lab-lan"];
 const FORBIDDEN_SERIAL_TOKENS = ["_adb-tls-connect", "adb-tls", "usb:", "emulator-"];
 const RETIRED_LINUX_VM_TOKENS = ["awai-vm-linux", "lima-linux", "linux-vm", "linux-guest"];
+const SAFE_SSH_HOST_RE = /^(?:[A-Za-z0-9._-]+@)?[A-Za-z0-9._-]+$/;
 
 export interface WidenedTargetIdentity {
   sshHost: string;
@@ -1039,7 +1040,12 @@ function lowerHas(raw: string, tokens: readonly string[]): boolean {
 }
 
 export function assertWidenedHostAndSerial(sshHost: string, serial: string): void {
-  if (lowerHas(sshHost, FORBIDDEN_HOST_TOKENS) || lowerHas(sshHost, RETIRED_LINUX_VM_TOKENS)) {
+  if (
+    !SAFE_SSH_HOST_RE.test(sshHost) ||
+    sshHost.startsWith("-") ||
+    lowerHas(sshHost, FORBIDDEN_HOST_TOKENS) ||
+    lowerHas(sshHost, RETIRED_LINUX_VM_TOKENS)
+  ) {
     throw new CtsVtsWidenedDomainError("ERR_FORBIDDEN_PHYSICAL_HOST", `Refused host '${sshHost}'.`);
   }
   const t = serial.trim();

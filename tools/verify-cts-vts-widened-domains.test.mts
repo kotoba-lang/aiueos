@@ -31,6 +31,7 @@ import {
   DEFAULT_WIDENED_EVIDENCE_REL,
   LEGACY_WIDENED_EVIDENCE_REL,
   type CtsVtsWidenedReceipt,
+  WIDENED_DEFAULT_SSH_HOST,
   WIDENED_DOMAIN_DEFINITIONS,
   WIDENED_DOMAIN_IDS,
 } from "./verify-cts-vts-widened-domains.mts";
@@ -163,6 +164,13 @@ test("verifier rejects counting not-run checks, missing reasons and dry-run chec
 });
 
 test("receipt guard refuses physical serials, root shells and non-17 releases", () => {
+  assert.equal(WIDENED_DEFAULT_SSH_HOST, "gad@gad");
+  assertWidenedHostAndSerial("gad@gad", "127.0.0.1:6521");
+  assertWidenedHostAndSerial("gad", "127.0.0.1:6521");
+  for (const badHost of ["-oProxyCommand=id", "gad;id", "gad@gad id", "awai-vm-linux", "comet-7735hs"]) {
+    assert.throws(() => assertWidenedHostAndSerial(badHost, "127.0.0.1:6521"), (e: unknown) =>
+      e instanceof CtsVtsWidenedDomainError && e.code === "ERR_FORBIDDEN_PHYSICAL_HOST");
+  }
   assert.throws(() => assertWidenedHostAndSerial("gad", "adb-XYZ._adb-tls-connect._tcp"), (e: unknown) =>
     e instanceof CtsVtsWidenedDomainError && e.code === "ERR_FORBIDDEN_ADB_SERIAL");
   assert.throws(() => assertWidenedHostAndSerial("comet-7735hs", "127.0.0.1:6521"), (e: unknown) =>
