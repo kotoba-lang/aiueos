@@ -8,9 +8,17 @@ import {
   AIUEOS_SUBJECT_RECEIPT_SCHEMA,
   AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2,
   AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3,
+  AIUEOS_SUBJECT_RECEIPT_SCHEMA_V4,
   AIUEOS_SUBJECT_V3_NEGATIVE_SELF_CHECK_COUNT,
+  AIUEOS_SUBJECT_V4_NEGATIVE_SELF_CHECK_COUNT,
   DEFAULT_AIUEOS_SUBJECT_EVIDENCE_REL,
   DEFAULT_AIUEOS_SUBJECT_V3_EVIDENCE_REL,
+  DEFAULT_AIUEOS_SUBJECT_V4_EVIDENCE_REL,
+  DUAL_ISA_V4_EXPECTED_LIVE_CHECKS,
+  DUAL_ISA_V4_EXPECTED_MUTANTS,
+  DUAL_ISA_V4_EXPECTED_UNIT_TESTS,
+  DUAL_ISA_V4_KOTOBA_MAIN_COMMIT,
+  DUAL_ISA_V4_PINNED_AMU_REVISION,
   LEGACY_AIUEOS_SUBJECT_EVIDENCE_REL,
   evaluateAiueosSubject,
   evaluateKernelElfChecks,
@@ -90,7 +98,8 @@ test("M3 markers are observations only and a failed group is not observed", () =
 
 test("negative self-checks run", () => {
   assert.ok(AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT === 8);
-  assert.equal(runAiueosSubjectNegativeSelfChecks().length, AIUEOS_SUBJECT_V3_NEGATIVE_SELF_CHECK_COUNT);
+  assert.ok(AIUEOS_SUBJECT_V3_NEGATIVE_SELF_CHECK_COUNT === 10);
+  assert.equal(runAiueosSubjectNegativeSelfChecks().length, AIUEOS_SUBJECT_V4_NEGATIVE_SELF_CHECK_COUNT);
 });
 
 test("dry-run receipt verifies and counts nothing", () => {
@@ -238,5 +247,72 @@ test("committed live v3 receipt (2027-01-03) verifies cleanly with zero score in
   assert.throws(
     () => verifyAiueosSubjectReceipt(badHw as unknown as AiueosSubjectReceipt, { repoRoot: REPO_ROOT }),
     (e: { code?: string }) => e.code === "ERR_PHYSICAL_GATE_VIOLATION",
+  );
+});
+
+test("committed live v4 receipt (2027-01-03) verifies all 15-for-15 Dual-ISA slices with zero score inflation", () => {
+  const r = JSON.parse(readFileSync(resolve(REPO_ROOT, DEFAULT_AIUEOS_SUBJECT_V4_EVIDENCE_REL), "utf8")) as AiueosSubjectReceipt;
+  assert.equal(r.schema, AIUEOS_SUBJECT_RECEIPT_SCHEMA_V4);
+  const v = verifyAiueosSubjectReceipt(r, { repoRoot: REPO_ROOT, requireLiveExecution: true });
+  assert.deepEqual(v.checkCounts, { pass: 2, fail: 0, notRun: 58 });
+  assert.deepEqual(v.kernelLayerCheckCounts, { pass: 8, fail: 0, notRun: 0 });
+  assert.equal(r.physicalScorePct, 0);
+  assert.equal(r.strictHardwareVerified, false);
+  assert.equal(r.hardwareGateScore, 0);
+  assert.equal(r.hardwareDrivers, 15);
+  assert.equal(r.devicePassCounted, false);
+  assert.equal(r.shared6520Touched, false);
+  assert.equal(r.uefiAvb2Boot?.countedAsCtsVts, false);
+  assert.equal(r.dualIsaKernelSlices?.length, 15);
+  assert.ok(
+    r.dualIsaKernelSlices?.every(
+      (s) =>
+        s.auditErrors === 0 &&
+        s.countedAsCtsVts === false &&
+        s.physicalScorePct === 0 &&
+        s.strictHardwareVerified === false &&
+        s.hardwareGateScore === 0 &&
+        s.requiresOwnerPhysicalGate === true &&
+        s.unitTestsPassed === 3 &&
+        s.unitTestsFailed === 0,
+    ),
+  );
+  assert.equal(r.dualIsaKernelSummary?.kotobaMainCommit, DUAL_ISA_V4_KOTOBA_MAIN_COMMIT);
+  assert.equal(r.dualIsaKernelSummary?.pinnedAmuRevision, DUAL_ISA_V4_PINNED_AMU_REVISION);
+  assert.equal(r.dualIsaKernelSummary?.sliceCount, 15);
+  assert.equal(r.dualIsaKernelSummary?.totalLiveChecks, DUAL_ISA_V4_EXPECTED_LIVE_CHECKS);
+  assert.equal(r.dualIsaKernelSummary?.totalMutantsKilled, DUAL_ISA_V4_EXPECTED_MUTANTS);
+  assert.equal(r.dualIsaKernelSummary?.totalMutantsSurvived, 0);
+  assert.equal(r.dualIsaKernelSummary?.totalAuditErrors, 0);
+  assert.equal(r.dualIsaKernelSummary?.totalUnitTestsPassed, DUAL_ISA_V4_EXPECTED_UNIT_TESTS);
+  assert.equal(r.dualIsaKernelSummary?.totalUnitTestsFailed, 0);
+  assert.equal(r.dualIsaKernelSummary?.countedAsCtsVts, false);
+
+  const dropSlice = structuredClone(r);
+  dropSlice.dualIsaKernelSlices!.pop();
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(dropSlice), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_RECEIPT_BINDING_MISMATCH",
+  );
+
+  const badSummary = structuredClone(r);
+  badSummary.dualIsaKernelSummary!.totalLiveChecks += 1;
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(badSummary), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_RECEIPT_BINDING_MISMATCH",
+  );
+
+  const inflateSummary = structuredClone(r);
+  (inflateSummary.dualIsaKernelSummary as unknown as Record<string, unknown>).physicalScorePct = 1;
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(inflateSummary), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_PHYSICAL_GATE_VIOLATION",
+  );
+
+  const badV3Bind = structuredClone(r);
+  badV3Bind.v3BaselineReceiptCid = "bafyreibad";
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(badV3Bind), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_RECEIPT_BINDING_MISMATCH",
   );
 });
