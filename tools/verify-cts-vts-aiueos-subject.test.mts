@@ -7,7 +7,10 @@ import {
   AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT,
   AIUEOS_SUBJECT_RECEIPT_SCHEMA,
   AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2,
+  AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3,
+  AIUEOS_SUBJECT_V3_NEGATIVE_SELF_CHECK_COUNT,
   DEFAULT_AIUEOS_SUBJECT_EVIDENCE_REL,
+  DEFAULT_AIUEOS_SUBJECT_V3_EVIDENCE_REL,
   LEGACY_AIUEOS_SUBJECT_EVIDENCE_REL,
   evaluateAiueosSubject,
   evaluateKernelElfChecks,
@@ -86,7 +89,8 @@ test("M3 markers are observations only and a failed group is not observed", () =
 });
 
 test("negative self-checks run", () => {
-  assert.equal(runAiueosSubjectNegativeSelfChecks().length, AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT);
+  assert.ok(AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT === 8);
+  assert.equal(runAiueosSubjectNegativeSelfChecks().length, AIUEOS_SUBJECT_V3_NEGATIVE_SELF_CHECK_COUNT);
 });
 
 test("dry-run receipt verifies and counts nothing", () => {
@@ -187,6 +191,52 @@ test("tampering with a result, the ELF headers, PVH note, TCB audit, countedAsCt
   physical.devicePassCounted = true;
   assert.throws(
     () => verifyAiueosSubjectReceipt(physical as unknown as AiueosSubjectReceipt, { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_PHYSICAL_GATE_VIOLATION",
+  );
+});
+
+test("committed live v3 receipt (2027-01-03) verifies cleanly with zero score inflation", () => {
+  const r = JSON.parse(readFileSync(resolve(REPO_ROOT, DEFAULT_AIUEOS_SUBJECT_V3_EVIDENCE_REL), "utf8")) as AiueosSubjectReceipt;
+  assert.equal(r.schema, AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3);
+  const v = verifyAiueosSubjectReceipt(r, { repoRoot: REPO_ROOT, requireLiveExecution: true });
+  assert.deepEqual(v.checkCounts, { pass: 2, fail: 0, notRun: 58 });
+  assert.deepEqual(v.kernelLayerCheckCounts, { pass: 8, fail: 0, notRun: 0 });
+  assert.equal(r.physicalScorePct, 0);
+  assert.equal(r.strictHardwareVerified, false);
+  assert.equal(r.hardwareGateScore, 0);
+  assert.equal(r.hardwareDrivers, 15);
+  assert.equal(r.devicePassCounted, false);
+  assert.equal(r.shared6520Touched, false);
+  assert.equal(r.uefiAvb2Boot?.countedAsCtsVts, false);
+  assert.equal(r.uefiAvb2Boot?.amuRevision, "e3e1efb131933319f7e39ceef1ccffb9cd984004");
+  assert.equal(r.dualIsaKernelSlices?.length, 10);
+  assert.ok(r.dualIsaKernelSlices?.every((s) => s.auditErrors === 0 && s.countedAsCtsVts === false && s.physicalScorePct === 0));
+
+  const inflateUefi = structuredClone(r);
+  (inflateUefi.uefiAvb2Boot as unknown as Record<string, unknown>).countedAsCtsVts = true;
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(inflateUefi), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_PHYSICAL_GATE_VIOLATION",
+  );
+
+  const inflateSlice = structuredClone(r);
+  (inflateSlice.dualIsaKernelSlices![0] as unknown as Record<string, unknown>).physicalScorePct = 1;
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(inflateSlice), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_PHYSICAL_GATE_VIOLATION",
+  );
+
+  const dropSlice = structuredClone(r);
+  dropSlice.dualIsaKernelSlices!.pop();
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(sealAiueosSubjectPayload(dropSlice), { repoRoot: REPO_ROOT }),
+    (e: { code?: string }) => e.code === "ERR_RECEIPT_BINDING_MISMATCH",
+  );
+
+  const badHw = structuredClone(r) as unknown as Record<string, unknown>;
+  badHw.hardwareGateScore = 1;
+  assert.throws(
+    () => verifyAiueosSubjectReceipt(badHw as unknown as AiueosSubjectReceipt, { repoRoot: REPO_ROOT }),
     (e: { code?: string }) => e.code === "ERR_PHYSICAL_GATE_VIOLATION",
   );
 });

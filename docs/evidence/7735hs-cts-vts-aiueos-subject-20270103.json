@@ -1,0 +1,1124 @@
+{
+  "receiptCid": "bafyreiaoh7o3isr6rf3nfmlktxzxqmkjhuqimjoekb5ffoqozjjy3zmloe",
+  "receiptCidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "dagCborSha256": "0e3fddb44a3e8976d2b16a9df37831493d208625c4507a52ba0eca538de58b71",
+  "dagCborByteLength": 30031,
+  "schema": "aiueos.7735hs-cts-vts-aiueos-subject-receipt.v3",
+  "cidType": ":cid/p5-7735hs-cts-vts-oracle-receipt",
+  "gateId": "K",
+  "subject": "aiueos",
+  "mode": "live-gad-kvm",
+  "evidenceLevel": "kvm",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "devicePassCounted": false,
+  "requiresOwnerPhysicalGate": true,
+  "nonDestructiveReadOnly": true,
+  "noDeviceFlashed": true,
+  "shared6520Touched": false,
+  "handanTocScope": "codex:KOTOBA-1045",
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1052",
+    "KOTOBA-296"
+  ],
+  "baselineGateKReceiptCid": "bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi",
+  "kernelBoot": {
+    "host": "gad",
+    "accel": "kvm",
+    "hypervisorCommand": "qemu-system-x86_64 -enable-kvm -machine q35,accel=kvm -cpu host -m 128M -kernel KERNEL_M3_7735HS.ELF -device isa-debug-exit,iobase=0xf4,iosize=0x04 -device e1000e,netdev=n0,mac=52:54:00:4b:4f:54 -netdev user,id=n0,restrict=on -display none -serial file:serial.log -monitor none -no-reboot",
+    "kotobaRepoCommit": "17bf58079c52e57b785ab53592060391fbab3ad8",
+    "kernelPath": "lib/kotoba.aiueos/os/aiueos/m3-zygote-art-kernel-link",
+    "kernelBytes": 1422344,
+    "kernelSha256": "7a333499d4a0888d7e9c82355fa9f1bb2cc83dadf1bd57669adb606093a2ef7f",
+    "kotobaTextBytes": 333740,
+    "kotobaTextSharePct": 99.93,
+    "pureKotobaObjects": 17,
+    "exports": 133,
+    "qemuExitCode": 85,
+    "serialLog": "AIUEOS_M3_7735HS_BOOT hw_wx=4k_wp_nxe objects=17 exports=133\r\nAIUEOS_M3_M2_HW_OK exports=32\r\nAIUEOS_M3_M2_AOSP_OK exports=32\r\nAIUEOS_M3_BIONIC_ZYGOTE_OK exports=7\r\nAIUEOS_M3_DEX_ART_VM_OK exports=8\r\nAIUEOS_M3_APK_INSTALLER_OK exports=6\r\nAIUEOS_M3_TREBLE_HAL_OK exports=8\r\nAIUEOS_M3_SYSTEM_SERVER_OK exports=8\r\nAIUEOS_M3_SF_LINEAGE_MEIJI_OK exports=8\r\nAIUEOS_M3_O1_BOUNDARY_OK exports=24\r\nAIUEOS_M3_PMM_VMM_CF_OK exports=6\r\nAIUEOS_M3_PMM_VMM_LIVE_OK exports=8\r\nAIUEOS_M3_SMP_SYSCALL_OK exports=8\r\nAIUEOS_M3_BINDER_ASHMEM_OK exports=8\r\nAIUEOS_M3_SELINUX_KEYMINT_OK exports=8\r\nAIUEOS_M3_VFS_PROC_SYS_DEV_OK exports=8\r\nAIUEOS_M3_INIT_NETSTACK_OK exports=8\r\nAIUEOS_M3_BIONIC_LINKER_OK exports=8\r\nAIUEOS_M3_ZYGOTE_ART_APK_OK exports=8\r\nAIUEOS_M3_TREBLE_HAL_LIVE_OK exports=8\r\nAIUEOS_M3_SYSTEM_SERVER_LIVE_OK exports=8\r\nAIUEOS_M3_WEBVIEW_LIVE_OK exports=8\r\nAIUEOS_M3_AWAI_APPS_LIVE_OK exports=8\r\nAIUEOS_M3_EXT_NATIVE_LIBS_LIVE_OK exports=8\r\nAIUEOS_M3_E1000E_DRIVER_OK mac=92699537462354 peer=2207613867346\r\nAIUEOS_M3_KERNEL_CODEGEN_OK\r\nAIUEOS_M3_AVB2_AB_OK\r\nAIUEOS_M3_7735HS_PASS objects=17 exports=133 checks=907\r\n",
+    "elfHeaderAndPhdrsHex": "7f454c4602010100000000000000000002003e00010000000000100000000000400000000000000008b2150000000000000000004000380004004000080007000100000005000000001000000000000000001000000000000000100000000000071e150000000000071e150000000000001000000000000001000000040000000030150000000000002025000000000000202500000000001400000000000000140000000000000000100000000000000100000006000000004015000000000000302500000000000030250000000000c015000000000000003b03000000000000100000000000000400000004000000003015000000000000202500000000000020250000000000140000000000000014000000000000000400000000000000",
+    "pvhNoteBytesHex": "04000000040000001200000058656e0000001000",
+    "tcbAudit": {
+      "harnessCLines": 0,
+      "entryAsmCodeLines": 214,
+      "maxEntryAsmCodeLines": 220,
+      "duplicateGlobals": 0,
+      "missingExports": 0,
+      "harnessObjectCount": 52,
+      "driverObjectNames": [
+        "o1_avb2_ab_live",
+        "o1_avb_rsa2048",
+        "o1_awai_apps_live",
+        "o1_binder_ashmem_live",
+        "o1_bionic_linker_live",
+        "o1_e1000e_driver",
+        "o1_ext_native_libs_live",
+        "o1_init_netstack_live",
+        "o1_kernel_codegen",
+        "o1_pmm_vmm_cfree",
+        "o1_pmm_vmm_live",
+        "o1_selinux_keymint_live",
+        "o1_smp_sched_live",
+        "o1_system_server_live",
+        "o1_treble_hal_live",
+        "o1_vfs_proc_sys_dev_live",
+        "o1_webview_live",
+        "o1_zygote_art_apk_live"
+      ],
+      "o1ModuleExports": {
+        "o1_pmm_vmm_pt_wx": [
+          "o1-pte-pack",
+          "o1-pte-verify-wx",
+          "o1-pt-walk-admit",
+          "o1-pmm-vmm-map-step",
+          "o1-pmm-vmm-mprotect-wx",
+          "o1-pmm-cow-fault-step",
+          "o1-vmm-guard-unmap-check",
+          "o1-mm-boundary-selftest"
+        ],
+        "o1_smp_irq_sched": [
+          "o1-irq-pack-state",
+          "o1-irq-dispatch-step",
+          "o1-timer-preempt-tick",
+          "o1-smp-ipi-route",
+          "o1-sched-context-switch",
+          "o1-smp-runqueue-pick",
+          "o1-sched-affinity-migrate",
+          "o1-smp-boundary-selftest"
+        ],
+        "o1_gki_binder_grant_dispatch": [
+          "o1-gki-dispatch",
+          "o1-binder-grant-dispatch",
+          "o1-ashmem-grant-gate",
+          "o1-keymint-slot-dispatch",
+          "o1-oac-stage-verdict",
+          "o1-k296-ceiling-gate",
+          "o1-grant-default-deny",
+          "o1-dispatch-boundary-selftest"
+        ],
+        "o1_pmm_vmm_cfree": [
+          "o1_vma_pack",
+          "o1_vma_admit_map",
+          "o1_vma_admit_fault",
+          "o1_vma_admit_mprotect",
+          "o1_vma_admit_unmap",
+          "o1_pmm_vmm_cfree_selftest"
+        ]
+      },
+      "noNicControlTrapped": true,
+      "amuCompilerSha256": "c27b38b266411aaacd5d8c07212f12c404ca999707f9cbd5887412be38611ce1"
+    }
+  },
+  "domains": [
+    {
+      "domainId": "K1",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 4
+      },
+      "checks": [
+        {
+          "checkId": "k1-binder-required-services",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k1-selinux-enforcing",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k1-shell-security-context",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k1-kotoba-grant-default-deny",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K2",
+      "status": "pass",
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "notRun": 4
+      },
+      "checks": [
+        {
+          "checkId": "k2-elf64-header",
+          "result": "pass",
+          "expected": "ELF64 LSB x86_64 ET_EXEC/ET_DYN with a valid program header table",
+          "observed": "class=2 data=1 type=2 machine=62 phnum=4",
+          "reason": null
+        },
+        {
+          "checkId": "k2-elf64-wx-load-segments",
+          "result": "pass",
+          "expected": "no PT_LOAD segment both writable and executable",
+          "observed": "3 PT_LOAD, 0 W+X",
+          "reason": null
+        },
+        {
+          "checkId": "k2-elf64-non-exec-stack",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel image has no PT_GNU_STACK header; its stack is mapped by the boot page tables, not by a loader that reads PT_GNU_STACK."
+        },
+        {
+          "checkId": "k2-elf64-gnu-relro",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "PT_GNU_RELRO protects relocations a dynamic loader writes; the freestanding AIUEOS kernel image is statically linked and has no dynamic loader."
+        },
+        {
+          "checkId": "k2-libc-pt-tls",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "PT_TLS is a Bionic libc requirement; the freestanding AIUEOS kernel image has no libc and no thread-local storage."
+        },
+        {
+          "checkId": "k2-linker-namespaces-isolated",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Bionic linker or /linkerconfig namespaces yet."
+        }
+      ]
+    },
+    {
+      "domainId": "K3",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 4
+      },
+      "checks": [
+        {
+          "checkId": "k3-zygote64-system-server",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k3-dalvikvm64-version",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k3-dex-035-parity",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k3-apk-v2-v3-signing",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K4",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 8
+      },
+      "checks": [
+        {
+          "checkId": "k4-sf-hwc-display-0",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-display-size-density",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-webview-provider-current",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-webview-major-157",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-webview-provider-healthy",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no SurfaceFlinger, window manager or WebView provider yet."
+        },
+        {
+          "checkId": "k4-green-cross-main-table",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel brings up no network interface or routing table yet; there are no routes to inspect."
+        },
+        {
+          "checkId": "k4-green-cross-all-tables",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel brings up no network interface or routing table yet; there are no routes to inspect."
+        },
+        {
+          "checkId": "k4-green-cross-connectivity-per-network",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS kernel brings up no network interface or routing table yet; there are no routes to inspect."
+        }
+      ]
+    },
+    {
+      "domainId": "K5",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 10
+      },
+      "checks": [
+        {
+          "checkId": "k5-gki-kmi-release",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-syscall-abi-machine",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-mmap-min-addr",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-aslr-full",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-kptr-restrict",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-vfs-required-filesystems",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-root-erofs-ro",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-data-nosuid-nodev",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-proc-hidepid",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k5-init-core-services-running",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K6",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 6
+      },
+      "checks": [
+        {
+          "checkId": "k6-vintf-device-manifest-target-level",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-vintf-manifest-fragments",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-framework-matrix-for-target-level",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-aidl-hal-instance-count",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-graphics-composer-audio-hal",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k6-connectivity-sensors-power-hal",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K7",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 7
+      },
+      "checks": [
+        {
+          "checkId": "k7-ams-persistent-system-process",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-wms-default-display",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-pms-system-packages",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-sdk-level",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-power-manager-awake",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-lineage-sdk-version",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k7-lineage-platform-packages",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    },
+    {
+      "domainId": "K8",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 9
+      },
+      "checks": [
+        {
+          "checkId": "k8-ab-slot-suffix",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-ab-update",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-virtual-ab",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-boot-control-hal",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k8-vbmeta-digest-sha256",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-avb-version-1x",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-verified-boot-state-consistency",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-dm-verity-enforcing",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        },
+        {
+          "checkId": "k8-locked-green-boot",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "The AIUEOS boot path does not load or verify a vbmeta image yet; its AVB code runs only on synthetic vectors."
+        }
+      ]
+    },
+    {
+      "domainId": "K9",
+      "status": "not-run",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "notRun": 6
+      },
+      "checks": [
+        {
+          "checkId": "k9-keystore2-keymint-stack",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-file-based-encryption",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-data-inlinecrypt",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-dmabuf-system-heap",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-ashmem-device",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        },
+        {
+          "checkId": "k9-hardware-tee-key-custody",
+          "result": "not-run",
+          "expected": "Gate K expectation",
+          "observed": "not observable on AIUEOS",
+          "reason": "AIUEOS has no Android userspace yet (no adb shell, getprop, service manager, init services or app processes); the check has nothing to read on AIUEOS."
+        }
+      ]
+    }
+  ],
+  "checkCounts": {
+    "pass": 2,
+    "fail": 0,
+    "notRun": 58
+  },
+  "kernelPolicyObservations": [
+    {
+      "marker": "AIUEOS_M3_M2_HW_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_M2_AOSP_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_BIONIC_ZYGOTE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_DEX_ART_VM_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_APK_INSTALLER_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_TREBLE_HAL_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_SYSTEM_SERVER_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_SF_LINEAGE_MEIJI_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_O1_BOUNDARY_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_PMM_VMM_CF_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_PMM_VMM_LIVE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_SMP_SYSCALL_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_BINDER_ASHMEM_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_SELINUX_KEYMINT_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_VFS_PROC_SYS_DEV_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_INIT_NETSTACK_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_BIONIC_LINKER_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_ZYGOTE_ART_APK_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_TREBLE_HAL_LIVE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_SYSTEM_SERVER_LIVE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_WEBVIEW_LIVE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_AWAI_APPS_LIVE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_EXT_NATIVE_LIBS_LIVE_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_E1000E_DRIVER_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_KERNEL_CODEGEN_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_AVB2_AB_OK",
+      "observed": true,
+      "countedAsCtsVts": false
+    },
+    {
+      "marker": "AIUEOS_M3_7735HS_PASS",
+      "observed": true,
+      "countedAsCtsVts": false
+    }
+  ],
+  "negativeSelfChecks": {
+    "allPassed": true,
+    "count": 10,
+    "checks": [
+      {
+        "checkId": "asneg-01-rwx-load-segment",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-02-non-elf-image",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-03-not-run-counted-as-pass",
+        "expected": "ERR_WIDENED_COUNT_INFLATION",
+        "actual": "ERR_WIDENED_COUNT_INFLATION",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-04-m3-group-fail-not-observed",
+        "expected": "observed=false",
+        "actual": "observed=false",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-05-pt-load-unaligned-or-above-2mib",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-06-invalid-pvh-note-type",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-07-nonzero-c-tcb-or-missing-o1-export",
+        "expected": "fail",
+        "actual": "fail",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-08-kernel-layer-cannot-inflate-cts-vts",
+        "expected": "countedAsCtsVts=false",
+        "actual": "countedAsCtsVts=false",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-09-v3-pt-load-above-4mib",
+        "expected": "pass<=4MiB,fail>4MiB",
+        "actual": "pass<=4MiB,fail>4MiB",
+        "passed": true
+      },
+      {
+        "checkId": "asneg-10-v3-uefi-or-slice-cannot-inflate-cts-vts",
+        "expected": "ERR_PHYSICAL_GATE_VIOLATION",
+        "actual": "ERR_PHYSICAL_GATE_VIOLATION",
+        "passed": true
+      }
+    ]
+  },
+  "note": "Gate K K1-K9 asked of AIUEOS itself: KERNEL_M3_7735HS.ELF (kotoba 17bf58079c52e57b785ab53592060391fbab3ad8, sha256 7a333499d4a0888d7e9c82355fa9f1bb2cc83dadf1bd57669adb606093a2ef7f, 17 pure-Kotoba objects) booted on an isolated gad KVM, exit 85. CTS/VTS checks 2 pass / 0 fail / 58 not-run (K1 not-run 0/0/4, K2 pass 2/0/4, K3 not-run 0/0/4, K4 not-run 0/0/8, K5 not-run 0/0/10, K6 not-run 0/0/6, K7 not-run 0/0/7, K8 not-run 0/0/9, K9 not-run 0/0/6); not-run is never counted. Separated kernel-layer sub-checks (countedAsCtsVts=false): 8 pass / 0 fail / 0 not-run. Separated UEFI PE32+/AVB2/AB live OVMF 2024.02 KVM (amu e3e1efb1, 3 pass / 0 fail) and 10/10 zero-.bss Dual-ISA Ring-0 kernel slice audits (countedAsCtsVts=false). The M3 self-check markers are boot observations on synthetic vectors and never count as CTS/VTS. KOTOBA-296: physicalScorePct=0, strictHardwareVerified=false, hardwareGateScore=0, hardwareDrivers=15, devicePassCounted=false, requiresOwnerPhysicalGate=true.",
+  "kernelLayerChecks": [
+    {
+      "checkId": "kl-01-elf64-x86-64-et-exec",
+      "result": "pass",
+      "expected": "ELF64 LE ET_EXEC(2) EM_X86_64(62) entry in [0x100000, 0x200000)",
+      "observed": "type=2 machine=62 entry=0x100000",
+      "reason": null,
+      "countedAsCtsVts": false
+    },
+    {
+      "checkId": "kl-02-pt-load-4k-aligned-and-disjoint",
+      "result": "pass",
+      "expected": "all PT_LOAD 4 KiB aligned, align>=4096, memsz>=filesz, disjoint, no W+X",
+      "observed": "3 PT_LOAD 4 KiB aligned, disjoint, W^X clean",
+      "reason": null,
+      "countedAsCtsVts": false
+    },
+    {
+      "checkId": "kl-03-pt-load-wx-partition-rx-ro-rw",
+      "result": "pass",
+      "expected": "distinct R|X(5), R(4), R|W(6) PT_LOAD segments inside [0x100000, 0x400000]",
+      "observed": "rx=true ro=true rw=true in[0x100000,0x400000]=true",
+      "reason": null,
+      "countedAsCtsVts": false
+    },
+    {
+      "checkId": "kl-04-pvh-xen-phys32-entry-note",
+      "result": "pass",
+      "expected": "PT_NOTE holds Xen PVH note (namesz=4, descsz=4, type=18, 'Xen\\0', desc===e_entry)",
+      "observed": "namesz=4 descsz=4 type=18 name=\"Xen\\u0000\" desc=0x100000 entry=0x100000",
+      "reason": null,
+      "countedAsCtsVts": false
+    },
+    {
+      "checkId": "kl-05-no-dynamic-or-interp-freestanding",
+      "result": "pass",
+      "expected": "zero PT_DYNAMIC(2) and zero PT_INTERP(3) program headers",
+      "observed": "PT_DYNAMIC=0 PT_INTERP=0",
+      "reason": null,
+      "countedAsCtsVts": false
+    },
+    {
+      "checkId": "kl-06-c-free-tcb-purity-and-kotoba-share",
+      "result": "pass",
+      "expected": "C lines=0, entryAsm<=max, dupes=0, missing=0, objects>=17, exports>=133, Kotoba share>=95%",
+      "observed": "cLines=0 entryAsm=214/220 dupes=0 missing=0 objects=17 exports=133 share=99.93%",
+      "reason": null,
+      "countedAsCtsVts": false
+    },
+    {
+      "checkId": "kl-07-o1-boundary-modules-and-exports",
+      "result": "pass",
+      "expected": "O1 boundary + o1_pmm_vmm_cfree modules present with required W^X/grant exports",
+      "observed": "modules=4/4 requiredExports=6/6",
+      "reason": null,
+      "countedAsCtsVts": false
+    },
+    {
+      "checkId": "kl-08-hw-wx-and-grant-policy-boot-invariants",
+      "result": "pass",
+      "expected": "exit=85, hw_wx=4k_wp_nxe + all 26 M3 v3 markers + PASS, zero FAIL/MISMATCH/EXCEPTION, no-NIC trapped",
+      "observed": "exit=85 hwWx=true missingMarkers=[] badTokens=[] noNicTrapped=true",
+      "reason": null,
+      "countedAsCtsVts": false
+    }
+  ],
+  "kernelLayerCheckCounts": {
+    "pass": 8,
+    "fail": 0,
+    "notRun": 0
+  },
+  "hardwareGateScore": 0,
+  "hardwareDrivers": 15,
+  "uefiAvb2Boot": {
+    "host": "gad",
+    "accel": "kvm",
+    "kotobaRepoCommit": "17bf58079c52e57b785ab53592060391fbab3ad8",
+    "amuRevision": "e3e1efb131933319f7e39ceef1ccffb9cd984004",
+    "efiBytes": 422912,
+    "efiSha256": "e931cd942c64520fb146191953338bfbf1de55e6dc746e6958d1e67572570a61",
+    "testsPassed": 3,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "prRefs": [
+      1542,
+      1544,
+      1548,
+      1549,
+      1550,
+      1557,
+      1559
+    ],
+    "countedAsCtsVts": false,
+    "physicalScorePct": 0,
+    "strictHardwareVerified": false,
+    "hardwareGateScore": 0,
+    "requiresOwnerPhysicalGate": true
+  },
+  "dualIsaKernelSlices": [
+    {
+      "moduleName": "o1_pmm_vmm_paging",
+      "prNumber": 1558,
+      "mergeCommitSha": "3b9d850e9e341a127c685297c9f56718a117b182",
+      "sourceSha256": "f281e3acd39f72c391d43153fa0db49e7f3dc92d3425e96213333d85a80c398e",
+      "sourceLines": 655,
+      "harnessLines": 259,
+      "exportCount": 8,
+      "mutantCount": 12,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_selinux_keymint_crypto",
+      "prNumber": 1561,
+      "mergeCommitSha": "205bee1e1e335a4525ab0501cdddcffff6ff96ba",
+      "sourceSha256": "b2af31b97e9fcff7773b37152e67f303fbf4aa923c8ae041d36dc23d347a30d0",
+      "sourceLines": 672,
+      "harnessLines": 261,
+      "exportCount": 8,
+      "mutantCount": 14,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_smp_sched_kernel",
+      "prNumber": 1562,
+      "mergeCommitSha": "62d967e44243d2c368cfa2659dc4c22095dc426a",
+      "sourceSha256": "4d38e808c2d1c9e2efdb9e50d6c0776713afc0ad39cde3a43b7f0137e250afd1",
+      "sourceLines": 579,
+      "harnessLines": 247,
+      "exportCount": 8,
+      "mutantCount": 15,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_treble_hal_kernel",
+      "prNumber": 1563,
+      "mergeCommitSha": "4afa0a638f591af382d6b1fbdee820522e9e4c65",
+      "sourceSha256": "48a3fc3945ec1cc0d358ccf5d56cb55b43b0cbce221b820cfe77150775e356ea",
+      "sourceLines": 672,
+      "harnessLines": 287,
+      "exportCount": 8,
+      "mutantCount": 17,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_system_server_kernel",
+      "prNumber": 1564,
+      "mergeCommitSha": "8e6f3ff6d7a4769f32439de8010cec20a5223ade",
+      "sourceSha256": "2c6a26858d43129549b49c9d35b99d80a2f58039ecb655a263ab0005ad0cfa85",
+      "sourceLines": 656,
+      "harnessLines": 294,
+      "exportCount": 8,
+      "mutantCount": 21,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_vfs_proc_sys_dev_kernel",
+      "prNumber": 1565,
+      "mergeCommitSha": "7076bf8e506827e33af310f9abf461c114344e26",
+      "sourceSha256": "34e449a7b360875abadf1252111f9e2f1fe29f82509c7f497e639c79ad337e0f",
+      "sourceLines": 694,
+      "harnessLines": 330,
+      "exportCount": 8,
+      "mutantCount": 18,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_bionic_linker_kernel",
+      "prNumber": 1566,
+      "mergeCommitSha": "cd0d8e4f7b021010752363b2db52a9ea1b46a20c",
+      "sourceSha256": "be2e84d5f26a2ee094451112b6407e291b0e60f7d8133dae9fab8ee4200e3e2c",
+      "sourceLines": 656,
+      "harnessLines": 287,
+      "exportCount": 8,
+      "mutantCount": 20,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_zygote_art_apk_kernel",
+      "prNumber": 1567,
+      "mergeCommitSha": "3907d5099b2cb4ca929dd81d88098f83d40ff0cb",
+      "sourceSha256": "3336b4f09b749d41c42a3c5083b3129c1e97367cf37937b94c192424500f6ed2",
+      "sourceLines": 692,
+      "harnessLines": 329,
+      "exportCount": 8,
+      "mutantCount": 22,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_init_netstack_kernel",
+      "prNumber": 1568,
+      "mergeCommitSha": "56cd7348077bedac58828c28eeb83b1659de5776",
+      "sourceSha256": "fcdfd53587980c164dfd3d9c05eb6beb0e997de91ecdf3b2998d26c0a76f11d6",
+      "sourceLines": 574,
+      "harnessLines": 264,
+      "exportCount": 8,
+      "mutantCount": 20,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    },
+    {
+      "moduleName": "o1_binder_ashmem_kernel",
+      "prNumber": 1569,
+      "mergeCommitSha": "17bf58079c52e57b785ab53592060391fbab3ad8",
+      "sourceSha256": "c6491592733ba67c2ef5e694a17c36de292e8de17d32b987404a46a3aefebf92",
+      "sourceLines": 604,
+      "harnessLines": 249,
+      "exportCount": 8,
+      "mutantCount": 22,
+      "auditErrors": 0,
+      "unitTestsPassed": 3,
+      "unitTestsFailed": 0,
+      "countedAsCtsVts": false,
+      "physicalScorePct": 0,
+      "strictHardwareVerified": false,
+      "hardwareGateScore": 0,
+      "requiresOwnerPhysicalGate": true
+    }
+  ]
+}
