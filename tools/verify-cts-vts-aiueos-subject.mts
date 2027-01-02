@@ -42,13 +42,20 @@ import {
 
 export const AIUEOS_SUBJECT_RECEIPT_SCHEMA = "aiueos.7735hs-cts-vts-aiueos-subject-receipt.v1" as const;
 export const AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2 = "aiueos.7735hs-cts-vts-aiueos-subject-receipt.v2" as const;
+export const AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3 = "aiueos.7735hs-cts-vts-aiueos-subject-receipt.v3" as const;
 export const AIUEOS_SUBJECT_RECEIPT_CID_TYPE = ":cid/p5-7735hs-cts-vts-oracle-receipt" as const;
 export const DEFAULT_AIUEOS_SUBJECT_EVIDENCE_REL =
   "docs/evidence/7735hs-cts-vts-aiueos-subject-20261229.json" as const;
+export const DEFAULT_AIUEOS_SUBJECT_V3_EVIDENCE_REL =
+  "docs/evidence/7735hs-cts-vts-aiueos-subject-20270103.json" as const;
 export const LEGACY_AIUEOS_SUBJECT_EVIDENCE_REL =
   "docs/evidence/7735hs-cts-vts-aiueos-subject-20261218.json" as const;
 export const AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT = 8;
+export const AIUEOS_SUBJECT_V3_NEGATIVE_SELF_CHECK_COUNT = 10;
 export const AIUEOS_SUBJECT_V1_NEGATIVE_SELF_CHECK_COUNT = 4;
+
+export const M3_V2_MAX_BSS_END = 0x200000n;
+export const M3_V3_MAX_BSS_END = 0x400000n;
 
 // Markers the M3 harness prints on COM1 for each passing self-check group.
 export const M3_GROUP_MARKERS = [
@@ -68,8 +75,42 @@ export const M3_V2_GROUP_MARKERS = [
   "AIUEOS_M3_E1000E_DRIVER_OK",
   "AIUEOS_M3_PMM_VMM_CF_OK",
 ] as const;
+export const M3_V3_GROUP_MARKERS = [
+  ...M3_GROUP_MARKERS,
+  "AIUEOS_M3_PMM_VMM_CF_OK",
+  "AIUEOS_M3_PMM_VMM_LIVE_OK",
+  "AIUEOS_M3_SMP_SYSCALL_OK",
+  "AIUEOS_M3_BINDER_ASHMEM_OK",
+  "AIUEOS_M3_SELINUX_KEYMINT_OK",
+  "AIUEOS_M3_VFS_PROC_SYS_DEV_OK",
+  "AIUEOS_M3_INIT_NETSTACK_OK",
+  "AIUEOS_M3_BIONIC_LINKER_OK",
+  "AIUEOS_M3_ZYGOTE_ART_APK_OK",
+  "AIUEOS_M3_TREBLE_HAL_LIVE_OK",
+  "AIUEOS_M3_SYSTEM_SERVER_LIVE_OK",
+  "AIUEOS_M3_WEBVIEW_LIVE_OK",
+  "AIUEOS_M3_AWAI_APPS_LIVE_OK",
+  "AIUEOS_M3_EXT_NATIVE_LIBS_LIVE_OK",
+  "AIUEOS_M3_E1000E_DRIVER_OK",
+  "AIUEOS_M3_KERNEL_CODEGEN_OK",
+  "AIUEOS_M3_AVB2_AB_OK",
+] as const;
 export const M3_PASS_MARKER = "AIUEOS_M3_7735HS_PASS";
 export const M3_PASS_EXIT_CODE = 85; // isa-debug-exit (0x2a << 1) | 1
+
+export const UEFI_AVB2_PR_REFS = [1542, 1544, 1548, 1549, 1550, 1557, 1559] as const;
+export const DUAL_ISA_KERNEL_SLICE_NAMES = [
+  "o1_pmm_vmm_paging",
+  "o1_selinux_keymint_crypto",
+  "o1_smp_sched_kernel",
+  "o1_treble_hal_kernel",
+  "o1_system_server_kernel",
+  "o1_vfs_proc_sys_dev_kernel",
+  "o1_bionic_linker_kernel",
+  "o1_zygote_art_apk_kernel",
+  "o1_init_netstack_kernel",
+  "o1_binder_ashmem_kernel",
+] as const;
 
 const REQUIRED_O1_MODULES = [
   "o1_pmm_vmm_pt_wx",
@@ -163,8 +204,48 @@ export interface KernelPolicyObservation {
   countedAsCtsVts: false;
 }
 
+export interface UefiAvb2BootEvidence {
+  host: "gad";
+  accel: "kvm";
+  kotobaRepoCommit: string;
+  amuRevision: string;
+  efiBytes: number;
+  efiSha256: string;
+  testsPassed: number;
+  testsFailed: number;
+  testsSkipped: number;
+  prRefs: number[];
+  countedAsCtsVts: false;
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  hardwareGateScore: 0;
+  requiresOwnerPhysicalGate: true;
+}
+
+export interface DualIsaKernelSliceEvidence {
+  moduleName: string;
+  prNumber: number;
+  mergeCommitSha: string;
+  sourceSha256: string;
+  sourceLines: number;
+  harnessLines: number;
+  exportCount: number;
+  mutantCount: number;
+  auditErrors: number;
+  unitTestsPassed: number;
+  unitTestsFailed: number;
+  countedAsCtsVts: false;
+  physicalScorePct: 0;
+  strictHardwareVerified: false;
+  hardwareGateScore: 0;
+  requiresOwnerPhysicalGate: true;
+}
+
 export interface AiueosSubjectPayload {
-  schema: typeof AIUEOS_SUBJECT_RECEIPT_SCHEMA | typeof AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2;
+  schema:
+    | typeof AIUEOS_SUBJECT_RECEIPT_SCHEMA
+    | typeof AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2
+    | typeof AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3;
   cidType: typeof AIUEOS_SUBJECT_RECEIPT_CID_TYPE;
   gateId: "K";
   subject: "aiueos";
@@ -178,6 +259,8 @@ export interface AiueosSubjectPayload {
   nonDestructiveReadOnly: true;
   noDeviceFlashed: true;
   shared6520Touched: false;
+  hardwareGateScore?: 0;
+  hardwareDrivers?: 15;
   handanTocScope: "codex:KOTOBA-1045";
   linearRefs: string[];
   baselineGateKReceiptCid: string;
@@ -186,6 +269,8 @@ export interface AiueosSubjectPayload {
   checkCounts: WidenedCheckCounts;
   kernelLayerChecks?: KernelLayerCheck[];
   kernelLayerCheckCounts?: WidenedCheckCounts;
+  uefiAvb2Boot?: UefiAvb2BootEvidence;
+  dualIsaKernelSlices?: DualIsaKernelSliceEvidence[];
   kernelPolicyObservations: KernelPolicyObservation[];
   negativeSelfChecks: { allPassed: true; count: number; checks: { checkId: string; expected: string; actual: string; passed: true }[] };
   note: string;
@@ -418,16 +503,24 @@ function kernelNotRun(checkId: string, expected: string): KernelLayerCheck {
 // Kernel-layer invariants audited on the freestanding AIUEOS kernel ELF, PVH
 // note, TCB purity record, O1 boundary exports and live boot log. These are
 // strictly separate from Android-userspace CTS/VTS checks (countedAsCtsVts=false).
-export function evaluateKernelLayerChecks(kb: AiueosKernelBoot | null): KernelLayerCheck[] {
+export function evaluateKernelLayerChecks(
+  kb: AiueosKernelBoot | null,
+  options: { maxLoadEnd?: bigint; groupMarkers?: readonly string[] } = {},
+): KernelLayerCheck[] {
+  const maxLoadEnd = options.maxLoadEnd ?? M3_V2_MAX_BSS_END;
+  const groupMarkers = options.groupMarkers ?? M3_V2_GROUP_MARKERS;
+  const maxHex = `0x${maxLoadEnd.toString(16)}`;
+  const isV3 = groupMarkers.length === M3_V3_GROUP_MARKERS.length;
+  const markerLabel = isV3 ? `all ${groupMarkers.length} M3 v3 markers` : `all ${groupMarkers.length} M3 v2 markers`;
   const specs: Array<[string, string]> = [
     ["kl-01-elf64-x86-64-et-exec", "ELF64 LE ET_EXEC(2) EM_X86_64(62) entry in [0x100000, 0x200000)"],
     ["kl-02-pt-load-4k-aligned-and-disjoint", "all PT_LOAD 4 KiB aligned, align>=4096, memsz>=filesz, disjoint, no W+X"],
-    ["kl-03-pt-load-wx-partition-rx-ro-rw", "distinct R|X(5), R(4), R|W(6) PT_LOAD segments inside [0x100000, 0x200000]"],
+    ["kl-03-pt-load-wx-partition-rx-ro-rw", `distinct R|X(5), R(4), R|W(6) PT_LOAD segments inside [0x100000, ${maxHex}]`],
     ["kl-04-pvh-xen-phys32-entry-note", "PT_NOTE holds Xen PVH note (namesz=4, descsz=4, type=18, 'Xen\\0', desc===e_entry)"],
     ["kl-05-no-dynamic-or-interp-freestanding", "zero PT_DYNAMIC(2) and zero PT_INTERP(3) program headers"],
     ["kl-06-c-free-tcb-purity-and-kotoba-share", "C lines=0, entryAsm<=max, dupes=0, missing=0, objects>=17, exports>=133, Kotoba share>=95%"],
     ["kl-07-o1-boundary-modules-and-exports", "O1 boundary + o1_pmm_vmm_cfree modules present with required W^X/grant exports"],
-    ["kl-08-hw-wx-and-grant-policy-boot-invariants", "exit=85, hw_wx=4k_wp_nxe + all 12 M3 v2 markers + PASS, zero FAIL/MISMATCH/EXCEPTION, no-NIC trapped"],
+    ["kl-08-hw-wx-and-grant-policy-boot-invariants", `exit=85, hw_wx=4k_wp_nxe + ${markerLabel} + PASS, zero FAIL/MISMATCH/EXCEPTION, no-NIC trapped`],
   ];
   if (!kb) return specs.map(([id, exp]) => kernelNotRun(id, exp));
 
@@ -473,12 +566,12 @@ export function evaluateKernelLayerChecks(kb: AiueosKernelBoot | null): KernelLa
   const hasRx = loads.some((p) => p.pFlags === (PF_R | PF_X));
   const hasRo = loads.some((p) => p.pFlags === PF_R);
   const hasRw = loads.some((p) => p.pFlags === (PF_R | PF_W));
-  const inBounds = loads.length > 0 && loads.every((p) => p.pVaddr >= 0x100000n && p.pVaddr + p.pMemsz <= 0x200000n);
+  const inBounds = loads.length > 0 && loads.every((p) => p.pVaddr >= 0x100000n && p.pVaddr + p.pMemsz <= maxLoadEnd);
   const kl03 = kernelCheck(
     specs[2][0],
     parsed.validHeader && hasRx && hasRo && hasRw && inBounds,
     specs[2][1],
-    `rx=${hasRx} ro=${hasRo} rw=${hasRw} in[0x100000,0x200000]=${inBounds}`,
+    `rx=${hasRx} ro=${hasRo} rw=${hasRw} in[0x100000,${maxHex}]=${inBounds}`,
   );
 
   const hasPtNote = parsed.phdrs.some((p) => p.pType === PT_NOTE);
@@ -547,7 +640,7 @@ export function evaluateKernelLayerChecks(kb: AiueosKernelBoot | null): KernelLa
 
   const lines = kb.serialLog.split(/\r?\n/);
   const hasHwWx = kb.serialLog.includes("hw_wx=4k_wp_nxe");
-  const missingMarkers = [...M3_V2_GROUP_MARKERS, M3_PASS_MARKER].filter(
+  const missingMarkers = [...groupMarkers, M3_PASS_MARKER].filter(
     (m) => !lines.some((l) => l.startsWith(m)),
   );
   const badTokens = ["FAIL", "MISMATCH", "EXCEPTION"].filter((tok) => kb.serialLog.includes(tok));
@@ -564,6 +657,76 @@ export function evaluateKernelLayerChecks(kb: AiueosKernelBoot | null): KernelLa
   );
 
   return [kl01, kl02, kl03, kl04, kl05, kl06, kl07, kl08];
+}
+
+export function verifyUefiAvb2BootEvidence(u: UefiAvb2BootEvidence | undefined): void {
+  if (!u) {
+    throw new CtsVtsWidenedDomainError("ERR_RECEIPT_BINDING_MISMATCH", "v3 receipt requires uefiAvb2Boot evidence.");
+  }
+  if (
+    u.countedAsCtsVts !== false ||
+    u.physicalScorePct !== 0 ||
+    u.strictHardwareVerified !== false ||
+    u.hardwareGateScore !== 0 ||
+    u.requiresOwnerPhysicalGate !== true
+  ) {
+    throw new CtsVtsWidenedDomainError("ERR_PHYSICAL_GATE_VIOLATION", "uefiAvb2Boot cannot inflate CTS/VTS or physical scores.");
+  }
+  if (
+    u.host !== "gad" ||
+    u.accel !== "kvm" ||
+    !/^[0-9a-f]{40}$/.test(u.kotobaRepoCommit) ||
+    !/^[0-9a-f]{40}$/.test(u.amuRevision) ||
+    !/^[0-9a-f]{64}$/.test(u.efiSha256) ||
+    u.efiBytes <= 0 ||
+    u.testsPassed <= 0 ||
+    u.testsFailed !== 0
+  ) {
+    throw new CtsVtsWidenedDomainError("ERR_RECEIPT_BINDING_MISMATCH", "uefiAvb2Boot metadata is invalid or contains failures.");
+  }
+  const missingPrs = UEFI_AVB2_PR_REFS.filter((pr) => !u.prRefs.includes(pr));
+  if (missingPrs.length > 0) {
+    throw new CtsVtsWidenedDomainError("ERR_RECEIPT_BINDING_MISMATCH", `uefiAvb2Boot missing PR refs: ${missingPrs.join(",")}.`);
+  }
+}
+
+export function verifyDualIsaKernelSlices(slices: DualIsaKernelSliceEvidence[] | undefined): void {
+  if (!Array.isArray(slices) || slices.length !== DUAL_ISA_KERNEL_SLICE_NAMES.length) {
+    throw new CtsVtsWidenedDomainError(
+      "ERR_RECEIPT_BINDING_MISMATCH",
+      `v3 receipt requires exactly ${DUAL_ISA_KERNEL_SLICE_NAMES.length} Dual-ISA kernel slices.`,
+    );
+  }
+  const names = slices.map((s) => s.moduleName);
+  const missing = DUAL_ISA_KERNEL_SLICE_NAMES.filter((n) => !names.includes(n));
+  if (missing.length > 0 || new Set(names).size !== DUAL_ISA_KERNEL_SLICE_NAMES.length) {
+    throw new CtsVtsWidenedDomainError("ERR_RECEIPT_BINDING_MISMATCH", `dualIsaKernelSlices mismatch; missing=[${missing.join(",")}].`);
+  }
+  for (const s of slices) {
+    if (
+      s.countedAsCtsVts !== false ||
+      s.physicalScorePct !== 0 ||
+      s.strictHardwareVerified !== false ||
+      s.hardwareGateScore !== 0 ||
+      s.requiresOwnerPhysicalGate !== true
+    ) {
+      throw new CtsVtsWidenedDomainError("ERR_PHYSICAL_GATE_VIOLATION", `Slice ${s.moduleName} cannot inflate CTS/VTS or physical scores.`);
+    }
+    if (
+      !/^[0-9a-f]{40}$/.test(s.mergeCommitSha) ||
+      !/^[0-9a-f]{64}$/.test(s.sourceSha256) ||
+      s.prNumber <= 0 ||
+      s.sourceLines <= 0 ||
+      s.harnessLines <= 0 ||
+      s.exportCount !== 8 ||
+      s.mutantCount <= 0 ||
+      s.auditErrors !== 0 ||
+      s.unitTestsPassed <= 0 ||
+      s.unitTestsFailed !== 0
+    ) {
+      throw new CtsVtsWidenedDomainError("ERR_RECEIPT_BINDING_MISMATCH", `Slice ${s.moduleName} audit or commit metadata is invalid.`);
+    }
+  }
 }
 
 export function verifySubjectDomains(domains: SubjectDomainEvidence[], counts: WidenedCheckCounts): void {
@@ -884,6 +1047,53 @@ export function runAiueosSubjectNegativeSelfChecks(): AiueosSubjectPayload["nega
     throw new CtsVtsWidenedDomainError("ERR_NEGATIVE_SELF_CHECK_FAILED", "Synthetic clean kernel boot must pass all 8 kernel-layer checks with countedAsCtsVts=false.");
   }
   out.push({ checkId: "asneg-08-kernel-layer-cannot-inflate-cts-vts", expected: "countedAsCtsVts=false", actual: "countedAsCtsVts=false", passed: true });
+
+  const v3Boot = syntheticKernelBoot();
+  v3Boot.serialLog = `AIUEOS_M3_7735HS_BOOT hw_wx=4k_wp_nxe\n${M3_V3_GROUP_MARKERS.join("\n")}\n${M3_PASS_MARKER}\n`;
+  const v3Hdr = Buffer.from(v3Boot.elfHeaderAndPhdrsHex, "hex");
+  v3Hdr.writeBigUInt64LE(0x253000n, 64 + 2 * 56 + 16);
+  v3Hdr.writeBigUInt64LE(0x253000n, 64 + 2 * 56 + 24);
+  v3Hdr.writeBigUInt64LE(0x33b00n, 64 + 2 * 56 + 40);
+  v3Boot.elfHeaderAndPhdrsHex = v3Hdr.toString("hex");
+  const v3In = evaluateKernelLayerChecks(v3Boot, { maxLoadEnd: M3_V3_MAX_BSS_END, groupMarkers: M3_V3_GROUP_MARKERS }).find(
+    (c) => c.checkId === "kl-03-pt-load-wx-partition-rx-ro-rw",
+  );
+  v3Hdr.writeBigUInt64LE(0x401000n, 64 + 2 * 56 + 16);
+  v3Boot.elfHeaderAndPhdrsHex = v3Hdr.toString("hex");
+  const v3Over = evaluateKernelLayerChecks(v3Boot, { maxLoadEnd: M3_V3_MAX_BSS_END, groupMarkers: M3_V3_GROUP_MARKERS }).find(
+    (c) => c.checkId === "kl-03-pt-load-wx-partition-rx-ro-rw",
+  );
+  if (v3In?.result !== "pass" || v3Over?.result !== "fail") {
+    throw new CtsVtsWidenedDomainError("ERR_NEGATIVE_SELF_CHECK_FAILED", "v3 kl-03 must accept <=0x400000 and reject >0x400000.");
+  }
+  out.push({ checkId: "asneg-09-v3-pt-load-above-4mib", expected: "pass<=4MiB,fail>4MiB", actual: "pass<=4MiB,fail>4MiB", passed: true });
+
+  let inflRefused = false;
+  try {
+    verifyUefiAvb2BootEvidence({
+      host: "gad",
+      accel: "kvm",
+      kotobaRepoCommit: "0".repeat(40),
+      amuRevision: "1".repeat(40),
+      efiBytes: 422912,
+      efiSha256: "2".repeat(64),
+      testsPassed: 1,
+      testsFailed: 0,
+      testsSkipped: 0,
+      prRefs: [...UEFI_AVB2_PR_REFS],
+      countedAsCtsVts: true as unknown as false,
+      physicalScorePct: 0,
+      strictHardwareVerified: false,
+      hardwareGateScore: 0,
+      requiresOwnerPhysicalGate: true,
+    });
+  } catch (e) {
+    inflRefused = (e as { code?: string }).code === "ERR_PHYSICAL_GATE_VIOLATION";
+  }
+  if (!inflRefused) {
+    throw new CtsVtsWidenedDomainError("ERR_NEGATIVE_SELF_CHECK_FAILED", "uefiAvb2Boot with countedAsCtsVts=true must be refused.");
+  }
+  out.push({ checkId: "asneg-10-v3-uefi-or-slice-cannot-inflate-cts-vts", expected: "ERR_PHYSICAL_GATE_VIOLATION", actual: "ERR_PHYSICAL_GATE_VIOLATION", passed: true });
   return out;
 }
 
@@ -922,9 +1132,15 @@ function canonicalPayload(r: AiueosSubjectPayload): AiueosSubjectPayload {
     negativeSelfChecks: r.negativeSelfChecks,
     note: r.note,
   };
-  if (r.schema === AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2) {
+  if (r.schema === AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2 || r.schema === AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3) {
     base.kernelLayerChecks = r.kernelLayerChecks;
     base.kernelLayerCheckCounts = r.kernelLayerCheckCounts;
+  }
+  if (r.schema === AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3) {
+    base.hardwareGateScore = r.hardwareGateScore;
+    base.hardwareDrivers = r.hardwareDrivers;
+    base.uefiAvb2Boot = r.uefiAvb2Boot;
+    base.dualIsaKernelSlices = r.dualIsaKernelSlices;
   }
   return base;
 }
@@ -948,9 +1164,12 @@ export function runAiueosSubject(
     m3DryRunReport?: M3DryRunReport;
     kernelElf?: Uint8Array;
     kotobaRepoCommit?: string;
+    uefiAvb2Boot?: UefiAvb2BootEvidence;
+    dualIsaKernelSlices?: DualIsaKernelSliceEvidence[];
   } = {},
 ): AiueosSubjectReceipt {
   const repoRoot = options.repoRoot ?? resolve(dirname(import.meta.filename), "..");
+  const isV3 = options.uefiAvb2Boot !== undefined || options.dualIsaKernelSlices !== undefined;
   const negative = runAiueosSubjectNegativeSelfChecks();
   const live = options.m3Report !== undefined;
   let kernelBoot: AiueosKernelBoot | null = null;
@@ -959,18 +1178,24 @@ export function runAiueosSubject(
       throw new CtsVtsWidenedDomainError("ERR_LIVE_EXECUTION_REQUIRED", "Live mode needs the booted kernel image and the kotoba repo commit.");
     }
     if (!options.m3DryRunReport) {
-      throw new CtsVtsWidenedDomainError("ERR_LIVE_EXECUTION_REQUIRED", "Live v2 mode needs --dry-run-report so the TCB purity audit is recorded from measurements.");
+      throw new CtsVtsWidenedDomainError("ERR_LIVE_EXECUTION_REQUIRED", "Live v2/v3 mode needs --dry-run-report so the TCB purity audit is recorded from measurements.");
     }
     kernelBoot = buildKernelBoot(options.m3Report!, options.kernelElf, options.kotobaRepoCommit, options.m3DryRunReport);
   }
+  if (isV3) {
+    verifyUefiAvb2BootEvidence(options.uefiAvb2Boot);
+    verifyDualIsaKernelSlices(options.dualIsaKernelSlices);
+  }
   const domains = evaluateAiueosSubject(live ? options.kernelElf! : null);
   const checkCounts = sumCounts(domains);
-  const kernelLayerChecks = evaluateKernelLayerChecks(kernelBoot);
+  const klOptions = isV3 ? { maxLoadEnd: M3_V3_MAX_BSS_END, groupMarkers: M3_V3_GROUP_MARKERS } : undefined;
+  const kernelLayerChecks = evaluateKernelLayerChecks(kernelBoot, klOptions);
   const kernelLayerCheckCounts = countWidenedChecks(kernelLayerChecks);
-  const kernelPolicyObservations = kernelBoot ? observeKernelPolicy(kernelBoot.serialLog, M3_V2_GROUP_MARKERS) : [];
+  const obsMarkers = isV3 ? M3_V3_GROUP_MARKERS : M3_V2_GROUP_MARKERS;
+  const kernelPolicyObservations = kernelBoot ? observeKernelPolicy(kernelBoot.serialLog, obsMarkers) : [];
   const per = domains.map((d) => `${d.domainId} ${d.status} ${d.counts.pass}/${d.counts.fail}/${d.counts.notRun}`).join(", ");
   const payload: AiueosSubjectPayload = {
-    schema: AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2,
+    schema: isV3 ? AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3 : AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2,
     cidType: AIUEOS_SUBJECT_RECEIPT_CID_TYPE,
     gateId: "K",
     subject: "aiueos",
@@ -984,6 +1209,7 @@ export function runAiueosSubject(
     nonDestructiveReadOnly: true,
     noDeviceFlashed: true,
     shared6520Touched: false,
+    ...(isV3 ? { hardwareGateScore: 0 as const, hardwareDrivers: 15 as const } : {}),
     handanTocScope: "codex:KOTOBA-1045",
     linearRefs: ["KOTOBA-1045", "KOTOBA-1052", "KOTOBA-296"],
     baselineGateKReceiptCid: readBaselineGateKCid(repoRoot),
@@ -992,10 +1218,11 @@ export function runAiueosSubject(
     checkCounts,
     kernelLayerChecks,
     kernelLayerCheckCounts,
+    ...(isV3 ? { uefiAvb2Boot: options.uefiAvb2Boot, dualIsaKernelSlices: options.dualIsaKernelSlices } : {}),
     kernelPolicyObservations,
     negativeSelfChecks: { allPassed: true, count: negative.length, checks: negative },
     note: live
-      ? `Gate K K1-K9 asked of AIUEOS itself: KERNEL_M3_7735HS.ELF (kotoba ${kernelBoot!.kotobaRepoCommit}, sha256 ${kernelBoot!.kernelSha256}, ${kernelBoot!.pureKotobaObjects} pure-Kotoba objects) booted on an isolated gad KVM, exit ${kernelBoot!.qemuExitCode}. CTS/VTS checks ${checkCounts.pass} pass / ${checkCounts.fail} fail / ${checkCounts.notRun} not-run (${per}); not-run is never counted. Separated kernel-layer sub-checks (countedAsCtsVts=false): ${kernelLayerCheckCounts.pass} pass / ${kernelLayerCheckCounts.fail} fail / ${kernelLayerCheckCounts.notRun} not-run. The M3 self-check markers are boot observations on synthetic vectors and never count as CTS/VTS. KOTOBA-296: physicalScorePct=0, strictHardwareVerified=false, devicePassCounted=false, requiresOwnerPhysicalGate=true.`
+      ? `Gate K K1-K9 asked of AIUEOS itself: KERNEL_M3_7735HS.ELF (kotoba ${kernelBoot!.kotobaRepoCommit}, sha256 ${kernelBoot!.kernelSha256}, ${kernelBoot!.pureKotobaObjects} pure-Kotoba objects) booted on an isolated gad KVM, exit ${kernelBoot!.qemuExitCode}. CTS/VTS checks ${checkCounts.pass} pass / ${checkCounts.fail} fail / ${checkCounts.notRun} not-run (${per}); not-run is never counted. Separated kernel-layer sub-checks (countedAsCtsVts=false): ${kernelLayerCheckCounts.pass} pass / ${kernelLayerCheckCounts.fail} fail / ${kernelLayerCheckCounts.notRun} not-run.${isV3 ? ` Separated UEFI PE32+/AVB2/AB live OVMF 2024.02 KVM (amu ${options.uefiAvb2Boot!.amuRevision.slice(0, 8)}, ${options.uefiAvb2Boot!.testsPassed} pass / ${options.uefiAvb2Boot!.testsFailed} fail) and ${options.dualIsaKernelSlices!.length}/10 zero-.bss Dual-ISA Ring-0 kernel slice audits (countedAsCtsVts=false).` : ""} The M3 self-check markers are boot observations on synthetic vectors and never count as CTS/VTS. KOTOBA-296: physicalScorePct=0, strictHardwareVerified=false, hardwareGateScore=0, hardwareDrivers=15, devicePassCounted=false, requiresOwnerPhysicalGate=true.`
       : `Gate K AIUEOS-subject dry-run: ${negative.length} fail-closed self-checks passed without contacting gad; every CTS/VTS and kernel-layer check is not-run.`,
   };
   assertNoSecretMaterialInReceipt(payload);
@@ -1014,7 +1241,8 @@ export function verifyAiueosSubjectReceipt(
   const repoRoot = options.repoRoot ?? resolve(dirname(import.meta.filename), "..");
   const isV1 = receipt?.schema === AIUEOS_SUBJECT_RECEIPT_SCHEMA;
   const isV2 = receipt?.schema === AIUEOS_SUBJECT_RECEIPT_SCHEMA_V2;
-  if (!receipt || (!isV1 && !isV2) || receipt.cidType !== AIUEOS_SUBJECT_RECEIPT_CID_TYPE) {
+  const isV3 = receipt?.schema === AIUEOS_SUBJECT_RECEIPT_SCHEMA_V3;
+  if (!receipt || (!isV1 && !isV2 && !isV3) || receipt.cidType !== AIUEOS_SUBJECT_RECEIPT_CID_TYPE) {
     throw new CtsVtsWidenedDomainError("ERR_RECEIPT_INVALID_SCHEMA", "Not a Gate K AIUEOS-subject receipt.");
   }
   assertNoSecretMaterialInReceipt(receipt);
@@ -1024,7 +1252,8 @@ export function verifyAiueosSubjectReceipt(
     receipt.physicalAcceptanceClaimed !== false ||
     receipt.devicePassCounted !== false ||
     receipt.requiresOwnerPhysicalGate !== true ||
-    receipt.shared6520Touched !== false
+    receipt.shared6520Touched !== false ||
+    (isV3 && (receipt.hardwareGateScore !== 0 || (receipt.hardwareDrivers ?? 99) > 15))
   ) {
     throw new CtsVtsWidenedDomainError("ERR_PHYSICAL_GATE_VIOLATION", "AIUEOS-subject receipt breaks the KOTOBA-296 boundary.");
   }
@@ -1035,7 +1264,11 @@ export function verifyAiueosSubjectReceipt(
   if (receipt.baselineGateKReceiptCid !== readBaselineGateKCid(repoRoot)) {
     throw new CtsVtsWidenedDomainError("ERR_RECEIPT_BINDING_MISMATCH", "Baseline Gate K receipt CID does not match.");
   }
-  const minSelfChecks = isV2 ? AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT : AIUEOS_SUBJECT_V1_NEGATIVE_SELF_CHECK_COUNT;
+  const minSelfChecks = isV3
+    ? AIUEOS_SUBJECT_V3_NEGATIVE_SELF_CHECK_COUNT
+    : isV2
+      ? AIUEOS_SUBJECT_NEGATIVE_SELF_CHECK_COUNT
+      : AIUEOS_SUBJECT_V1_NEGATIVE_SELF_CHECK_COUNT;
   if (!receipt.negativeSelfChecks?.allPassed || receipt.negativeSelfChecks.count < minSelfChecks) {
     throw new CtsVtsWidenedDomainError("ERR_NEGATIVE_SELF_CHECK_FAILED", "AIUEOS-subject receipt lacks its self-checks.");
   }
@@ -1047,12 +1280,15 @@ export function verifyAiueosSubjectReceipt(
     throw new CtsVtsWidenedDomainError("ERR_WIDENED_COUNT_INFLATION", "Recorded checks do not re-derive from the recorded kernel ELF headers.");
   }
   let kernelLayerCheckCounts: WidenedCheckCounts | undefined;
-  if (isV2) {
+  if (isV2 || isV3) {
     const klChecks = receipt.kernelLayerChecks;
     if (!Array.isArray(klChecks) || klChecks.some((c) => c.countedAsCtsVts !== false)) {
       throw new CtsVtsWidenedDomainError("ERR_WIDENED_COUNT_INFLATION", "Kernel-layer checks must be present with countedAsCtsVts=false.");
     }
-    const expectedKl = evaluateKernelLayerChecks(kb);
+    const expectedKl = evaluateKernelLayerChecks(
+      kb,
+      isV3 ? { maxLoadEnd: M3_V3_MAX_BSS_END, groupMarkers: M3_V3_GROUP_MARKERS } : undefined,
+    );
     if (JSON.stringify(expectedKl) !== JSON.stringify(klChecks)) {
       throw new CtsVtsWidenedDomainError("ERR_WIDENED_COUNT_INFLATION", "Kernel-layer checks do not re-derive from the recorded kernel boot record.");
     }
@@ -1061,11 +1297,15 @@ export function verifyAiueosSubjectReceipt(
       throw new CtsVtsWidenedDomainError("ERR_WIDENED_COUNT_INFLATION", "kernelLayerCheckCounts does not match kernelLayerChecks.");
     }
   }
+  if (isV3) {
+    verifyUefiAvb2BootEvidence(receipt.uefiAvb2Boot);
+    verifyDualIsaKernelSlices(receipt.dualIsaKernelSlices);
+  }
   if (kb) {
     if (kb.qemuExitCode !== M3_PASS_EXIT_CODE || !kb.serialLog.includes(M3_PASS_MARKER)) {
       throw new CtsVtsWidenedDomainError("ERR_LIVE_EXECUTION_REQUIRED", "The recorded AIUEOS boot did not pass.");
     }
-    const expectedMarkers = isV2 ? M3_V2_GROUP_MARKERS : M3_GROUP_MARKERS;
+    const expectedMarkers = isV3 ? M3_V3_GROUP_MARKERS : isV2 ? M3_V2_GROUP_MARKERS : M3_GROUP_MARKERS;
     if (JSON.stringify(observeKernelPolicy(kb.serialLog, expectedMarkers)) !== JSON.stringify(receipt.kernelPolicyObservations)) {
       throw new CtsVtsWidenedDomainError("ERR_WIDENED_COUNT_INFLATION", "Kernel policy observations do not match the serial log.");
     }
@@ -1090,6 +1330,8 @@ export function runAiueosSubjectCli(argv: string[]): unknown {
       "dry-run-report": { type: "string" },
       "kernel-elf": { type: "string" },
       "kotoba-commit": { type: "string" },
+      "uefi-evidence": { type: "string" },
+      "dual-isa-slices": { type: "string" },
       out: { type: "string" },
       verify: { type: "string" },
     },
@@ -1104,6 +1346,12 @@ export function runAiueosSubjectCli(argv: string[]): unknown {
           m3Report: JSON.parse(readFileSync(resolve(v["m3-report"]), "utf8")) as M3LiveReport,
           ...(typeof v["dry-run-report"] === "string"
             ? { m3DryRunReport: JSON.parse(readFileSync(resolve(v["dry-run-report"]), "utf8")) as M3DryRunReport }
+            : {}),
+          ...(typeof v["uefi-evidence"] === "string"
+            ? { uefiAvb2Boot: JSON.parse(readFileSync(resolve(v["uefi-evidence"]), "utf8")) as UefiAvb2BootEvidence }
+            : {}),
+          ...(typeof v["dual-isa-slices"] === "string"
+            ? { dualIsaKernelSlices: JSON.parse(readFileSync(resolve(v["dual-isa-slices"]), "utf8")) as DualIsaKernelSliceEvidence[] }
             : {}),
           kernelElf: new Uint8Array(readFileSync(resolve(String(v["kernel-elf"])))),
           kotobaRepoCommit: String(v["kotoba-commit"]),
