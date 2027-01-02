@@ -1,0 +1,144 @@
+{
+  "schema": "aiueos.7735hs-secureboot-avb2-kvm-refresh-receipt.v1",
+  "receiptCidType": ":cid/p5-7735hs-secureboot-avb2-kvm-refresh-receipt",
+  "refreshedAt": "2027-01-03",
+  "scope": "codex:KOTOBA-1045",
+  "itemRef": "item:2044",
+  "evidenceLevel": "kvm-software-and-crypto-sim",
+  "physicalScorePct": 0,
+  "strictHardwareVerified": false,
+  "physicalAcceptanceClaimed": false,
+  "hardwareGateScore": 0,
+  "hardwareDrivers": 15,
+  "requiresOwnerPhysicalGate": true,
+  "vmKind": "awai-vm-android",
+  "noLinuxVmPremise": true,
+  "noAospRuntimeFallback": true,
+  "runtimeFallbackToLineageOs": false,
+  "zeroSecretsVerified": true,
+  "adrRefs": [
+    "ADR-0093",
+    "ADR-2608130100",
+    "ADR-0011",
+    "ADR-0026-D18"
+  ],
+  "linearRefs": [
+    "KOTOBA-1045",
+    "KOTOBA-1048",
+    "KOTOBA-1036",
+    "KOTOBA-296"
+  ],
+  "kotobaRepoCommit": "10d50297df7ce50e7a4bcc4575d016ea8c4e290a",
+  "amuRevision": "e3e1efb131933319f7e39ceef1ccffb9cd984004",
+  "baselineCryptoSim": {
+    "path": "docs/evidence/7735hs-secureboot-avb2-20261215.json",
+    "fileSha256": "763d6bcf7ce44d4a148f997653613f6cf97b8711e129e06aa002a57d2035aee8",
+    "receiptCid": "bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e",
+    "dagCborSha256": "757e65b296a1a1761b02a218e3d94eef3bb7e6f2e74648d49a90735bbf2c3dd9",
+    "evidenceLevel": "crypto-sim",
+    "totalChecksPassed": 28,
+    "totalChecks": 28,
+    "baselineVerified": true
+  },
+  "softwareKvmEvidence": {
+    "countedAsPhysicalHardware": false,
+    "verificationMethod": "kotoba-pr-record-plus-gad-static-unit-recheck",
+    "gadNodeVersion": "v22.23.3",
+    "prRefs": [
+      1550,
+      1557,
+      1559,
+      1571
+    ],
+    "uefiAvb2Ab": {
+      "prNumber": 1550,
+      "mergeCommitSha": "71b3e824ceb15a6c0f4e1cb76111cddf0210a96e",
+      "mergedAt": "2027-01-02T11:48:53Z",
+      "moduleCount": 14,
+      "efiBytes": 422912,
+      "uefiAvb2Pr1550EfiSha256": "6b36303d25c696637bff9918a468ed11c1a30bf151ed20b2f4abf0b9eadf172b",
+      "uefiRealHighBssPr1559EfiSha256": "e931cd942c64520fb146191953338bfbf1de55e6dc746e6958d1e67572570a61",
+      "liveNegativeControlsPassed": 10,
+      "liveMutantsKilled": 8,
+      "zeroEmbeddedKeysVerified": true,
+      "filesAtKotobaHead": [
+        {
+          "path": "lib/kotoba.aiueos/os/aiueos/kotoba/aiueos/uefi/avb2_ab.kotoba",
+          "sha256": "5c3ba758128a0f892a0632cc6e0dcb22cc500a9857f6fc2f90748dc315e2dd36",
+          "lines": 499
+        },
+        {
+          "path": "lib/kotoba.aiueos/os/aiueos/uefi/loader-firmware.kotoba",
+          "sha256": "21f9090d37fadb735a0c13d22de30e308bd0a14eadfea8a0a61236016b6a5dcd",
+          "lines": 782
+        }
+      ]
+    },
+    "realHighBssLayout": {
+      "imageBaseBumpPrNumber": 1557,
+      "imageBaseBumpMergeCommitSha": "84666fbe2988b72f09be088613e9377545c52397",
+      "linkerSwitchPrNumber": 1559,
+      "linkerSwitchMergeCommitSha": "bc6d3279a71fa8449550d2d6a55ff59c437b4f03",
+      "pe32ImageBaseHex": "0x05000000",
+      "highBssRangeHex": "0x400000..0x600000",
+      "highBssBytes": 2097152,
+      "bssZero": true,
+      "highBssZero": true
+    },
+    "ring0Avb2AbKernel": {
+      "prNumber": 1571,
+      "mergeCommitSha": "10d50297df7ce50e7a4bcc4575d016ea8c4e290a",
+      "mergedAt": "2027-01-02T19:17:36Z",
+      "amuRevision": "e3e1efb131933319f7e39ceef1ccffb9cd984004",
+      "exportCount": 8,
+      "importCount": 0,
+      "bssBytes": 0,
+      "kvmExitCode": 85,
+      "kvmChecksPassed": 89,
+      "nistFips1804Sha256KatsIncluded": 4,
+      "mutantsKilled": 32,
+      "mutantsTotal": 32,
+      "m3RegressionNicExitCode": 85,
+      "m3RegressionNoNicExitCode": 87,
+      "m3Checks": 907,
+      "x86_64ObjectSha256": "456abbfcb4b2a4d6162466ee1563d81ad5f38712d550824963374543107262d1",
+      "aarch64ObjectSha256": "aa55eb7338d49d32cfe41d0cbcbf9011b9ad4680d92268aff043a2084f1b8f3c",
+      "linkedKernelElfSha256": "76bd26071b2d8588d6a0b8a4cfc4228c8fe5e558dcea313de88aab73a6796180",
+      "gadUnitTestsPassed": 3,
+      "gadUnitTestsFailed": 0,
+      "filesAtKotobaHead": [
+        {
+          "path": "lib/kotoba.aiueos/os/aiueos/native/o1_avb2_ab_kernel.kotoba",
+          "sha256": "cb39f2082bdf3661c4a7f53074fcf237626f7161d9ccb10bf78ab6d129030510",
+          "lines": 657
+        },
+        {
+          "path": "lib/kotoba.aiueos/os/aiueos/native/o1_avb2_ab_kernel_harness.kotoba",
+          "sha256": "29ec063e7d47405cfd84d6c8fbbbc51e0a4fb0296cb91d1e0aeb4ea21316d6b2",
+          "lines": 332
+        },
+        {
+          "path": "lib/kotoba.aiueos/os/aiueos/native/verify-o1-avb2-ab-kernel.mts",
+          "sha256": "f1a3f7f8aba0b572b3a563db299da0f69011eaa19c556899800493a3df0d3213",
+          "lines": 309
+        },
+        {
+          "path": "lib/kotoba.aiueos/os/aiueos/native/verify-o1-avb2-ab-kernel.test.mts",
+          "sha256": "13231992a5522a3802cd52f218dacc0ebbf1078cd7e1e0cc4fadd34b491dd8e1",
+          "lines": 38
+        }
+      ]
+    }
+  },
+  "failClosedRemainingGates": {
+    "productionTrustAnchorProvisioned": false,
+    "nvmeGptMiscWritebackVerified": false,
+    "physical7735hsVerified": false,
+    "independentThirdPartyReadback": false,
+    "requiresOwnerPhysicalGate": true
+  },
+  "note": "2027-01-03 refresh linking baseline crypto-sim receipt (20261215, unchanged) with strictly separated software-KVM evidence from kotoba-lang/kotoba main 10d50297 (pinned Amu e3e1efb1): UEFI AVB2/AB (#1550), real .high_bss 0x400000..0x600000 (#1557/#1559), and Ring-0 os-avb2-ab-kvm (#1571: 89 KVM checks incl. 4 NIST FIPS 180-4 SHA-256 KATs, 32/32 mutants killed). Unit tests re-executed on gad Node v22.23.3 (3/3 pass); file digests verified at kotoba HEAD. Physical 7735HS hardware and production trust anchor remain fail-closed (physicalScorePct=0, strictHardwareVerified=false, hardwareGateScore=0, hardwareDrivers=15, requiresOwnerPhysicalGate=true).",
+  "receiptCid": "bafyreiepg5tzjsxfey2xzumxhulbyz5aq77hrs76k7rk23ksgu446cwgv4",
+  "dagCborSha256": "8f376794cae526357cd1973d161c67a087fe78cbfe57e2ad6d523539cf0ac6af",
+  "dagCborByteLength": 4426
+}

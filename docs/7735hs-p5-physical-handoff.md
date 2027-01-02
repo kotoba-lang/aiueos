@@ -23,6 +23,7 @@ All 11 sub-gates (Gates A–K, 25 verified child receipts) plus the non-destruct
 | **Gate B (dry-run)** | Live QEMU/OVMF Dry-Run | `tools/run-7735hs-live-qemu.mts --dry-run` | `bafyreigcsql2n3fovfa6er7wljj244pqm3tfxs66thglxttugoitd3sdxe` | `qemu` | `0` |
 | **Gate B (live)** | Live QEMU/OVMF Evidence | `docs/evidence/7735hs-live-qemu-20261215.json` | `bafyreidpu7m6qwq7zuhfytekow7bwprfrvn767of7fwohkh7zvwoonvnya` | `qemu` | `0` |
 | **Gate C (dry-run)** | Secure Boot/AVB2 Dry-Run | `tools/verify-7735hs-secure-boot-avb.mts --dry-run` | `bafyreic3uqjj43rzpnija6tlezcvpbxj6ughktymynk3zy725r54jagfsq` | `crypto-sim` | `0` |
+| **Gate C (refresh, 2027-01-03)** | SecureBoot/AVB2/A-B software-KVM refresh (`kotoba` `10d50297`, pinned Amu `e3e1efb1`): links unchanged 20261215 crypto-sim baseline (`28/28`) with UEFI AVB2/AB (#1550), real `.high_bss` `0x400000..0x600000` (#1557/#1559), and Ring-0 `os-avb2-ab-kvm` (#1571: `89` KVM checks incl. `4` NIST FIPS 180-4 SHA-256 KATs, `32/32` mutants killed; `3/3` unit tests re-run on `gad`). Trust anchor, NVMe writeback & physical 7735HS remain fail-closed (`physicalScorePct=0`, `strictHardwareVerified=false`, `hardwareGateScore=0`, `hardwareDrivers=15`) | `docs/evidence/7735hs-secureboot-avb2-20270103.json` | `bafyreiepg5tzjsxfey2xzumxhulbyz5aq77hrs76k7rk23ksgu446cwgv4` | `kvm-software-and-crypto-sim` | `0` |
 | **Gate C (committed)** | Secure Boot/AVB2 Evidence | `docs/evidence/7735hs-secureboot-avb2-20261215.json` | `bafyreidvpzs3ffvbuf3bwavcddr5stxpho36n4xhizenjguqonn36lb53e` | `crypto-sim` | `0` |
 | **Gate D** | AOSP Golden Oracle (6 families, 23 cases) | `tools/aosp-oracle-harness.mts --mode validate-only` | `bafyreie3m5n55xxgfvmfhy7aqfa7iir2kmm7ogz7mylbuq3gah37taygbq` | `cuttlefish-oracle` | `0` |
 | **Gate E (qemu)** | P5 Accept QEMU Mimic | `tools/p5-7735hs-accept.mts --mode qemu-mimic --dry-run` | `bafyreiehpqxj6fvhuip6wk5t4uq7mtxlpr6dp6npwiqcni3wbod5f2gqmm` | `qemu` | `0` |
@@ -36,6 +37,7 @@ All 11 sub-gates (Gates A–K, 25 verified child receipts) plus the non-destruct
 | **Gate I (dry-run)** | Live OVMF UEFI Secure Boot Dry-Run (PE32+ & 6 negative checks) | `tools/verify-live-ovmf-secureboot.mts --mode dry-run` | `bafyreifnfart7hy43ljfxarkpmyr5jpfu4srsfsw5n4jmmkd5wv57f5go4` | `qemu` | `0` |
 | **Gate I (live)** | Live `gad` KVM OVMF UEFI Secure Boot (`3/3` trials, `ZERO_PRIVATE_KEYS`) | `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json` | `bafyreig3dlw2fcchx2tbnepeyfnkjz5scm23xlvj3oiutgspw2st6o5bba` | `qemu` | `0` |
 | **Gate J (dry-run)** | Zygote/ART/DEX/APK Differential Oracle Dry-Run (`16` opcodes, `14` negative checks) | `tools/verify-zygote-art-dex-oracle.mts --mode dry-run` | `bafyreiadtkhgysvbetsqw6prng4nhzaldh5myhozecbhuvhc7uzcm7emka` | `cuttlefish` | `0` |
+| **Gate J (refresh, 2027-01-03)** | Zygote/ART/DEX/APK software-KVM slice refresh (`kotoba` `10d50297`, pinned Amu `e3e1efb1`): links unchanged 20261216 live Cuttlefish baseline (`5/5` parity, NOT re-executed live) + offline DEX `035` dry-run with separated software-KVM slices `os-zygote-art-apk` (#1567: `72` checks, `22/22` mutants), `os-bionic-linker` (#1566: `67` checks, `20/20` mutants), `os-system-server` (#1564: `86` checks, `21/21` mutants; `9/9` unit tests re-run on `gad`). Live ART/APK runtime, Cuttlefish K11 & physical 7735HS remain fail-closed (`physicalScorePct=0`, `strictHardwareVerified=false`, `hardwareGateScore=0`, `hardwareDrivers=15`) | `docs/evidence/7735hs-zygote-art-oracle-20270103.json` | `bafyreiefvjbsmkyl25oz2feorp7xw3ps7mwnutexdy7gg3iv5byng3v6q4` | `kvm-software-slice-refresh` | `0` |
 | **Gate J (live)** | Live `gad` Cuttlefish Zygote64 / `dalvikvm64` (`5/5` parity, `4/4` refused) / APK v2+v3 | `docs/evidence/7735hs-zygote-art-oracle-20261216.json` | `bafyreih5tucm6e7g2v7lrqrg5mbc7t4umtixvp54hjdlhavrekzmupfp5u` | `cuttlefish` | `0` |
 | **Gate K (dry-run)** | CTS/VTS Subset Differential Oracle Dry-Run (`4` domains, `16` negative checks) | `tools/verify-cts-vts-differential-oracle.mts --mode dry-run` | `bafyreiecpu5a7r6y3w7tkdhmdwxmtjbjcfarfbbjibwfgo3frnapsgz6tm` | `cuttlefish` | `0` |
 | **Gate K (live)** | Live `gad` Cuttlefish Read-Only CTS/VTS Differential Oracle (`365` Binder; sealed `4/4`, now `3/4`: its K4 Green-Cross verdict read the main routing table only and no longer counts, see K4 re-run) | `docs/evidence/7735hs-cts-vts-oracle-20261216.json` | `bafyreihpxfkogcmyzor5iy7bxatri3scw7fcf6q5hjwshuxiv2lddykodi` | `cuttlefish` | `0` |
@@ -56,12 +58,16 @@ All 11 sub-gates (Gates A–K, 25 verified child receipts) plus the non-destruct
 - `distributions/7735hs-lineageos24/profile.json`: `a8e8e584f89ec4a14fac06e1b1551a9ce45c38354f688ccf68e1db46627093a1`
 - `distributions/7735hs-lineageos24/hardware-7735hs.json`: `b0ef044f8443447f294c5c07b0d7fabdc6097e9caf1d75a7e1e031afeb112252`
 - `docs/evidence/7735hs-live-qemu-20261215.json`: `0354d74c565120528333988cc2663f8226793458b46bc7f744a535e3a1b49da5`
+- `docs/evidence/7735hs-secureboot-avb2-20270103.json`: `7e7f5300703b218e9759467f1a4694219da859f3f422f538a4c2da5009c7147d`
 - `docs/evidence/7735hs-secureboot-avb2-20261215.json`: `763d6bcf7ce44d4a148f997653613f6cf97b8711e129e06aa002a57d2035aee8`
 - `docs/evidence/7735hs-lineageos24-gap-closure-20261215.json`: `fa59802f2d8491708cf8146df46656295a7fc030b4da7f0ffa265d78809299ff`
 - `docs/evidence/7735hs-ui-shell-contracts-20261215.json`: `0f453d83bfe926316bc006ccb6115326821b06042990cbd91a6ce74871f7ed01`
 - `docs/evidence/7735hs-cuttlefish-gui-live-20261215.json`: `f00d773cd2294177662c1f2b141f75633212b61521f746b5a3cd6f085f90075c`
 - `docs/evidence/7735hs-live-ovmf-secureboot-20261215.json`: `54fe2620cd47422c3660a7ca53f635ce663fd97043edd209f79017c3f979d2d5`
+- `docs/evidence/7735hs-zygote-art-oracle-20270103.json`: `2c29d2e27a99792cebc5dac89a50c46ed90f10a3a273ff09c2c38b95e1b67e87`
 - `docs/evidence/7735hs-zygote-art-oracle-20261216.json`: `4e06e909ad78d2f759896b312e3de4287841fad4f3536037e6f4ac4a27491681`
+- `docs/evidence/aiueos-ghsa-triage-20270103.json`: `8daff6116a90af2fc8416781ec95ec24b733a97126cc1de36c48d0ba12a90bc9`
+- `docs/evidence/aiueos-ghsa-triage-20261229.json`: `aa2c8d9426f888c3df5028aefa21e371b9c963fd61b0a6ff36a0e818b1fe3603`
 - `docs/evidence/7735hs-cts-vts-oracle-20261216.json`: `793a809772fbca632dfa5425391c68e467a5f069b16e41b3261a90da24fcf042`
 - `docs/evidence/7735hs-cts-vts-widened-20261229.json`: `1755b46f203efd892a52463be51496cdd64bb1bdb55e84c1216463c07d84d56b`
 - `docs/evidence/7735hs-cts-vts-widened-20261218.json`: `40cd199425cd9a74d75c962cbe238a1e2c6124a2819fedd717e318df5397fd3b`
@@ -137,12 +143,16 @@ node tools/run-7735hs-p5-readiness-suite.mts --dry-run
 
 # Verify individual committed evidence files, Rule (1)/(8) Comet Q pre-flight, and manifest
 node tools/build-7735hs-p5-manifest.mts --dry-run
+node tools/verify-7735hs-secure-boot-avb-20270103.mts --verify docs/evidence/7735hs-secureboot-avb2-20270103.json
 node tools/verify-7735hs-secure-boot-avb.mts --verify docs/evidence/7735hs-secureboot-avb2-20261215.json
 node tools/verify-lineageos24-gap-surfaces.mts --verify docs/evidence/7735hs-lineageos24-gap-closure-20261215.json
 node tools/verify-lineageos24-ui-shell-contracts.mts --verify docs/evidence/7735hs-ui-shell-contracts-20261215.json
 node tools/verify-cuttlefish-interactive-gui.mts --verify docs/evidence/7735hs-cuttlefish-gui-live-20261215.json
 node tools/verify-live-ovmf-secureboot.mts --verify docs/evidence/7735hs-live-ovmf-secureboot-20261215.json
+node tools/verify-zygote-art-dex-oracle-20270103.mts --verify docs/evidence/7735hs-zygote-art-oracle-20270103.json
 node tools/verify-zygote-art-dex-oracle.mts --verify docs/evidence/7735hs-zygote-art-oracle-20261216.json
+node tools/verify-aiueos-ghsa-triage-20270103.mts --verify docs/evidence/aiueos-ghsa-triage-20270103.json
+node tools/verify-aiueos-ghsa-triage.mts --verify docs/evidence/aiueos-ghsa-triage-20261229.json
 node tools/verify-cts-vts-differential-oracle.mts --verify docs/evidence/7735hs-cts-vts-oracle-20261216.json
 node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261229.json
 node tools/verify-cts-vts-widened-domains.mts --verify docs/evidence/7735hs-cts-vts-widened-20261218.json
